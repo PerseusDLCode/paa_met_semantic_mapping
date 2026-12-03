@@ -78,6 +78,16 @@ Two pages in `docs/`, published with GitHub Pages (Settings → Pages → Deploy
   ones, and adds what only the API has: images, structured measurements, constituents as records and geography.
   Results export as JSON or CSV.
 
+  If the page cannot reach the API (a preview frame, a network filter, or the Met declining requests made from other
+  websites), **Test connection** shows which request fails and why. The analysis does not depend on the page fetching
+  anything: harvest the records with the script below, or use the diagnostics tool's cache, and load them with
+  **Or load records from files** (single-record JSON files, a JSON array, or JSON lines).
+
+  ```bash
+  python analysis/fetch_api.py                      # department 13 -> analysis/out/met_dept13.jsonl
+  python analysis/fetch_api.py --limit 500 --rate 20
+  ```
+
 Both pages have a **Semantic map** tab. Pick a content-description field (title, object name, medium, culture,
 period, object date, classification, subject tags, attribution, or a combined description per object) and each
 distinct value becomes a point placed by meaning. Embeddings come from `Xenova/all-MiniLM-L6-v2`, run in the browser
