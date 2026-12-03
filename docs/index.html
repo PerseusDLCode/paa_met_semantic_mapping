@@ -75,15 +75,31 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-si
 .svn{text-align:right;font-variant-numeric:tabular-nums}.svd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;padding:12px 4px 20px}.svd h4{margin:10px 0 4px;font:600 13px "IBM Plex Sans",sans-serif;color:var(--mute)}.svd td{overflow-wrap:anywhere}
 .svh{display:grid;grid-template-columns:minmax(120px,15em) minmax(60px,1fr) 5.5em 5.5em minmax(0,2fr);gap:12px;padding:0 4px 6px;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line)}
 @media(max-width:700px){.sv summary,.svh{grid-template-columns:1fr 4.5em 4.5em}.svb,.svh span:nth-child(2){display:none}.svi{grid-column:1/-1}.svh span:last-child{display:none}}
-.smctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.smctl{align-items:end}.smctl input,.smctl select{flex:none}
+.smctl label,.smsel{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.smctl{align-items:end}.smctl input,.smctl select,.smbar select{flex:none}
 .smprog{height:6px;background:var(--none);border-radius:3px;overflow:hidden}.smprog i{display:block;height:100%;width:0;background:var(--clay);transition:width .2s}
-.smwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:18px;align-items:start}
-.smmap{position:relative;height:min(72vh,720px);min-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.smstage{display:flex;flex-direction:column;gap:10px;outline:none;background:var(--bg)}
+.smbar{align-items:end}.smbar input{flex:1 1 260px}
+.smlegend{display:flex;flex-wrap:wrap;gap:6px}.smlegend:empty{display:none}
+.smchip{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 11px;border-radius:999px;font-size:13.5px;font-weight:500;background:var(--panel)}
+.smchip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.smdot{width:10px;height:10px;border-radius:50%;flex:none}
+.smwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:16px;align-items:stretch}
+.smmap{position:relative;height:min(78vh,820px);min-height:440px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .smmap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
-.smzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}.smzoom button{width:44px;padding:0;font-size:20px}
-.smtoggles{position:absolute;left:12px;bottom:8px;display:flex;gap:14px;font-size:13px;color:var(--mute);background:var(--panel);padding:2px 8px;border-radius:4px}
-.smtoggles input{min-height:auto}.smnb{margin:4px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:14px}
-@media(max-width:860px){.smwrap{grid-template-columns:1fr}.smmap{height:60vh}}
+.smzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}.smzoom button{width:44px;padding:0;font-size:20px;box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.smtoggles{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 88%,transparent);padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
+.smtoggles input{min-height:auto}.smtoggles span{font-size:12px}
+.smtip{position:absolute;z-index:2;pointer-events:none;max-width:320px;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:6px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgb(0 0 0 / .25)}
+.smtip span{opacity:.75;font-size:12px}.smtip[hidden]{display:none}
+.smside{display:flex;flex-direction:column;gap:10px;min-height:0}.smside .card{flex:1;overflow:auto;max-height:min(78vh,820px)}
+.smdl button{font-size:14px;padding:7px 10px;min-height:40px}
+.smh4{margin:6px 0 0;font:600 13px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.smnb{margin:4px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.smstage:fullscreen,.smstage.smfull{position:fixed;inset:0;z-index:100;padding:12px 14px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;overflow:hidden}
+.smstage:fullscreen .smwrap,.smstage.smfull .smwrap{min-height:0;height:100%}
+.smstage:fullscreen .smmap,.smstage.smfull .smmap{height:100%;min-height:0}
+.smstage:fullscreen .smside .card,.smstage.smfull .smside .card{max-height:none}
+@media(max-width:860px){.smwrap{grid-template-columns:1fr}.smmap{height:68vh}.smside .card{max-height:none}
+ .smstage:fullscreen .smwrap,.smstage.smfull .smwrap{grid-template-rows:minmax(0,1fr) auto}.smstage:fullscreen .smside,.smstage.smfull .smside{max-height:34vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -195,20 +211,27 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-si
 <section id="semantic-map"><h2>Semantic map of a description field</h2>
  <p>Each distinct value of the chosen field becomes a point. Values close together are close in meaning, as judged by a small language model that runs in your browser (MiniLM, downloaded once, about 23 MB). The spelling option needs no download: it groups values by shared letters and words instead of by meaning.</p>
  <div class="filters smctl">
-  <label>Field<select id="smField" aria-label="Field"></select></label>
-  <label>Similarity<select id="smBackend" aria-label="Similarity"><option value="minilm">Meaning (MiniLM)</option><option value="hash">Spelling (offline)</option></select></label>
-  <label>Layout<select id="smProj" aria-label="Layout"><option value="pca">PCA (fast)</option><option value="umap">UMAP (clearer clusters)</option></select></label>
+  <label>Field<select id="smField"></select></label>
+  <label>Similarity<select id="smBackend"><option value="minilm">Meaning (MiniLM)</option><option value="hash">Spelling (offline)</option></select></label>
+  <label>Layout<select id="smProj"><option value="umap">UMAP (clearer clusters)</option><option value="pca">PCA (fast)</option></select></label>
   <label>Most frequent values to map<input id="smLimit" type="number" min="20" max="20000" value="3000" style="width:7em"></label>
   <button type="button" id="smBuild">Build map</button>
  </div>
  <div class="smprog" id="smProg" hidden><i id="smBar"></i></div><p class="note" id="smNote" aria-live="polite"></p>
  <p class="note" id="smInfo"></p>
- <div class="filters"><input id="smQ" type="search" placeholder="Search by meaning, e.g. wine-mixing vessel, warrior, women at a fountain" aria-label="Search by meaning"><button type="button" id="smSearch">Search</button><button type="button" id="smFit">Reset view</button><button type="button" id="smCsv">Download map (CSV)</button><button type="button" id="smJson">Download embeddings (JSON)</button></div>
- <div class="smwrap">
-  <div class="smmap"><canvas id="smCanvas" aria-label="Semantic map"></canvas>
-   <div class="smzoom"><button type="button" id="smIn" aria-label="Zoom in">+</button><button type="button" id="smOut" aria-label="Zoom out">−</button></div>
-   <div class="smtoggles"><label><input type="checkbox" id="smRegions" checked> Regions</label><label><input type="checkbox" id="smLand" checked> Landscape</label></div></div>
-  <div class="card" id="smPanel"><p class="note">Pick a field and press Build map.</p></div>
+ <div id="smStage" class="smstage" tabindex="-1">
+  <div class="filters smbar"><input id="smQ" type="search" placeholder="Search by meaning, e.g. wine-mixing vessel, warrior, women at a fountain" aria-label="Search by meaning"><button type="button" id="smSearch">Search</button>
+   <label class="smsel">Colour<select id="smColor"><option value="region">by region</option><option value="freq">by frequency</option><option value="one">one colour</option></select></label>
+   <button type="button" id="smFit">Reset view</button><button type="button" id="smFull" aria-pressed="false">Full screen</button></div>
+  <div class="smlegend" id="smLegend"></div>
+  <div class="smwrap">
+   <div class="smmap"><canvas id="smCanvas" aria-label="Semantic map. Drag to pan, scroll or pinch to zoom, double-click to zoom in, F for full screen."></canvas>
+    <div class="smtip" id="smTip" hidden></div>
+    <div class="smzoom"><button type="button" id="smIn" aria-label="Zoom in">+</button><button type="button" id="smOut" aria-label="Zoom out">−</button></div>
+    <div class="smtoggles"><label><input type="checkbox" id="smRegions" checked> Regions</label><label><input type="checkbox" id="smLand" checked> Landscape</label><span>drag · scroll · double-click · F</span></div></div>
+   <div class="smside"><div class="card" id="smPanel"><p class="note">Pick a field and press Build map.</p></div>
+    <div class="filters smdl"><button type="button" id="smPng">Save image (PNG)</button><button type="button" id="smCsv">Map (CSV)</button><button type="button" id="smJson">Embeddings (JSON)</button></div></div>
+  </div>
  </div>
 </section>
 <section id="browse">
@@ -231,22 +254,25 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-si
 <script>
 /* Semantic map: embed the values of a content-description field, project to 2D, draw a landscape. */
 const SM = (() => {
-  const LIB_T = new URLSearchParams(location.search).get('transformers') || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-  const LIB_U = new URLSearchParams(location.search).get('umap') || 'https://cdn.jsdelivr.net/npm/umap-js@1.4.0/lib/umap-js.min.js';
+  const P = new URLSearchParams(location.search);
+  const LIB_T = P.get('transformers') || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+  const LIB_U = P.get('umap') || 'https://cdn.jsdelivr.net/npm/umap-js@1.4.0/lib/umap-js.min.js';
   const MODEL = 'Xenova/all-MiniLM-L6-v2';
-  const PAL = ['#c2603a', '#8f6bb0', '#b9862a', '#4f8a8b', '#a34a6a', '#6b8f3e', '#3f6fa3', '#b5723f', '#7a5c4f', '#5f8f75'];
+  const PAL = ['#c2603a', '#7d62a8', '#b38422', '#3f8586', '#a8466a', '#5f8a35', '#3a6aa0', '#b5703a', '#86604f', '#4f8f70', '#9a5aa0', '#6f7f2a'];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Number(n).toLocaleString('en-US');
   const FIELDS = [
     ['title', 'Title'], ['name', 'Object name'], ['medium', 'Medium'], ['culture', 'Culture'], ['period', 'Period'],
     ['date', 'Object date'], ['cls', 'Classification'], ['tags', 'Subject tags'], ['attr', 'Attribution (prefix + maker)'],
     ['combined', 'Combined description, one point per object']];
-  let cfg, $ = id => document.getElementById(id), ext = null, backendUsed = '', cache = new Map(), fallback = '';
-  let M = null; // {items, vecs, xy, clusters, labels}
-  const view = { s: 1, tx: 0, ty: 0 }; let hover = -1, selected = -1, hits = [];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cfg, ext = null, backendUsed = '', cache = new Map(), fallback = '';
+  const $ = id => document.getElementById(id);
+  let M = null;
+  const view = { s: 1, tx: 0, ty: 0 }; let hover = -1, selected = -1, hits = [], focusRegion = -1;
 
   // ---------- embedding back ends
-  function hashVec(text) { // character 3-5 grams + words, hashed to 512 dims
+  function hashVec(text) {
     const v = new Float32Array(512), t = ' ' + text.toLowerCase().replace(/\s+/g, ' ').trim() + ' ';
     const add = (s, w) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } v[(h >>> 0) % 512] += (h & 1 ? 1 : -1) * w };
     for (let n = 3; n <= 5; n++) for (let i = 0; i + n <= t.length; i++) add(t.slice(i, i + n), 1);
@@ -267,8 +293,8 @@ const SM = (() => {
     if (backend === 'hash') { todo.forEach(i => { out[i] = hashVec(texts[i]); cache.set('hash\u0000' + texts[i], out[i]) }); backendUsed = 'character n-grams (512 dimensions, hashed)'; return out; }
     let model;
     try { model = await getModel(note) } catch (e) {
-      fallback = 'The language model could not be downloaded (' + (e.message || e) + '), so this map groups values by spelling, not meaning. '; note(fallback);
-      return embed(texts, 'hash', note, prog);
+      fallback = 'The language model could not be downloaded (' + (e.message || e) + '), so this map groups values by spelling, not meaning. ';
+      note(fallback); return embed(texts, 'hash', note, prog);
     }
     backendUsed = MODEL + ' (384 dimensions)';
     const B = 32;
@@ -303,32 +329,58 @@ const SM = (() => {
     await loadScript(LIB_U);
     const U = window.UMAP.UMAP || window.UMAP;
     const u = new U({ nComponents: 2, nNeighbors: Math.min(15, vecs.length - 1), minDist: 0.1 });
-    const data = vecs.map(v => Array.from(v));
-    const epochs = u.initializeFit(data);
+    const epochs = u.initializeFit(vecs.map(v => Array.from(v)));
     for (let i = 0; i < epochs; i++) { u.step(); if (i % 10 === 0) { prog(i / epochs, `Laying out the map: ${i} of ${epochs} steps`); await new Promise(r => setTimeout(r, 0)) } }
     return u.getEmbedding();
   }
+  const quant = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))] };
   function normalise(xy) {
     const xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
-    const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))] };
-    const x0 = q(xs, .005), x1 = q(xs, .995), y0 = q(ys, .005), y1 = q(ys, .995), sx = (x1 - x0) || 1, sy = (y1 - y0) || 1;
-    return xy.map(([x, y]) => [Math.min(1.05, Math.max(-.05, (x - x0) / sx)), Math.min(1.05, Math.max(-.05, (y - y0) / sy))]);
+    const x0 = quant(xs, .005), x1 = quant(xs, .995), y0 = quant(ys, .005), y1 = quant(ys, .995);
+    const span = Math.max(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; // one scale for both axes, so distances stay true
+    return xy.map(([x, y]) => [Math.min(1.08, Math.max(-.08, .5 + (x - cx) / span)), Math.min(1.08, Math.max(-.08, .5 + (y - cy) / span))]);
   }
   function kmeans(xy, w, k) {
-    let cs = []; const n = xy.length; for (let i = 0; i < k; i++) cs.push(xy[Math.floor((i + .5) * n / k)].slice());
+    const n = xy.length, order = xy.map((p, i) => i).sort((a, b) => xy[a][0] - xy[b][0]);
+    let cs = []; for (let i = 0; i < k; i++) cs.push(xy[order[Math.floor((i + .5) * n / k)]].slice());
     const lab = new Int32Array(n);
-    for (let it = 0; it < 25; it++) {
+    for (let it = 0; it < 30; it++) {
       for (let i = 0; i < n; i++) { let b = 0, bd = Infinity; cs.forEach((c, j) => { const d = (xy[i][0] - c[0]) ** 2 + (xy[i][1] - c[1]) ** 2; if (d < bd) { bd = d; b = j } }); lab[i] = b }
       const acc = cs.map(() => [0, 0, 0]); for (let i = 0; i < n; i++) { const a = acc[lab[i]]; a[0] += xy[i][0] * w[i]; a[1] += xy[i][1] * w[i]; a[2] += w[i] }
       cs = acc.map((a, j) => a[2] ? [a[0] / a[2], a[1] / a[2]] : cs[j]);
     }
     return { lab, cs };
   }
+  // ---------- density surface and contour lines, in map coordinates (once per map, so zoom stays sharp)
+  const G = 180, LO = -0.1, HI = 1.1, cell = (HI - LO) / (G - 1);
+  function surface(xy, w) {
+    let d = new Float32Array(G * G);
+    xy.forEach(([x, y], i) => { const gx = Math.round((x - LO) / cell), gy = Math.round((y - LO) / cell); if (gx >= 0 && gy >= 0 && gx < G && gy < G) d[gy * G + gx] += w[i] });
+    const r = Math.max(2, Math.round(G / 60)), b = new Float32Array(G * G), at = (i) => Math.min(G - 1, Math.max(0, i));
+    for (let pass = 0; pass < 3; pass++) { // three box blurs approximate a Gaussian
+      for (let y = 0; y < G; y++) { let s = 0; for (let x = -r; x <= r; x++) s += d[y * G + at(x)]; for (let x = 0; x < G; x++) { b[y * G + x] = s / (2 * r + 1); s += d[y * G + at(x + r + 1)] - d[y * G + at(x - r)] } }
+      for (let x = 0; x < G; x++) { let s = 0; for (let y = -r; y <= r; y++) s += b[at(y) * G + x]; for (let y = 0; y < G; y++) { d[y * G + x] = s / (2 * r + 1); s += b[at(y + r + 1) * G + x] - b[at(y - r) * G + x] } }
+    }
+    let mx = 0; for (const v of d) mx = Math.max(mx, v); for (let i = 0; i < d.length; i++) d[i] = Math.sqrt(d[i] / (mx || 1));
+    const levels = [.12, .22, .34, .48, .64, .82];
+    return { d, levels, lines: levels.map(L => contour(d, L)) };
+  }
+  function contour(d, L) { // marching squares
+    const seg = [];
+    for (let j = 0; j < G - 1; j++) for (let i = 0; i < G - 1; i++) {
+      const a = d[j * G + i], b = d[j * G + i + 1], c = d[(j + 1) * G + i + 1], e = d[(j + 1) * G + i];
+      const k = (a > L) | (b > L) << 1 | (c > L) << 2 | (e > L) << 3; if (k === 0 || k === 15) continue;
+      const t = (p, q) => (L - p) / (q - p || 1e-9), x0 = LO + i * cell, y0 = LO + j * cell;
+      const E = { b: [x0 + t(a, b) * cell, y0], r: [x0 + cell, y0 + t(b, c) * cell], t: [x0 + t(e, c) * cell, y0 + cell], l: [x0, y0 + t(a, e) * cell] };
+      const S = { 1: 'lb', 2: 'br', 3: 'lr', 4: 'rt', 5: 'ltbr', 6: 'bt', 7: 'lt', 8: 'tl', 9: 'tb', 10: 'trlb', 11: 'tr', 12: 'rl', 13: 'rb', 14: 'bl' }[k];
+      for (let s = 0; s < S.length; s += 2) seg.push(E[S[s]], E[S[s + 1]]);
+    }
+    return seg;
+  }
   // ---------- items for a field
   function items(records, field, limit) {
     if (field === 'combined') {
-      const pool = records.filter(r => r.title || r.name);
-      const step = Math.max(1, pool.length / limit), pick = [];
+      const pool = records.filter(r => r.title || r.name), step = Math.max(1, pool.length / limit), pick = [];
       for (let i = 0; i < pool.length && pick.length < limit; i += step) pick.push(pool[Math.floor(i)]);
       return pick.map(r => ({ text: [r.title, r.name, r.medium, r.culture, r.period, (r.tags || []).join(', ')].filter(Boolean).join('. '), label: r.title || r.name, n: 1, ids: [r.id], group: r.name }));
     }
@@ -344,7 +396,7 @@ const SM = (() => {
     const field = $('smField').value, backend = $('smBackend').value, proj = $('smProj').value, limit = +$('smLimit').value || 3000;
     const note = t => $('smNote').textContent = t;
     const prog = (f, t) => { $('smBar').style.width = (100 * f).toFixed(1) + '%'; note(t) };
-    $('smBuild').disabled = true; $('smProg').hidden = false; selected = -1; hits = []; fallback = '';
+    $('smBuild').disabled = true; $('smProg').hidden = false; selected = -1; hits = []; fallback = ''; focusRegion = -1;
     try {
       const t0 = performance.now(), recs = await cfg.getRecords();
       if (!recs.length) { note(cfg.emptyText || 'No records yet.'); return }
@@ -352,108 +404,172 @@ const SM = (() => {
       if (its.length < 5) { note('This field has fewer than 5 distinct values in the records loaded.'); return }
       prog(0, 'Embedding…');
       const vecs = await embed(its.map(i => i.text), backend, note, prog);
-      let xy;
-      if (proj === 'umap' && its.length > 20) { try { xy = await umap2(vecs, prog) } catch (e) { note('UMAP could not load; using PCA. ' + e.message); xy = pca2(vecs) } }
+      let xy, projUsed = 'PCA';
+      if (proj === 'umap' && its.length > 20) { try { xy = await umap2(vecs, prog); projUsed = 'UMAP' } catch (e) { fallback += 'UMAP could not load, so PCA was used. '; xy = pca2(vecs) } }
       else xy = pca2(vecs);
+      prog(.97, 'Drawing the landscape…'); await new Promise(r => setTimeout(r, 0));
       xy = normalise(xy);
-      const w = its.map(i => Math.log2(1 + i.n)), k = Math.max(3, Math.min(10, Math.round(Math.sqrt(its.length) / 4)));
+      const w = its.map(i => Math.log2(1 + i.n)), k = Math.max(4, Math.min(12, Math.round(Math.sqrt(its.length) / 3.5)));
       const { lab, cs } = kmeans(xy, w, k);
-      const labels = cs.map((c, j) => {
-        const mem = its.map((it, i) => [it, i]).filter(([, i]) => lab[i] === j); if (!mem.length) return null;
-        const cnt = new Map(); mem.forEach(([it]) => { const key = field === 'combined' ? (it.group || '') : it.label; cnt.set(key, (cnt.get(key) || 0) + it.n) });
-        const best = [...cnt].sort((a, b) => b[1] - a[1])[0][0];
-        const cx = mem.reduce((s, [, i]) => s + xy[i][0], 0) / mem.length, cy = mem.reduce((s, [, i]) => s + xy[i][1], 0) / mem.length;
-        return { x: cx, y: cy, text: String(best).slice(0, 40), n: mem.length };
+      const regions = cs.map((c, j) => {
+        const mem = []; its.forEach((it, i) => { if (lab[i] === j) mem.push(i) }); if (!mem.length) return null;
+        const cnt = new Map(); mem.forEach(i => { const key = field === 'combined' ? (its[i].group || '') : its[i].label; cnt.set(key, (cnt.get(key) || 0) + its[i].n) });
+        const best = [...cnt].sort((a, b) => b[1] - a[1])[0][0], xs = mem.map(i => xy[i][0]), ys = mem.map(i => xy[i][1]);
+        return { j, x: xs.reduce((s, v) => s + v, 0) / mem.length, y: ys.reduce((s, v) => s + v, 0) / mem.length, text: String(best).slice(0, 42), n: mem.length, uses: mem.reduce((s, i) => s + its[i].n, 0), box: [quant(xs, .05), quant(ys, .05), quant(xs, .95), quant(ys, .95)] };
       });
-      M = { field, items: its, vecs, xy, lab, labels, backend: backendUsed, proj: proj === 'umap' && its.length > 20 && window.UMAP ? 'UMAP' : 'PCA', secs: ((performance.now() - t0) / 1000).toFixed(1), total: recs.length };
-      fit(); $('smInfo').textContent = fallback + `${fmt(its.length)} ${field === 'combined' ? 'objects' : 'distinct values of ' + FIELDS.find(f => f[0] === field)[1].toLowerCase()} from ${fmt(recs.length)} records, mapped with ${M.backend} and ${M.proj} in ${M.secs} s. Point size follows how often a value is used; colour and labels mark regions found by k-means on the map.`;
-      $('smPanel').innerHTML = '<p class="note">Click a point to see its value, how often it is used and its nearest neighbours in meaning.</p>';
-      $('smProg').hidden = true; note(''); draw();
+      const order = its.map((_, i) => i).sort((a, b) => its[b].n - its[a].n);
+      const bxs = xy.map(p => p[0]), bys = xy.map(p => p[1]);
+      M = { bb: [quant(bxs, .002), quant(bys, .002), quant(bxs, .998), quant(bys, .998)], field, items: its, vecs, xy, lab, regions, order, maxN: Math.max(...its.map(i => i.n)), surf: surface(xy, w), backend: backendUsed, proj: projUsed, secs: ((performance.now() - t0) / 1000).toFixed(1), total: recs.length };
+      $('smInfo').textContent = fallback + `${fmt(its.length)} ${field === 'combined' ? 'objects' : 'distinct values of ' + FIELDS.find(f => f[0] === field)[1].toLowerCase()} from ${fmt(recs.length)} records, mapped with ${M.backend} and ${M.proj} in ${M.secs} s. Point size follows how often a value is used; contour lines show where values crowd together.`;
+      $('smPanel').innerHTML = '<p class="note">Hover a point to see its value; click it for how often it is used and its nearest neighbours. Click a region above the map to zoom to it.</p>';
+      legend(); $('smProg').hidden = true; note(''); fit(false);
     } catch (e) { note('Could not build the map: ' + (e.message || e)) }
     finally { $('smBuild').disabled = false }
   }
-  // ---------- drawing
-  let cv, ctx, W = 0, H = 0, dens = null;
-  const sx = x => x * (W - 80) * view.s + view.tx, sy = y => (1 - y) * (H - 80) * view.s + view.ty;
-  function fit() { view.s = 1; view.tx = 40; view.ty = 40; dens = null }
-  function resize() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); dens = null; if (M) { if (!view.tx) fit(); draw() } }
-  function density() {
-    const f = 3, w = Math.ceil(W / f), h = Math.ceil(H / f), off = document.createElement('canvas'); off.width = w; off.height = h;
-    const o = off.getContext('2d'), rad = Math.max(6, 22 * view.s / f);
-    M.xy.forEach(([x, y], i) => { const g = o.createRadialGradient(sx(x) / f, sy(y) / f, 0, sx(x) / f, sy(y) / f, rad); const a = Math.min(.5, .05 + .05 * Math.log2(1 + M.items[i].n)); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(sx(x) / f - rad, sy(y) / f - rad, rad * 2, rad * 2) });
-    const img = o.getImageData(0, 0, w, h), a = img.data; let mx = 1; for (let i = 3; i < a.length; i += 4) mx = Math.max(mx, a[i]);
-    const lv = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) lv[i] = Math.min(6, Math.floor(a[i * 4 + 3] / mx * 7));
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
-    const fill = dark ? [60, 48, 40] : [232, 220, 206], edge = dark ? [110, 92, 80] : [196, 180, 162];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x, l = lv[i], p = i * 4; const e = l > 0 && ((x + 1 < w && lv[i + 1] !== l) || (y + 1 < h && lv[i + w] !== l));
-      const c = e ? edge : fill; a[p] = c[0]; a[p + 1] = c[1]; a[p + 2] = c[2]; a[p + 3] = l === 0 ? 0 : e ? 150 : 22 + l * 16;
-    }
-    o.putImageData(img, 0, 0); dens = off;
+  function legend() {
+    $('smLegend').innerHTML = M.regions.filter(Boolean).sort((a, b) => b.uses - a.uses).map(r => `<button type="button" class="smchip" data-r="${r.j}" aria-pressed="${focusRegion === r.j}"><span class="smdot" style="background:${PAL[r.j % PAL.length]}"></span>${esc(r.text)} <span class="note">${fmt(r.n)}</span></button>`).join('');
   }
+  // ---------- view
+  let cv, ctx, W = 0, H = 0, surfImg = null, raf = 0;
+  // base transform: fit the points' own extent into the canvas with one scale for both axes
+  const ext_ = () => M ? M.bb : [0, 0, 1, 1];
+  const unit = () => { const b = ext_(); return Math.max(10, Math.min((W - 56) / Math.max(.05, b[2] - b[0]), (H - 56) / Math.max(.05, b[3] - b[1]))) };
+  const ox = () => { const b = ext_(); return W / 2 - (b[0] + b[2]) / 2 * unit() }, oy = () => { const b = ext_(); return H / 2 - (1 - (b[1] + b[3]) / 2) * unit() };
+  const sx = x => (ox() + x * unit()) * view.s + view.tx, sy = y => (oy() + (1 - y) * unit()) * view.s + view.ty;
+  function animateTo(t, ms = 450) {
+    cancelAnimationFrame(raf); if (reduced) { Object.assign(view, t); draw(); return }
+    const f = { ...view }, t0 = performance.now();
+    const step = now => { const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; view.s = f.s + (t.s - f.s) * e; view.tx = f.tx + (t.tx - f.tx) * e; view.ty = f.ty + (t.ty - f.ty) * e; draw(); if (p < 1) raf = requestAnimationFrame(step) };
+    raf = requestAnimationFrame(step);
+  }
+  function viewFor(x0, y0, x1, y1) {
+    const s = Math.min(40, Math.max(.6, Math.min(W / ((x1 - x0) * unit() + 80), H / ((y1 - y0) * unit() + 80))));
+    const cx = ox() + (x0 + x1) / 2 * unit(), cy = oy() + (1 - (y0 + y1) / 2) * unit();
+    return { s, tx: W / 2 - cx * s, ty: H / 2 - cy * s };
+  }
+  function fit(anim = true) { const t = { s: 1, tx: 0, ty: 0 }; anim ? animateTo(t) : (Object.assign(view, t), draw()) }
+  function resize() { if (!cv) return; const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (r.width < 2 || r.height < 2) return; W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); draw() }
+  const dark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) };
+  function surfaceImage() {
+    const c = document.createElement('canvas'); c.width = G; c.height = G; const o = c.getContext('2d'), img = o.createImageData(G, G), D = M.surf.d, col = dark() ? [110, 88, 70] : [226, 204, 178];
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const v = D[j * G + i], p = ((G - 1 - j) * G + i) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = Math.round(255 * Math.min(.62, .1 + v * .62) * Math.min(1, v / .08)) }
+    o.putImageData(img, 0, 0); return c;
+  }
+  const rad = i => (2.2 + 6.5 * Math.sqrt(Math.log2(1 + M.items[i].n) / Math.log2(1 + M.maxN))) * (M.items.length > 3000 ? .75 : 1) * Math.min(2.2, Math.sqrt(view.s));
   function draw() {
     if (!ctx || W < 2 || H < 2) return; ctx.clearRect(0, 0, W, H); if (!M) return;
-    if ($('smLand').checked) { if (!dens) density(); ctx.imageSmoothingEnabled = true; ctx.filter = 'blur(2px)'; ctx.drawImage(dens, 0, 0, W, H); ctx.filter = 'none' }
-    const hitSet = new Set(hits.map(h => h[0]));
-    M.xy.forEach(([x, y], i) => {
-      const r = Math.min(9, 2 + Math.log2(1 + M.items[i].n) * .9) * Math.sqrt(view.s) * (M.items.length > 3000 ? .7 : 1);
-      ctx.globalAlpha = hits.length && !hitSet.has(i) ? .25 : .8; ctx.fillStyle = PAL[M.lab[i] % PAL.length];
-      ctx.beginPath(); ctx.arc(sx(x), sy(y), r, 0, 7); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-    const ink = getComputedStyle(document.body).color;
-    if ($('smRegions').checked) {
-      ctx.font = `600 ${Math.max(11, Math.min(20, 13 * Math.sqrt(view.s)))}px "IBM Plex Sans",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
-      M.labels.forEach(l => { if (!l) return; const t = l.text.toUpperCase(), hw = ctx.measureText(t).width / 2 + 8, x = Math.min(W - hw, Math.max(hw, sx(l.x))), y = Math.min(H - 14, Math.max(14, sy(l.y))); ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(t, x, y); ctx.fillStyle = ink; ctx.fillText(t, x, y) });
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    const ink = getComputedStyle(document.body).color, bg = getComputedStyle(document.body).backgroundColor, dk = dark();
+    if ($('smLand').checked) {
+      if (!surfImg || surfImg.dk !== dk || surfImg.m !== M) { surfImg = surfaceImage(); surfImg.dk = dk; surfImg.m = M }
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.globalAlpha = Math.min(1, 1.5 / Math.sqrt(view.s)); ctx.drawImage(surfImg, sx(LO), sy(HI), sx(HI) - sx(LO), sy(LO) - sy(HI)); ctx.globalAlpha = 1;
+      ctx.lineWidth = .8;
+      M.surf.lines.forEach((seg, li) => { ctx.strokeStyle = dk ? `rgba(220,200,180,${.22 + li * .06})` : `rgba(130,98,70,${.24 + li * .06})`; ctx.beginPath(); for (let s = 0; s < seg.length; s += 2) { ctx.moveTo(sx(seg[s][0]), sy(seg[s][1])); ctx.lineTo(sx(seg[s + 1][0]), sy(seg[s + 1][1])) } ctx.stroke() });
     }
-    const ring = (i, txt) => { const [x, y] = M.xy[i]; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx(x), sy(y), 9, 0, 7); ctx.stroke(); if (txt) { ctx.font = '500 13px "IBM Plex Sans",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const t = M.items[i].label.slice(0, 48); ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(t, sx(x) + 13, sy(y)); ctx.fillStyle = ink; ctx.fillText(t, sx(x) + 13, sy(y)) } };
-    hits.slice(0, 15).forEach(([i]) => ring(i, false));
-    if (hover >= 0) ring(hover, true); if (selected >= 0) ring(selected, true);
+    const mode = $('smColor').value, hitSet = new Set(hits.map(h => h[0])), lm = Math.log2(1 + M.maxN);
+    const colour = i => { const f = Math.log2(1 + M.items[i].n) / lm; return mode === 'one' ? (dk ? '#e2804f' : '#c2603a') : mode === 'freq' ? `hsl(18 ${40 + 45 * f}% ${dk ? 45 + 25 * f : 70 - 32 * f}%)` : PAL[M.lab[i] % PAL.length] };
+    for (const i of M.order) {
+      const x = sx(M.xy[i][0]), y = sy(M.xy[i][1]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      const dim = (hits.length && !hitSet.has(i)) || (focusRegion >= 0 && M.lab[i] !== focusRegion), r = rad(i);
+      ctx.globalAlpha = dim ? .14 : .88; ctx.fillStyle = colour(i); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+      if (r > 3.2 && !dim) { ctx.lineWidth = .8; ctx.strokeStyle = bg; ctx.stroke() }
+    }
+    ctx.globalAlpha = 1;
+    const taken = [], free = (x, y, w, h) => { if (x < 2 || y < 2 || x + w > W - 2 || y + h > H - 2) return false; for (const b of taken) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return false; taken.push([x, y, w, h]); return true };
+    const halo = (t, x, y) => { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = bg; ctx.strokeText(t, x, y); ctx.fillStyle = ink; ctx.fillText(t, x, y) };
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    if ($('smRegions').checked) {
+      const ls = 'letterSpacing' in ctx;
+      M.regions.filter(Boolean).sort((a, b) => b.uses - a.uses).forEach(r => {
+        if (focusRegion >= 0 && r.j !== focusRegion) return;
+        const fs = Math.round(Math.max(11, Math.min(22, (11 + 9 * Math.sqrt(r.n / M.items.length * M.regions.length / 2)) * Math.min(1.4, Math.sqrt(view.s)))));
+        ctx.font = `600 ${fs}px "IBM Plex Sans",system-ui,sans-serif`; if (ls) ctx.letterSpacing = `${(fs * .14).toFixed(1)}px`;
+        const t = r.text.toUpperCase(), w = ctx.measureText(t).width, y = sy(r.y), x = Math.min(W - w / 2 - 6, Math.max(w / 2 + 6, sx(r.x)));
+        if (free(x - w / 2 - 4, y - fs / 2 - 3, w + 8, fs + 6)) halo(t, x, y);
+      });
+      if (ls) ctx.letterSpacing = '0px';
+    }
+    if (view.s >= 1.8) { // zoomed in: name individual values where there is room, most used first
+      ctx.font = '500 12.5px "IBM Plex Sans",system-ui,sans-serif'; ctx.textAlign = 'left'; let shown = 0;
+      for (const i of M.order) {
+        if (shown > 60) break; const x = sx(M.xy[i][0]), y = sy(M.xy[i][1]); if (x < 0 || y < 0 || x > W || y > H || (focusRegion >= 0 && M.lab[i] !== focusRegion)) continue;
+        const l = M.items[i].label, t = l.length > 36 ? l.slice(0, 35) + '…' : l, w = ctx.measureText(t).width, r = rad(i);
+        if (free(x + r + 3, y - 8, w + 4, 16)) { halo(t, x + r + 4, y); shown++ }
+      }
+    }
+    const ring = i => { const r = rad(i) + 4; ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.beginPath(); ctx.arc(sx(M.xy[i][0]), sy(M.xy[i][1]), r, 0, 6.2832); ctx.stroke() };
+    hits.slice(0, 20).forEach(([i]) => ring(i)); if (selected >= 0) ring(selected); if (hover >= 0) ring(hover);
   }
-  function nearestPoint(mx, my) { if (!M) return -1; let b = -1, bd = 144; M.xy.forEach(([x, y], i) => { const d = (sx(x) - mx) ** 2 + (sy(y) - my) ** 2; if (d < bd) { bd = d; b = i } }); return b }
-  function cos(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s }
-  function neighbours(v, skip, n = 10) { return M.vecs.map((u, i) => [i, cos(v, u)]).filter(([i]) => i !== skip).sort((a, b) => b[1] - a[1]).slice(0, n) }
-  function select(i) {
-    selected = i; const it = M.items[i], nb = neighbours(M.vecs[i], i);
-    $('smPanel').innerHTML = `<p class="note">${esc(FIELDS.find(f => f[0] === M.field)[1])}</p><h3>${esc(it.label)}</h3>
+  function tip(i, px, py) {
+    const t = $('smTip'); if (i < 0 || !M) { t.hidden = true; return }
+    const it = M.items[i], reg = M.regions[M.lab[i]];
+    t.innerHTML = `<b>${esc(it.label.slice(0, 120))}</b><span>${M.field === 'combined' ? '' : 'Used ' + fmt(it.n) + (it.n === 1 ? ' time' : ' times') + ' · '}region: ${esc(reg ? reg.text : '')}</span>`;
+    t.hidden = false; const tw = t.offsetWidth, th = t.offsetHeight;
+    t.style.left = Math.max(6, Math.min(W - tw - 6, px + 14)) + 'px'; t.style.top = (py - th - 12 < 6 ? py + 18 : py - th - 12) + 'px';
+  }
+  function nearestPoint(mx, my) { if (!M) return -1; let b = -1, bd = 196; for (const i of M.order) { const d = (sx(M.xy[i][0]) - mx) ** 2 + (sy(M.xy[i][1]) - my) ** 2; if (d <= bd) { bd = d; b = i } } return b }
+  const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s };
+  const neighbours = (v, skip, n = 10) => M.vecs.map((u, i) => [i, cos(v, u)]).filter(([i]) => i !== skip).sort((a, b) => b[1] - a[1]).slice(0, n);
+  function select(i, fly) {
+    selected = i; const it = M.items[i], nb = neighbours(M.vecs[i], i), sp = M.backend.startsWith('character');
+    $('smPanel').innerHTML = `<p class="note">${esc(FIELDS.find(f => f[0] === M.field)[1])} · region ${esc(M.regions[M.lab[i]]?.text || '')}</p><h3>${esc(it.label)}</h3>
       ${M.field === 'combined' ? `<p class="note">${esc(it.text)}</p>` : `<table><tr><td>Times used</td><td class="r">${fmt(it.n)}</td></tr></table>`}
       <div class="filters"><button type="button" id="smBrowse">Show in Browse</button></div>
-      <h4 style="margin:6px 0 0;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--mute)">${M.backend.startsWith('character') ? 'Nearest in spelling' : 'Nearest in meaning'}</h4>
+      <h4 class="smh4">${sp ? 'Nearest in spelling' : 'Nearest in meaning'}</h4>
       <ol class="smnb">${nb.map(([j, s]) => `<li><a href="#semantic-map" data-i="${j}">${esc(M.items[j].label.slice(0, 70))}</a> <span class="note mono">${M.field === 'combined' ? '' : fmt(M.items[j].n) + ' · '}${s.toFixed(2)}</span></li>`).join('')}</ol>`;
-    $('smBrowse').onclick = () => cfg.onBrowse(M.field === 'combined' ? it.label : it.label);
-    draw();
+    $('smBrowse').onclick = () => { exitFull(); cfg.onBrowse(it.label) };
+    if (fly) { const [x, y] = M.xy[i], s = Math.max(view.s, 2.6); animateTo({ s, tx: W / 2 - (ox() + x * unit()) * s, ty: H / 2 - (oy() + (1 - y) * unit()) * s }) } else draw();
   }
   async function search() {
     const q = $('smQ').value.trim(); if (!q || !M) return;
     const [v] = await embed([q], M.backend.startsWith('character') ? 'hash' : 'minilm', t => $('smNote').textContent = t, () => {});
-    hits = neighbours(v, -1, 20);
+    hits = neighbours(v, -1, 20); focusRegion = -1; legend();
     $('smPanel').innerHTML = `<p class="note">Closest to "${esc(q)}"</p><ol class="smnb">${hits.map(([j, s]) => `<li><a href="#semantic-map" data-i="${j}">${esc(M.items[j].label.slice(0, 70))}</a> <span class="note mono">${s.toFixed(2)}</span></li>`).join('')}</ol><button type="button" id="smClear">Clear search</button>`;
-    $('smClear').onclick = () => { hits = []; draw(); $('smPanel').innerHTML = '' };
-    const [b] = hits[0]; view.s = Math.max(view.s, 2.2); view.tx = W / 2 - M.xy[b][0] * (W - 80) * view.s; view.ty = H / 2 - (1 - M.xy[b][1]) * (H - 80) * view.s; dens = null; draw();
+    $('smClear').onclick = () => { hits = []; $('smPanel').innerHTML = ''; draw() };
+    const top = hits.slice(0, 10).map(([i]) => M.xy[i]), xs = top.map(p => p[0]), ys = top.map(p => p[1]);
+    animateTo(viewFor(Math.min(...xs) - .03, Math.min(...ys) - .03, Math.max(...xs) + .03, Math.max(...ys) + .03));
   }
+  // ---------- full screen (the browser's own, or a page-filling fallback)
+  const stage = () => $('smStage');
+  const isFull = () => document.fullscreenElement === stage() || stage().classList.contains('smfull');
+  function enterFull() { const s = stage(); if (s.requestFullscreen) s.requestFullscreen().catch(() => { s.classList.add('smfull'); syncFull() }); else { s.classList.add('smfull'); syncFull() } }
+  function exitFull() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); stage().classList.remove('smfull'); syncFull() }
+  function syncFull() { const f = isFull(); $('smFull').textContent = f ? 'Exit full screen' : 'Full screen'; $('smFull').setAttribute('aria-pressed', String(f)); document.body.style.overflow = stage().classList.contains('smfull') ? 'hidden' : ''; setTimeout(resize, 30) }
   function download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000) }
   function init(c) {
     cfg = c; cv = $('smCanvas'); ctx = cv.getContext('2d');
-    $('smField').innerHTML = FIELDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
-    $('smField').value = 'name';
+    $('smField').innerHTML = FIELDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join(''); $('smField').value = 'name';
     $('smBuild').onclick = build; $('smSearch').onclick = search; $('smQ').addEventListener('keydown', e => { if (e.key === 'Enter') search() });
-    $('smLand').onchange = draw; $('smRegions').onchange = draw;
-    $('smFit').onclick = () => { fit(); draw() };
-    const zoom = (f, mx = W / 2, my = H / 2) => { const ns = Math.min(40, Math.max(.5, view.s * f)); view.tx = mx - (mx - view.tx) * ns / view.s; view.ty = my - (my - view.ty) * ns / view.s; view.s = ns; dens = null; draw() };
-    $('smIn').onclick = () => zoom(1.5); $('smOut').onclick = () => zoom(1 / 1.5);
-    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top) }, { passive: false });
-    let drag = null;
-    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false }; cv.setPointerCapture(e.pointerId) });
-    cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; dens = null; draw() } return } const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h !== hover) { hover = h; cv.style.cursor = h >= 0 ? 'pointer' : 'grab'; draw() } });
-    cv.addEventListener('pointerup', e => { const r = cv.getBoundingClientRect(); if (drag && !drag.moved) { const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h >= 0) select(h) } drag = null });
-    $('smPanel').addEventListener('click', e => { const a = e.target.closest('a[data-i]'); if (a) { e.preventDefault(); select(+a.dataset.i) } });
-    $('smCsv').onclick = () => { if (!M) return; const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; download(`semantic_map_${M.field}.csv`, ['value,count,x,y,region,region_label', ...M.items.map((it, i) => [q(it.label), it.n, M.xy[i][0].toFixed(4), M.xy[i][1].toFixed(4), M.lab[i], q(M.labels[M.lab[i]]?.text)].join(','))].join('\n'), 'text/csv') };
-    $('smJson').onclick = () => { if (!M) return; download(`semantic_embeddings_${M.field}.json`, JSON.stringify({ field: M.field, model: M.backend, projection: M.proj, items: M.items.map((it, i) => ({ value: it.label, text: it.text, count: it.n, object_ids: it.ids, x: M.xy[i][0], y: M.xy[i][1], embedding: Array.from(M.vecs[i], x => +x.toFixed(5)) })) }), 'application/json') };
+    ['smLand', 'smRegions', 'smColor'].forEach(id => $(id).addEventListener('change', draw));
+    $('smFit').onclick = () => { focusRegion = -1; hits = []; if (M) legend(); fit() };
+    const zoom = (f, mx = W / 2, my = H / 2, anim = true) => { const ns = Math.min(40, Math.max(.6, view.s * f)), t = { s: ns, tx: mx - (mx - view.tx) * ns / view.s, ty: my - (my - view.ty) * ns / view.s }; anim ? animateTo(t, 220) : (Object.assign(view, t), draw()) };
+    $('smIn').onclick = () => zoom(1.6); $('smOut').onclick = () => zoom(1 / 1.6);
+    $('smFull').onclick = () => isFull() ? exitFull() : enterFull();
+    document.addEventListener('fullscreenchange', syncFull);
+    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX - r.left, e.clientY - r.top, false) }, { passive: false });
+    let drag = null, pinch = null; const pts = new Map();
+    cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s }; drag = null } else drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false } });
+    cv.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect(); if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom(pinch.s * d / pinch.d / view.s, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, false); return }
+      if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; tip(-1); draw() } return }
+      const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h !== hover) { hover = h; cv.style.cursor = h >= 0 ? 'pointer' : 'grab'; draw() } tip(h, e.clientX - r.left, e.clientY - r.top);
+    });
+    const up = e => { const r = cv.getBoundingClientRect(); if (drag && !drag.moved && pts.size === 1) { const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h >= 0) select(h, false) } pts.delete(e.pointerId); if (pts.size < 2) pinch = null; drag = null };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', () => { hover = -1; tip(-1); draw() });
+    cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); zoom(2, e.clientX - r.left, e.clientY - r.top) });
+    stage().addEventListener('keydown', e => { if (e.target.matches('input,select,textarea')) return; if (e.key === '+' || e.key === '=') zoom(1.6); else if (e.key === '-') zoom(1 / 1.6); else if (e.key === '0') $('smFit').click(); else if (e.key === 'f' || e.key === 'F') $('smFull').click(); else if (e.key === 'Escape' && stage().classList.contains('smfull')) exitFull() });
+    cv.addEventListener('pointerdown', () => stage().focus({ preventScroll: true }));
+    $('smPanel').addEventListener('click', e => { const a = e.target.closest('a[data-i]'); if (a) { e.preventDefault(); select(+a.dataset.i, true) } });
+    $('smLegend').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || !M) return; const j = +b.dataset.r; hits = []; if (focusRegion === j) { focusRegion = -1; legend(); fit(); return } focusRegion = j; legend(); const bx = M.regions[j].box; animateTo(viewFor(bx[0] - .02, bx[1] - .02, bx[2] + .02, bx[3] + .02)) });
+    $('smCsv').onclick = () => { if (!M) return; const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; download(`semantic_map_${M.field}.csv`, ['value,count,x,y,region,region_label', ...M.items.map((it, i) => [q(it.label), it.n, M.xy[i][0].toFixed(4), M.xy[i][1].toFixed(4), M.lab[i], q(M.regions[M.lab[i]]?.text)].join(','))].join('\n'), 'text/csv') };
+    $('smJson').onclick = () => { if (!M) return; download(`semantic_embeddings_${M.field}.json`, JSON.stringify({ field: M.field, model: M.backend, projection: M.proj, items: M.items.map((it, i) => ({ value: it.label, text: it.text, count: it.n, object_ids: it.ids, x: M.xy[i][0], y: M.xy[i][1], region: M.regions[M.lab[i]]?.text, embedding: Array.from(M.vecs[i], x => +x.toFixed(5)) })) }), 'application/json') };
+    $('smPng').onclick = () => { if (!M) return; const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const o = off.getContext('2d'); o.fillStyle = getComputedStyle(document.body).backgroundColor; o.fillRect(0, 0, off.width, off.height); o.drawImage(cv, 0, 0); off.toBlob(b => { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `semantic_map_${M.field}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000) }) };
     new ResizeObserver(resize).observe(cv);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
   }
-  return { init, draw: () => { if (cv) resize() } };
+  return { init, draw: () => resize() };
 })();
 
 /* Field survey: compute (for live API records) and render (shared). */
