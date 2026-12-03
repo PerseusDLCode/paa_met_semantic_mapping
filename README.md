@@ -64,3 +64,35 @@ pip install -r requirements-dev.txt
 pytest test_server.py
 ```
 
+
+## Semantic audit (GitHub Pages)
+
+Two pages in `docs/`, published with GitHub Pages (Settings → Pages → Deploy from a branch → `main`, folder `/docs`):
+
+- **`index.html`**: a fixed audit of all 33,629 Greek and Roman Art objects from the Met Open Access CSV
+  (snapshot of 30 November 2026). It replays the AAT lookup from `met_harvester/aat.py` on every object name and
+  medium, reads attribution level, culture levels, date wording, constituent identity and subject links, surveys the
+  content of every field, and has a browser over every object (`objects.json`).
+- **`live.html`**: the same analysis run in your browser against the live Met Collection API. It lists a
+  department, fetches each record at a pace you set, keeps records in the browser (IndexedDB) so reruns only fetch new
+  ones, and adds what only the API has: images, structured measurements, constituents as records and geography.
+  Results export as JSON or CSV.
+
+Both pages have a **Semantic map** tab. Pick a content-description field (title, object name, medium, culture,
+period, object date, classification, subject tags, attribution, or a combined description per object) and each
+distinct value becomes a point placed by meaning. Embeddings come from `Xenova/all-MiniLM-L6-v2`, run in the browser
+with transformers.js (about 23 MB, downloaded once from Hugging Face and cached); layout is PCA or UMAP; regions are
+k-means clusters labelled by their most frequent value. Click a point for its nearest neighbours, search by meaning,
+and download the map as CSV or the embeddings as JSON. A spelling-similarity mode (hashed character n-grams) works
+offline and is used automatically if the model cannot be downloaded.
+
+To regenerate the fixed audit from a newer CSV:
+
+```bash
+pip install pandas numpy
+export MET_CSV=/path/to/MetObjects.csv   # from https://github.com/metmuseum/openaccess
+python analysis/analyze.py               # writes analysis/out/summary.json and objects.json
+python analysis/survey.py                # writes analysis/out/survey.json
+```
+
+The JSON files then replace the data embedded in `docs/index.html` (the `id="S"` block) and `docs/objects.json`.
