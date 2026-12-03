@@ -82,8 +82,9 @@ Both pages have a **Semantic map** tab. Pick a content-description field (title,
 period, object date, classification, subject tags, attribution, or a combined description per object) and each
 distinct value becomes a point placed by meaning. Embeddings come from `Xenova/all-MiniLM-L6-v2`, run in the browser
 with transformers.js (about 23 MB, downloaded once from Hugging Face and cached); layout is PCA or UMAP; regions are
-k-means clusters labelled by their most frequent value. Click a point for its nearest neighbours, search by meaning,
-and download the map as CSV or the embeddings as JSON. A spelling-similarity mode (hashed character n-grams) works
+k-means clusters labelled by their most frequent value, drawn over a density landscape with contour lines. Hover a point
+for its value, click it for its nearest neighbours, click a region to zoom to it, search by meaning, colour by region or
+frequency, and open the map full screen (button or F). Save the map as PNG, the layout as CSV or the embeddings as JSON. A spelling-similarity mode (hashed character n-grams) works
 offline and is used automatically if the model cannot be downloaded.
 
 To regenerate the fixed audit from a newer CSV:
