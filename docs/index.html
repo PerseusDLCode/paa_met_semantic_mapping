@@ -392,7 +392,7 @@ const SM = (() => {
     o.putImageData(img, 0, 0); dens = off;
   }
   function draw() {
-    if (!ctx) return; ctx.clearRect(0, 0, W, H); if (!M) return;
+    if (!ctx || W < 2 || H < 2) return; ctx.clearRect(0, 0, W, H); if (!M) return;
     if ($('smLand').checked) { if (!dens) density(); ctx.imageSmoothingEnabled = true; ctx.filter = 'blur(2px)'; ctx.drawImage(dens, 0, 0, W, H); ctx.filter = 'none' }
     const hitSet = new Set(hits.map(h => h[0]));
     M.xy.forEach(([x, y], i) => {
