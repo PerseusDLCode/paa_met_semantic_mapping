@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Met Live Semantic Audit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: a registrar's live audit; it runs, you watch the numbers settle, every one traceable.
+   IDEA: red-figure frieze band holding the controls, like a kiln log: department, pace, progress.
+   PICTURE: the object-type verdict frieze, filling in live as records arrive.
+   COLOUR and TYPE: black glaze, terracotta, ochre; Marcellus for headings, Plex for the work.
+   LAYOUT: control band on top, tabs, one column of findings, browser as list + raw record. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f4,#14100e);--panel:light-dark(#fff,#1d1815);--ink:light-dark(#1b1512,#efe6dc);--mute:light-dark(#6b5e55,#a8988b);
+--line:light-dark(#e4d9cd,#352c26);--clay:light-dark(#b8481f,#e2804f);--ochre:light-dark(#b9862a,#d9aa4f);--right:light-dark(#1b1512,#efe6dc);
+--none:light-dark(#e8ddd1,#3a302a);--glaze:#15100d;--glazeInk:#f3e7da;--terra:#d26a3c;--soft:light-dark(#f6ece2,#261e1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(23px,2.8vw,30px)}h3{font-size:19px}
+p{margin:0;max-width:72ch}a{color:var(--clay)}code,.mono{font-family:"IBM Plex Mono",monospace;font-size:.86em}
+.frieze{background:var(--glaze);color:var(--glazeInk);padding:clamp(26px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto;display:flex;flex-direction:column;gap:16px}
+.frieze p{color:#cdbcab}.frieze .note{color:#a8988b}
+.meander{height:14px;background:repeating-linear-gradient(90deg,var(--terra) 0 2px,transparent 2px 14px),linear-gradient(var(--terra),var(--terra)) bottom/100% 2px no-repeat,linear-gradient(var(--terra),var(--terra)) top/100% 2px no-repeat;opacity:.75}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#cdbcab}
+.frieze input,.frieze select{background:#221a16;color:var(--glazeInk);border-color:#3c2f27}
+.frieze button{background:var(--terra);color:#15100d;border:0}.frieze button.ghost{background:transparent;color:var(--glazeInk);border:1px solid #3c2f27}
+.frieze button:disabled{opacity:.45;cursor:default}
+.check{flex-direction:row!important;align-items:center;min-height:44px}
+.progress{height:8px;background:#3a302a;border-radius:4px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--terra);transition:width .3s}
+.stat{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:#cdbcab}.stat b{color:#f6c9a8;font-variant-numeric:tabular-nums}
+.stackbar{display:flex;height:64px;border-radius:3px;overflow:hidden;outline:1px solid #3c2f27;background:#221a16}
+.stackbar>div{height:100%;transition:flex-grow .4s}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 22px;font-size:14px}
+.legend div{display:flex;gap:9px;align-items:baseline}.sw{width:12px;height:12px;border-radius:2px;flex:none;transform:translateY(1px)}
+.legend b{font-variant-numeric:tabular-nums;margin-left:auto;padding-left:8px;white-space:nowrap}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:auto;padding:8px max(5vw,16px) 0;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px 12px;border-bottom:3px solid transparent;font-weight:500}
+nav a[aria-current]{color:var(--ink);border-color:var(--clay)}
+main{max-width:1240px;margin:auto;padding:clamp(24px,4vw,44px) max(5vw,16px) 80px}
+section{display:none;flex-direction:column;gap:20px}section.on{display:flex}
+.note{font-size:14px;color:var(--mute)}
+.todo{border-left:3px solid var(--clay);background:var(--soft);padding:14px 18px;border-radius:0 6px 6px 0;max-width:82ch}
+.todo ul,.todo ol{margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(90px,40%) 1fr 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar .t{background:var(--none);height:12px;border-radius:2px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--clay)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;background:var(--none);margin:1px 3px 1px 0;white-space:nowrap}
+.pill.bad{background:var(--clay);color:#fff}.pill.half{background:var(--ochre);color:#1b1512}.pill.good{background:var(--right);color:var(--bg)}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:44px}
+button{cursor:pointer;font-weight:500}:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}.filters input{flex:1 1 240px}
+.browse{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.list button{all:unset;cursor:pointer;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.list button:hover,.list button[aria-pressed=true]{background:var(--soft)}.list small{color:var(--mute)}
+.detail{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.detail dl{display:grid;grid-template-columns:9em 1fr;gap:6px 12px;margin:0;font-size:14px}.detail dt{color:var(--mute)}
+.detail img{max-width:100%;max-height:260px;object-fit:contain;background:var(--soft);border-radius:4px}
+pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.5px/1.5 "IBM Plex Mono",monospace;max-height:340px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.pager span:last-child{display:flex;gap:8px}
+.heat td.h{text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+@media(max-width:860px){.browse{grid-template-columns:1fr}.detail{position:static;max-height:none}}
+@media(max-width:600px){table{font-size:13px}.detail dl{grid-template-columns:7em 1fr}.stackbar{height:48px}}
+.sv{border-bottom:1px solid var(--line)}.sv summary{display:grid;grid-template-columns:minmax(120px,15em) minmax(60px,1fr) 5.5em 5.5em minmax(0,2fr);gap:12px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
+.sv summary::-webkit-details-marker{display:none}.sv[open] summary{background:var(--soft)}.svf{font-weight:500;overflow-wrap:anywhere}.svb{background:var(--none);height:10px;border-radius:2px;overflow:hidden}.svb i{display:block;height:100%;background:var(--clay)}
+.svn{text-align:right;font-variant-numeric:tabular-nums}.svd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;padding:12px 4px 20px}.svd h4{margin:10px 0 4px;font:600 13px "IBM Plex Sans",sans-serif;color:var(--mute)}.svd td{overflow-wrap:anywhere}
+.svh{display:grid;grid-template-columns:minmax(120px,15em) minmax(60px,1fr) 5.5em 5.5em minmax(0,2fr);gap:12px;padding:0 4px 6px;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.sv summary,.svh{grid-template-columns:1fr 4.5em 4.5em}.svb,.svh span:nth-child(2){display:none}.svi{grid-column:1/-1}.svh span:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="frieze">
+ <div class="wrap">
+  <h1>Live semantic audit of a Met department, straight from the Collection API</h1>
+  <p>Lists every object in the department, fetches each record from <code>collectionapi.metmuseum.org</code>, and reads what its fields say: object type and material against the PAA project's AAT tables, attribution level, culture levels, dates, constituent identity, subject links, images, measurements and geography. Records are kept in this browser, so a second run only fetches what is new.</p>
+  <p style="margin:0"><a href="index.html" style="color:#f6c9a8">← Snapshot audit of the full department (Open Access CSV, 30 Nov 2026)</a></p>
+  <div class="controls">
+   <label>Department<select id="dept"><option value="13">13 · Greek and Roman Art</option></select></label>
+   <label>Limit (blank = all)<input id="limit" type="number" min="1" placeholder="all" style="width:8em"></label>
+   <label class="check"><input id="sample" type="checkbox" style="min-height:auto"> random sample</label>
+   <label>Requests / second<input id="rate" type="number" min="1" max="70" value="20" style="width:6em"></label>
+   <label class="check"><input id="refresh" type="checkbox" style="min-height:auto"> ignore saved records</label>
+   <button type="button" id="start">Start</button><button type="button" id="pause" class="ghost" disabled>Pause</button><button type="button" id="stop" class="ghost" disabled>Stop</button>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="stat" id="stat"><span>Ready. Saved records in this browser: <b id="savedN">…</b></span></div>
+  <div class="meander" aria-hidden="true"></div>
+  <div class="stackbar" id="hero" role="img" aria-label="Object-type lookup outcome"></div>
+  <div class="legend" id="heroLegend"></div>
+ </div>
+</header>
+<nav aria-label="Sections"><div class="scroll" id="tabs"></div></nav>
+<main>
+<section id="overview"><h2 id="ovTitle">Start a run to see the findings</h2><div class="todo"><ol id="todo"><li>Press Start. A full department takes about half an hour at 20 requests a second; set a limit and tick random sample for a quick look.</li></ol></div>
+ <div class="card"><h3>Every API field, how often it is filled</h3><div class="bars" id="fill"></div></div></section>
+<section id="object-types"><h2>Object names against the AAT table</h2>
+ <p>Replays <code>get_aat_uri(objectName, "object_types")</code>: exact match, then the first key that is a substring of the name, or the name a substring of a key.</p>
+ <div class="card scroll"><table id="nvTable"></table></div>
+ <div class="card"><h3>Shapes missing from the table</h3><div class="scroll"><table id="shapes"></table></div></div></section>
+<section id="materials"><h2>Medium against the AAT table</h2><div class="card scroll"><table id="mvTable"></table></div>
+ <div class="cols"><div class="card"><h3>Structure inside Medium</h3><div class="bars" id="medStruct"></div></div><div class="card"><h3>Material words with no table entry</h3><div class="scroll"><table id="medParts"></table></div></div></div></section>
+<section id="culture"><h2>Culture levels</h2><div class="cols"><div class="card"><h3>Levels per object</h3><div class="bars" id="cultLevels"></div><p class="note" id="cultNote"></p></div><div class="card"><h3>First level and whether the table maps it</h3><div class="scroll"><table id="cultFirst"></table></div></div></div>
+ <div class="card"><h3>First two levels</h3><div class="bars" id="cultSecond"></div></div></section>
+<section id="dates"><h2>Dates and periods</h2><div class="cols"><div class="card"><h3>Qualifiers in objectDate</h3><div class="bars" id="dateQ"></div></div><div class="card"><h3>Checks</h3><table id="dateChecks"></table></div></div>
+ <div class="card"><h3>Period labels: 5th percentile of begin to 95th of end, median in bold (periods with 40+ objects)</h3><div class="scroll"><table id="periods"></table></div></div></section>
+<section id="makers"><h2>Constituents and attribution</h2><div class="todo"><p id="cidText"></p></div>
+ <div class="card"><h3>Constituent IDs shared by different ULAN identities</h3><div class="scroll"><table id="cidTable"></table></div></div>
+ <div class="cols"><div class="card"><h3>Attribution level (artistPrefix + name)</h3><div class="bars" id="attrLevels"></div><p class="note" id="attrNote"></p></div>
+ <div class="card"><h3>ULAN identities whose objects mix levels</h3><div class="scroll"><table id="ulanTable"></table></div></div></div>
+ <div class="card"><h3>Constituent roles</h3><div class="bars" id="roles"></div></div></section>
+<section id="subjects"><h2>Subject tags</h2><div class="cols"><div class="card"><h3>Tag links by vocabulary</h3><table id="tagForms"></table><p class="note">All arrive in <code>tags[].AAT_URL</code>; staging writes every one as <code>stg:subjectAAT</code>.</p></div>
+ <div class="card"><h3>Can titles fill the gap?</h3><div id="titleEval"></div></div></div>
+ <div class="card"><h3>Most frequent tags</h3><div class="bars" id="tagTop"></div></div></section>
+<section id="images"><h2>Images</h2><div class="cols"><div class="card"><h3>Image coverage</h3><table id="imgTable"></table></div><div class="card"><h3>Images per object</h3><div class="bars" id="imgDist"></div></div></div></section>
+<section id="measurements"><h2>Measurements</h2><div class="cols"><div class="card"><h3>Coverage</h3><table id="measTable"></table></div><div class="card"><h3>Measurement types</h3><div class="bars" id="measTypes"></div></div></div>
+ <div class="card"><h3>Element names (what was measured)</h3><div class="bars" id="measEls"></div></div></section>
+<section id="geography"><h2>Geography</h2><div class="cols"><div class="card"><h3>Fields filled</h3><div class="bars" id="geoFill"></div></div><div class="card"><h3>geographyType: made, found, said to be from</h3><div class="bars" id="geoType"></div></div></div>
+ <div class="cols"><div class="card"><h3>Country</h3><div class="bars" id="geoCountry"></div></div><div class="card"><h3>Most specific place named</h3><div class="bars" id="geoPlace"></div></div></div></section>
+<section id="profiles"><h2>Completeness by classification</h2><div class="card scroll"><table class="heat" id="heat"></table></div></section>
+<section id="survey"><h2>Every field, every value, live</h2><p>A content survey of every field in the fetched API records, including the nested ones (constituents, tags, measurements): fill, distinct values, value shapes and the problems found. Recomputed when you open the tab.</p>
+ <div class="filters"><input id="svQ" type="search" placeholder="Filter fields" aria-label="Filter fields"><select id="svMode" aria-label="Show"><option value="">All fields</option><option value="filled">Fields with values</option><option value="issues">Fields with problems</option><option value="empty">Always-empty fields</option></select></div>
+ <p class="note" id="svCount"></p><div class="card"><div class="svh"><span>Field</span><span>Filled</span><span style="text-align:right">Objects</span><span style="text-align:right">Distinct</span><span>Problems found</span></div><div id="svList"></div></div></section>
+<section id="browse"><h2>Browse fetched records</h2>
+ <div class="filters"><input id="q" type="search" placeholder="Search title, name, accession, artist" aria-label="Search"><select id="fv" aria-label="Verdict"></select><select id="fx" aria-label="Other filters"><option value="">Any record</option><option value="frag">Fragments</option><option value="noimg">No image</option><option value="notag">No subject tags</option><option value="geo">Has geography</option><option value="cid">Constituent ID shared with another ULAN</option></select></div>
+ <div class="browse"><div><div class="pager"><span class="note" id="count"></span><span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></span></div><div class="list" id="list"></div></div>
+ <div class="card detail" id="detail"><p class="note">Pick a record to see its fields, how each is read, and the raw API JSON.</p></div></div></section>
+<section id="log"><h2>Run log and export</h2><div class="cols"><div class="card"><h3>Failed requests</h3><div class="scroll"><table id="errTable"></table></div></div>
+ <div class="card"><h3>Export</h3><p>Results summary as JSON, one row per object as CSV, or every raw record as JSON lines (the same content the diagnostics tool caches).</p><div class="filters"><button type="button" id="dlSum">Summary JSON</button><button type="button" id="dlCsv">Objects CSV</button><button type="button" id="dlRaw">Raw records</button><button type="button" id="clearDb">Clear saved records</button></div><p class="note" id="dlNote"></p></div></div></section>
+<p class="note" style="margin-top:36px">Lookups use the AAT tables of paa_graph_kb's <code>vocabularies/aat_mappings.py</code> (copied verbatim, MIT). The Met Collection API is public and needs no key; keep the pace at or under the Met's stated limit of 80 requests a second.</p>
+</main>
+<script>
+/* Field survey: compute (for live API records) and render (shared). */
+const SV={};
+SV.shape=v=>v.replace(/[A-Z]/g,'A').replace(/[a-z]/g,'a').replace(/\d/g,'9').replace(/(A|a|9)\1+/g,'$1+').slice(0,40);
+SV.flatten=function(r){const out={};const put=(k,v)=>{if(v==null)return;(out[k]=out[k]||[]).push(v)};
+ for(const [k,v] of Object.entries(r)){
+  if(Array.isArray(v)){put(k+' (count)',v.length?String(v.length):'');
+   v.forEach(x=>{if(x&&typeof x==='object'){for(const [k2,v2] of Object.entries(x)){if(v2&&typeof v2==='object'&&!Array.isArray(v2)){for(const [k3,v3] of Object.entries(v2))put(`${k}[].${k2}.${k3}`,String(v3))}else put(`${k}[].${k2}`,v2==null?'':String(v2))}}else put(k+'[]',String(x??''))})}
+  else if(v&&typeof v==='object'){for(const [k2,v2] of Object.entries(v))put(`${k}.${k2}`,String(v2??''))}
+  else put(k,v==null?'':String(v))}
+ return out};
+SV.compute=function(recs){const N=recs.length,F=new Map();
+ for(const r of recs){const fl=SV.flatten(r);for(const [k,vs] of Object.entries(fl)){if(!F.has(k))F.set(k,{objs:0,vals:[]});const f=F.get(k);const filled=vs.filter(v=>String(v).trim()!=='');if(filled.length)f.objs++;f.vals.push(...filled)}}
+ const fields=[];for(const [k,f] of F){const vals=f.vals.map(String);const rec={field:k,filled:f.objs,empty:N-f.objs,values:vals.length};
+  if(vals.length){const vc=new Map();vals.forEach(v=>vc.set(v,(vc.get(v)||0)+1));const top=[...vc].sort((a,b)=>b[1]-a[1]);
+   const lens=vals.map(v=>v.length).sort((a,b)=>a-b);const sh=new Map();vals.forEach(v=>{const s=SV.shape(v);sh.set(s,(sh.get(s)||0)+1)});
+   const cnt=re=>vals.filter(v=>re.test(v)).length;
+   rec.distinct=vc.size;rec.distinct_norm=new Set(vals.map(v=>v.trim().toLowerCase().replace(/\s+/g,' '))).size;rec.singletons=top.filter(x=>x[1]===1).length;
+   rec.top=top.slice(0,12).map(([v,n])=>({v:v.replace(/\r/g,'␍').replace(/\n/g,'␊').slice(0,90),n}));rec.len={min:lens[0],median:lens[lens.length>>1],max:lens[lens.length-1]};
+   rec.shapes=[...sh].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([s,n])=>({s,n}));
+   rec.issues={'leading/trailing space':cnt(/^\s|\s$/),'double space':cnt(/  /),'line breaks':cnt(/[\r\n]/),'pipe-joined values':cnt(/\|/),'question mark':cnt(/\?/),'markup or entities':cnt(/<[a-zA-Z/]|&[a-z]+;/)};
+   if(cnt(/^-?\d+(\.\d+)?$/)>vals.length*.95){const nums=vals.map(Number).sort((a,b)=>a-b);rec.numeric={min:nums[0],median:nums[nums.length>>1],max:nums[nums.length-1]}}
+   if(cnt(/https?:/)>vals.length*.5){const fm=new Map();vals.forEach(v=>{const f=(v.match(/^(https?:\/\/[^/]+\/(?:[^/]+\/){0,2})/)||[,v.trim()?'(not a URL) '+v.slice(0,20):'(blank)'])[1];fm.set(f,(fm.get(f)||0)+1)});rec.url_forms=[...fm].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([f,n])=>({f,n}))}}
+  fields.push(rec)}
+ const names=new Set(fields.map(f=>f.field));return{n:N,fields:fields.filter(f=>!names.has(f.field+' (count)'))}};
+SV.render=function(el,S,filterEl){const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n).toLocaleString('en-US');
+ const q=(filterEl&&filterEl.value||'').toLowerCase();const mode=(document.getElementById('svMode')||{}).value||'';
+ let rows=S.fields.filter(f=>!q||f.field.toLowerCase().includes(q));
+ if(mode==='empty')rows=rows.filter(f=>!f.filled);if(mode==='issues')rows=rows.filter(f=>f.issues&&Object.values(f.issues).some(Boolean));if(mode==='filled')rows=rows.filter(f=>f.filled);
+ el.innerHTML=rows.length?rows.map(f=>{const iss=f.issues?Object.entries(f.issues).filter(([,n])=>n):[];
+  const pct=S.n?100*f.filled/S.n:0;
+  return `<details class="sv"><summary><span class="svf">${esc(f.field)}</span><span class="svb"><i style="width:${pct.toFixed(1)}%"></i></span><span class="svn">${fmt(f.filled)}</span><span class="svn">${f.distinct!=null?fmt(f.distinct):'—'}</span><span class="svi">${iss.map(([k,n])=>`<span class="pill bad">${esc(k)} ${fmt(n)}</span>`).join('')}${f.distinct_norm!=null&&f.distinct_norm<f.distinct?`<span class="pill half">${fmt(f.distinct-f.distinct_norm)} case/space variants</span>`:''}${!f.filled?'<span class="pill">always empty</span>':''}</span></summary>
+  ${f.filled?`<div class="svd"><div><h4>Most frequent values</h4><table>${f.top.map(t=>`<tr><td>${esc(t.v)||'<span class="note">(blank)</span>'}</td><td class="r">${fmt(t.n)}</td></tr>`).join('')}</table></div>
+  <div><h4>Profile</h4><table><tr><td>Objects with a value</td><td class="r">${fmt(f.filled)} (${pct.toFixed(1)}%)</td></tr><tr><td>Distinct values</td><td class="r">${fmt(f.distinct)}</td></tr><tr><td>…after trimming, case and spaces</td><td class="r">${fmt(f.distinct_norm)}</td></tr><tr><td>Values used once</td><td class="r">${fmt(f.singletons)}</td></tr><tr><td>Length min / median / max</td><td class="r">${f.len.min} / ${f.len.median} / ${f.len.max}</td></tr>${f.numeric?`<tr><td>Numeric min / median / max</td><td class="r">${fmt(f.numeric.min)} / ${fmt(f.numeric.median)} / ${fmt(f.numeric.max)}</td></tr>`:''}</table>
+  <h4>Value shapes</h4><table>${f.shapes.map(s=>`<tr><td class="mono">${esc(s.s)}</td><td class="r">${fmt(s.n)}</td></tr>`).join('')}</table>
+  ${f.url_forms?`<h4>URL forms</h4><table>${f.url_forms.map(u=>`<tr><td class="mono">${esc(u.f)}</td><td class="r">${fmt(u.n)}</td></tr>`).join('')}</table>`:''}</div></div>`:''}</details>`}).join(''):'<div class="empty">No fields match.</div>';
+ const c=document.getElementById('svCount');if(c)c.textContent=`${rows.length} of ${S.fields.length} fields · ${fmt(S.n)} records`};
+
+{
+const AAT={"object_types":{"vessel":"300193015","vase":"300132254","jar":"300045611","bowl":"300203596","cup":"300043202","kylix":"300198842","amphora":"300148696","krater":"300198855","hydria":"300198903","oinochoe":"300199042","lekythos":"300198850","pyxis":"300198929","sculpture":"300047090","statue":"300047600","relief":"300047230","bust":"300047625","statuette":"300189808","figurine":"300189808","painting":"300033618","portrait":"300015637","landscape":"300015636","still life":"300015638","furniture":"300037680","jewelry":"300209286","textile":"300014063","coin":"300037222","medal":"300046025","drawing":"300033973","print":"300041273","manuscript":"300028569","book":"300028051","column":"300001571","capital":"300001662","frieze":"300009426","sarcophagus":"300005947"},"materials":{"marble":"300011443","limestone":"300011286","granite":"300011224","sandstone":"300011452","basalt":"300011158","alabaster":"300011130","bronze":"300010957","copper":"300011020","gold":"300011021","silver":"300011029","iron":"300011002","lead":"300011025","tin":"300011018","terracotta":"300010669","clay":"300010439","ceramic":"300010657","porcelain":"300010662","faience":"300010698","earthenware":"300140803","stoneware":"300140807","wood":"300011914","ivory":"300011857","bone":"300011798","shell":"300011829","leather":"300011845","parchment":"300011851","paper":"300014109","textile":"300014063","silk":"300243428","wool":"300243430","cotton":"300243429","linen":"300014069","glass":"300010797","oil paint":"300015050","tempera":"300015062","watercolor":"300015045","ink":"300015012","pigment":"300010957"},"cultures":{"greek":"300386130","roman":"300220890","etruscan":"300389007","egyptian":"300020251","mesopotamian":"300019278","phoenician":"300020174","cypriot":"300020207","chinese":"300018322","japanese":"300018295","korean":"300387317","indian":"300018863","persian":"300020305","tibetan":"300018175","italian":"300111198","french":"300111188","german":"300111192","dutch":"300020929","flemish":"300111158","spanish":"300111215","british":"300111159","english":"300111159","american":"300107956","native american":"300107957","mesoamerican":"300017825","andean":"300016480","african":"300411894"},"classifications":{"vessels":"300193015","sculpture":"300047090","paintings":"300033618","drawings":"300033973","prints":"300041273","photographs":"300046300","decorative arts":"300054168","furniture":"300037680","textiles":"300014063","jewelry":"300209286","arms and armor":"300036754","musical instruments":"300041620","coins":"300037222","medals":"300046025","manuscripts":"300028569","books":"300028051"}}
+;
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US'),pc=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+const params=new URLSearchParams(location.search);const API=(params.get('api')||'https://collectionapi.metmuseum.org/public/collection/v1').replace(/\/$/,'');
+const blank=v=>v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+const norm=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// ---------- the project's lookup, replayed
+function lookup(term,d){const t=term.toLowerCase().trim();if(t in d)return['exact',t];for(const k in d){if(k.includes(t)||t.includes(k))return['substring',k]}return['none',null]}
+const headPhrase=n=>n.toLowerCase().split(/\s+(?:of|in the form of|with|from|for|on)\s+|[,;:(]/)[0];
+const word=(k,s,hy)=>new RegExp(`(?<![a-z${hy?'-':''}])${reEsc(k)}(?![a-z])`).test(s);
+function verdict(term,d){if(!term)return['none',''];const [how,k]=lookup(term,d);if(how==='none')return['none',''];if(how==='exact')return['exact',k];
+ const t=term.toLowerCase();if(k.includes(t.trim()))return['wrong-reversed',k];if(!word(k,t))return['wrong-inside-word',k];
+ const hp=headPhrase(term);if(Object.keys(d).some(o=>o!==k&&word(o,hp,true)))return['less-specific-key-won',k];
+ if(!word(k,hp)){if(hp.trim()==='fragment'&&t.includes(k))return['fragment',k];return['part-or-other',k]}
+ if(t.includes('fragment'))return['fragment',k];return['ok',k]}
+const V={exact:['Exact match','good'],ok:['Right term, found inside the name','good'],fragment:['Right shape, fragment typed as a whole object','half'],
+ 'less-specific-key-won':['A vaguer key won on table order','bad'],'part-or-other':['Matched a part or motif, not the object','bad'],
+ 'wrong-inside-word':['Matched inside another word','bad'],'wrong-reversed':['Short name found inside a key','bad'],none:['No term','none']};
+const MV={...V,'less-specific-key-won':['Another listed material won on table order','half'],'part-or-other':['Matched a secondary word','half']};
+const ORDER=['exact','ok','fragment','less-specific-key-won','part-or-other','wrong-inside-word','wrong-reversed','none'];
+const LEVELS=[['copy / adaptation',/\b(copy|adaptation|original|pose)\b/],['workshop / circle / group',/\b(workshop|circle|group|class)\b/],['follower / school',/\b(follower|followers|school)\b/],['manner of',/\bmanner\b/],
+ ['near / related in style',/\b(near|close|closely|akin|related|compared|connected|resembles|recall|recalls|recalling|associated|style|not far|later|earlier|in the)\b/],['possibly / probably',/\b(possibly|probably|apparently)\b/],
+ ['signed / inscribed',/\b(signed|inscribed)\b/],['attributed',/\b(attributed|attributeed|assigned|painter of)\b/],['by (no qualifier)',/^(by|the)?$/]];
+function level(prefix,name){let p=norm(prefix);const m=norm(name).match(/^(follower|followers|school|manner|workshop|circle) of /);if(m)p=(p+' '+m[1]).trim();for(const [l,r] of LEVELS)if(r.test(p))return l;return'other (restored by, or, and)'}
+const STRICT=new Set(['attributed','by (no qualifier)','signed / inscribed']);
+const ulanId=u=>(String(u||'').match(/(\d{9})/)||[])[1]||'';
+const baseShape=x=>{x=String(x||'').toLowerCase().trim().replace(/\bfragments?\b\??/g,'');x=x.split(/[,;:(]|\bwith\b/)[0].replace(/\?/g,'').replace(/^[\s-]+|[\s-]+$/g,'');return x==='kylikes'?'kylix':x};
+const GEO=['geographyType','city','state','county','country','region','subregion','locale','locus','excavation','river'];
+// ---------- per-record derivation
+function derive(r){const nv=verdict(r.objectName,AAT.object_types),mv=verdict(r.medium,AAT.materials);
+ const cl=String(r.culture||'').split(',').map(s=>s.trim()).filter(Boolean);
+ const cons=(r.constituents||[]).filter(c=>c&&c.constituentID!=null).map(c=>({id:String(c.constituentID),name:c.name||'',role:c.role||'',ulan:ulanId(c.constituentULAN_URL)}));
+ const imgs=(r.primaryImage?1:0)+(r.additionalImages||[]).filter(Boolean).length;
+ return {id:r.objectID,acc:r.accessionNumber||'',title:r.title||'',name:r.objectName||'',cls:r.classification||'',nv:nv[0],nk:nv[1],mv:mv[0],mk:mv[1],
+  shape:baseShape(r.objectName),frag:/fragment/i.test(r.objectName||''),cl,cons,imgs,level:r.artistDisplayName?level(r.artistPrefix,r.artistDisplayName):'',
+  tags:(r.tags||[]).filter(t=>t&&t.term).map(t=>t.term),geo:GEO.some(g=>!blank(r[g])),meas:(r.measurements||[]).length}}
+// ---------- storage
+let db=null;const DB='met-live-audit';
+function openDb(){return new Promise(res=>{try{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore('rec',{keyPath:'objectID'});q.onsuccess=()=>{db=q.result;res(db)};q.onerror=()=>res(null)}catch(e){res(null)}})}
+const tx=m=>db.transaction('rec',m).objectStore('rec');
+const dbAll=()=>new Promise(res=>{if(!db)return res([]);const q=tx('readonly').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])});
+const dbPut=r=>{if(db)try{tx('readwrite').put(r)}catch(e){}};
+const dbCount=()=>new Promise(res=>{if(!db)return res(0);const q=tx('readonly').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)});
+// ---------- state
+const R=new Map(),D=new Map(),ERR=[];let run=null,listTotal=0,targetN=0;
+// ---------- fetching
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function getJSON(path){let wait=1000;for(let i=0;i<6;i++){let res;try{res=await fetch(API+path)}catch(e){if(i===5)throw new Error('network: '+e.message);await sleep(wait);wait*=2;continue}
+ if(res.ok)return res.json();if(res.status===404)throw new Error('HTTP 404');if([403,429,500,502,503,504].includes(res.status)){await sleep(wait);wait*=2;continue}throw new Error('HTTP '+res.status)}throw new Error('gave up after retries')}
+async function start(){if(run&&run.paused){run.paused=false;ui();return}
+ const dept=$('dept').value,lim=+$('limit').value||0,sample=$('sample').checked,rate=Math.min(70,Math.max(1,+$('rate').value||20)),fresh=$('refresh').checked;
+ run={paused:false,stopped:false,done:0,fetched:0,cached:0,failed:0,t0:performance.now()};ui();
+ setStat('Listing the department…');
+ let ids;try{ids=(await getJSON(`/objects?departmentIds=${encodeURIComponent(dept)}`)).objectIDs||[]}catch(e){setStat('Could not reach the API: '+e.message+'. Open this file directly in a browser with internet access.');run=null;ui();return}
+ listTotal=ids.length;if(sample){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}if(lim)ids=ids.slice(0,lim);targetN=ids.length;
+ if(fresh){R.clear();D.clear()}const keep=new Set(ids);for(const k of [...R.keys()])if(!keep.has(k)){R.delete(k);D.delete(k)}
+ const todo=ids.filter(id=>{if(!fresh&&R.has(id)){run.cached++;run.done++;return false}return true});
+ const gap=1000/rate;let next=performance.now(),i=0;
+ const worker=async()=>{while(i<todo.length&&!run.stopped){while(run.paused&&!run.stopped)await sleep(300);if(run.stopped)break;
+  const id=todo[i++];const now=performance.now();next=Math.max(next+gap,now);await sleep(next-gap-now>0?next-gap-now:0);
+  try{const r=await getJSON('/objects/'+id);R.set(r.objectID,r);D.set(r.objectID,derive(r));dbPut(r);run.fetched++}catch(e){run.failed++;ERR.push({id,err:e.message})}
+  run.done++;dirty=true}};
+ await Promise.all(Array.from({length:Math.min(8,rate)},worker));
+ const stopped=run.stopped;run=null;ui();analyse();setStat(`${stopped?'Stopped':'Finished'}: ${fmt(R.size)} records analysed of ${fmt(listTotal)} listed. ${ERR.length?fmt(ERR.length)+' requests failed (see Run log).':''}`)}
+let dirty=false;setInterval(()=>{if(run){const r=run,el=(performance.now()-r.t0)/1000,rps=r.fetched/el;
+ $('bar').style.width=(100*r.done/Math.max(1,targetN)).toFixed(1)+'%';
+ const left=targetN-r.done;setStat(`<span>${r.paused?'Paused':'Running'}: <b>${fmt(r.done)}</b> / ${fmt(targetN)}</span><span>fetched <b>${fmt(r.fetched)}</b></span><span>from saved <b>${fmt(r.cached)}</b></span><span>failed <b>${fmt(r.failed)}</b></span><span><b>${rps.toFixed(1)}</b> req/s</span><span>about <b>${rps?Math.ceil(left/rps/60):'…'}</b> min left</span>`,true)}
+ if(dirty){dirty=false;analyse()}},1500);
+function setStat(h,raw){$('stat').innerHTML=raw?h:`<span>${esc(h)}</span>`}
+function ui(){$('start').disabled=!!run&&!run.paused;$('start').textContent=run&&run.paused?'Resume':'Start';$('pause').disabled=!run||run.paused;$('stop').disabled=!run}
+$('start').onclick=start;$('pause').onclick=()=>{if(run){run.paused=true;ui()}};$('stop').onclick=()=>{if(run){run.stopped=true;run.paused=false}};
+// ---------- analysis
+let A=null;
+function count(arr){const m=new Map();for(const x of arr)m.set(x,(m.get(x)||0)+1);return [...m].sort((a,b)=>b[1]-a[1])}
+function q(arr,p){if(!arr.length)return 0;const s=[...arr].sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.floor(p*(s.length-1)))]}
+function analyse(){const recs=[...R.values()],ds=[...D.values()],N=recs.length;if(!N){return}
+ const a={N};
+ const keys=new Set();recs.forEach(r=>Object.keys(r).forEach(k=>keys.add(k)));
+ a.fill=[...keys].map(k=>[k,recs.filter(r=>!blank(r[k])).length]).sort((x,y)=>y[1]-x[1]);
+ const vt=(col,kcol,src)=>ORDER.map(v=>{const sub=ds.filter(d=>d[col]===v);const ex=count(sub.map(d=>(src(d)||'')+'\u0000'+d[kcol])).slice(0,5).map(([s,n])=>{const[t,k]=s.split('\u0000');return{t,k,n}});return{v,n:sub.length,ex}}).filter(x=>x.n);
+ a.nv=vt('nv','nk',d=>d.name);a.mv=vt('mv','mk',d=>R.get(d.id).medium);
+ a.anyType=ds.filter(d=>d.nv!=='none'||lookup(d.cls||'',AAT.classifications)[0]!=='none').length;
+ a.shapes=count(ds.map(d=>d.shape).filter(Boolean)).filter(([s])=>!(s in AAT.object_types)).slice(0,30);a.frag=ds.filter(d=>d.frag).length;
+ const med=recs.map(r=>String(r.medium||'')),med1=med.map(m=>m.split(/[\r\n]/)[0].trim()),parts=med1.map(m=>m?m.split(/,|\band\b|;/).map(s=>s.trim()).filter(Boolean):[]);
+ a.med={compound:parts.filter(p=>p.length>1).length,multiline:med.filter(m=>/[\r\n]/.test(m)).length,uncertain:med1.filter(m=>/\?|\bor\b/.test(m)).length};
+ a.medParts=count(parts.flat().map(p=>p.toLowerCase())).filter(([p])=>!(p in AAT.materials)).slice(0,25);
+ a.cultLevels=count(ds.map(d=>d.cl.length)).sort((x,y)=>x[0]-y[0]);a.multi=ds.filter(d=>d.cl.length>1).length;a.cultUnc=recs.filter(r=>/\?|\bor\b|\//.test(r.culture||'')).length;
+ a.cultFirst=count(ds.map(d=>d.cl[0]).filter(Boolean)).slice(0,15).map(([c,n])=>[c,n,lookup(c,AAT.cultures)[0]]);
+ a.cultSecond=count(ds.filter(d=>d.cl.length>1).map(d=>d.cl.slice(0,2).join(', '))).slice(0,15);
+ const od=recs.map(r=>String(r.objectDate||''));
+ a.dateQ=[['ca. / about',/\bca\.|\babout\b|\bcirca\b/i],['early / mid / late',/\b(early|mid|middle|late)\b/i],['half / quarter / third',/\b(half|quarter|third)\b/i],['or later / or earlier',/\bor (later|earlier)\b/i],['question mark',/\?/],['probably / possibly',/\b(probably|possibly)\b/i]].map(([l,r])=>[l,od.filter(x=>r.test(x)).length]);
+ const b=r=>r.objectBeginDate,e=r=>r.objectEndDate;
+ const per=new Map();recs.forEach(r=>{const p=String(r.period||'').replace(/\s*\/\s*/g,'/').replace(/\s+/g,' ').trim();if(p&&b(r)!=null){const k=p.toLowerCase();if(!per.has(k))per.set(k,{p,rs:[]});per.get(k).rs.push(r)}});
+ let out=0;a.periods=[...per.values()].filter(x=>x.rs.length>=40).map(x=>{const lo=q(x.rs.map(b),.05),hi=q(x.rs.map(e),.95),o=x.rs.filter(r=>e(r)<lo-50||b(r)>hi+50).length;out+=o;return{p:x.p,n:x.rs.length,lo,hi,mb:q(x.rs.map(b),.5),me:q(x.rs.map(e),.5),o}}).sort((x,y)=>x.mb-y.mb);
+ a.dateChecks=[['Begin date after end date',recs.filter(r=>b(r)>e(r)).length],['Begin and end both 0',recs.filter(r=>b(r)===0&&e(r)===0).length],['No text date',od.filter(x=>!x).length],['Range wider than 500 years',recs.filter(r=>e(r)-b(r)>500).length],['Dates far outside their period label',out],['Period labels as written → normalised',`${new Set(recs.map(r=>r.period).filter(Boolean)).size} → ${per.size||new Set(recs.map(r=>norm(r.period)).filter(Boolean)).size}`]];
+ // constituents
+ const cid=new Map(),ul=new Map();ds.forEach(d=>d.cons.forEach(c=>{if(!cid.has(c.id))cid.set(c.id,{u:new Set(),names:new Map(),n:0});const x=cid.get(c.id);x.n++;if(c.ulan)x.u.add(c.ulan);x.names.set(c.name,(x.names.get(c.name)||0)+1);if(c.ulan){if(!ul.has(c.ulan))ul.set(c.ulan,new Set());ul.get(c.ulan).add(c.id)}}));
+ const coll=[...cid].filter(([,x])=>x.u.size>1).sort((p,q)=>q[1].n-p[1].n);a.collSet=new Set(coll.map(([k])=>k));
+ a.cid={ids:cid.size,ulans:ul.size,coll:coll.length,under:coll.reduce((s,[,x])=>s+x.n,0),attrs:[...cid.values()].reduce((s,x)=>s+x.n,0),ulanMulti:[...ul.values()].filter(s=>s.size>1).length,
+  top:coll.slice(0,10).map(([k,x])=>({k,n:x.n,u:x.u.size,names:[...x.names].sort((p,q)=>q[1]-p[1]).slice(0,5).map(n=>n[0])}))};
+ a.roles=count(ds.flatMap(d=>d.cons.map(c=>c.role||'(none)'))).slice(0,10);
+ const at=ds.filter(d=>d.level);a.levels=count(at.map(d=>d.level));a.prefixes=new Set(recs.map(r=>norm(r.artistPrefix)).filter(Boolean)).size;
+ const byU=new Map();at.forEach(d=>{const u=ulanId(R.get(d.id).artistULAN_URL);if(!u)return;if(!byU.has(u))byU.set(u,{name:R.get(d.id).artistDisplayName,ls:[],n:0});const x=byU.get(u);x.n++;x.ls.push(d.level)});
+ a.mixed=[...byU].map(([u,x])=>({u,name:x.name,n:x.n,loose:x.ls.filter(l=>!STRICT.has(l)).length,ls:[...new Set(x.ls)]})).filter(x=>x.ls.length>1).sort((p,q)=>q.loose-p.loose||q.n-p.n);
+ // subjects
+ const urls=recs.flatMap(r=>(r.tags||[]).map(t=>t&&t.AAT_URL||''));const form=u=>{const m=String(u).match(/https?:\/\/([^/]+)\/(page\/)?([a-z]+)\//);return m?`${m[1]}/${m[2]||''}${m[3]}/`:'(blank)'};
+ a.tagForms=count(urls.map(form));a.tagged=ds.filter(d=>d.tags.length).length;a.tagTop=count(ds.flatMap(d=>d.tags)).slice(0,20);
+ a.titles=titleEval(ds);
+ // images, measurements, geography
+ a.img={withImg:ds.filter(d=>d.imgs).length,files:ds.reduce((s,d)=>s+d.imgs,0),pd:recs.filter(r=>r.isPublicDomain).length,pdNoImg:recs.filter(r=>r.isPublicDomain&&!r.primaryImage).length,noPdImg:recs.filter(r=>!r.isPublicDomain&&r.primaryImage).length,addl:recs.filter(r=>(r.additionalImages||[]).length).length};
+ a.imgDist=count(ds.map(d=>d.imgs>=10?'10+':String(d.imgs))).sort((x,y)=>parseInt(x[0])-parseInt(y[0]));
+ const ms=recs.flatMap(r=>r.measurements||[]);a.meas={with:ds.filter(d=>d.meas).length,dimNoMeas:recs.filter(r=>r.dimensions&&!(r.measurements||[]).length).length,measNoDim:recs.filter(r=>!r.dimensions&&(r.measurements||[]).length).length,n:ms.length,weights:ms.filter(m=>Object.keys(m.elementMeasurements||{}).some(k=>/weight/i.test(k))).length};
+ a.measTypes=count(ms.flatMap(m=>Object.keys(m.elementMeasurements||{}))).slice(0,12);a.measEls=count(ms.map(m=>m.elementName||'(unnamed)')).slice(0,15);
+ a.geoFill=GEO.map(g=>[g,recs.filter(r=>!blank(r[g])).length]);a.geoType=count(recs.map(r=>r.geographyType).filter(Boolean)).slice(0,12);
+ a.geoCountry=count(recs.map(r=>r.country).filter(Boolean)).slice(0,12);a.geoPlace=count(recs.map(r=>r.locus||r.locale||r.subregion||r.region||r.city||'').filter(Boolean)).slice(0,12);
+ // profiles
+ const pf=['culture','period','objectDate','measurements','primaryImage','artistDisplayName','tags','geographyType','objectWikidata_URL','GalleryNumber'];
+ a.prof={pf,rows:count(recs.map(r=>r.classification||'(none)')).slice(0,10).map(([c,n])=>({c,n,v:pf.map(f=>Math.round(100*recs.filter(r=>(r.classification||'(none)')===c&&!blank(r[f])).length/n))}))};
+ A=a;render()}
+function titleEval(ds){const vocab=count(ds.flatMap(d=>d.tags)).filter(([,n])=>n>=3).map(([t])=>t);if(!vocab.length)return null;
+ const IRR={men:'man',women:'woman',children:'child',heads:'head',horses:'horse'};
+ const forms=t=>{t=t.toLowerCase();const f=new Set([t,IRR[t]||t]);if(t.endsWith('ies'))f.add(t.slice(0,-3)+'y');else if(t.endsWith('es')&&t.length>4){f.add(t.slice(0,-2));f.add(t.slice(0,-1))}else if(t.endsWith('s'))f.add(t.slice(0,-1));return f};
+ const rx=vocab.map(t=>[t,forms(t),new RegExp(`(?<![\\w-])(${[...forms(t)].sort((x,y)=>y.length-x.length).map(reEsc).join('|')})(?![\\w-])`,'i')]);
+ let tp=0,found=0,have=0,gain=0;const gt=new Map();
+ for(const d of ds){const title=d.title.replace(/\(.*?\)/g,''),own=new Set(headPhrase(d.name||'').match(/[a-z]+/g)||[]);
+  const hits=rx.filter(([t,f,r])=>{const m=title.match(r);return m&&![...f].some(x=>own.has(x))&&!own.has(m[1].toLowerCase())}).map(x=>x[0]);
+  if(d.tags.length){found+=hits.length;have+=d.tags.length;tp+=hits.filter(h=>d.tags.includes(h)).length}else if(hits.length){gain++;hits.forEach(h=>gt.set(h,(gt.get(h)||0)+1))}
+  d.titleSubj=hits}
+ return{p:found?(100*tp/found).toFixed(1):'—',r:have?(100*tp/have).toFixed(1):'—',gain,untagged:ds.filter(d=>!d.tags.length).length,terms:[...gt].sort((a,b)=>b[1]-a[1]).slice(0,12),distinct:new Set(ds.map(d=>d.title)).size}}
+// ---------- rendering
+const colr=k=>({good:'var(--right)',half:'var(--ochre)',bad:'var(--clay)',none:'var(--none)'})[k];const heroCol=k=>({good:'#f3e7da',half:'#d9aa4f',bad:'#d26a3c',none:'#3a302a'})[k];
+const bars=(el,rows,max)=>{if(!rows.length){$(el).innerHTML='<p class="note">None in the records fetched.</p>';return}max=max||Math.max(...rows.map(r=>r[1]));$(el).innerHTML=rows.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><span class="t"><i style="width:${(100*n/max).toFixed(2)}%"></i></span><span class="n">${fmt(n)}</span></div>`).join('')};
+const table=(el,head,rows)=>{$(el).innerHTML=`<thead><tr>${head.map(h=>`<th${h.endsWith('#')?' class="r"':''}>${esc(h.replace('#',''))}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>`};
+const vtable=(el,rows,M)=>table(el,['Verdict','Objects#','Most common → key chosen'],rows.map(r=>`<tr><td><span class="pill ${M[r.v][1]}">${esc(M[r.v][0])}</span></td><td class="r">${fmt(r.n)}</td><td>${r.ex.filter(e=>e.k).map(e=>`${esc(e.t.slice(0,80))} → <b>${esc(e.k)}</b> <span class="note">${fmt(e.n)}</span>`).join('<br>')||'—'}</td></tr>`));
+function render(){const a=A;if(!a)return;const N=a.N,g=v=>(a.nv.find(x=>x.v===v)||{n:0}).n;
+ $('hero').innerHTML=ORDER.map(v=>`<div style="flex:${g(v)} 0 0;background:${heroCol(V[v][1])}" title="${esc(V[v][0])}: ${fmt(g(v))}"></div>`).join('');
+ $('heroLegend').innerHTML=ORDER.map(v=>`<div><span class="sw" style="background:${heroCol(V[v][1])}"></span><span>${esc(V[v][0])}</span><b>${fmt(g(v))}</b></div>`).join('');
+ const right=g('exact')+g('ok'),wrong=g('less-specific-key-won')+g('part-or-other')+g('wrong-inside-word')+g('wrong-reversed');
+ $('ovTitle').textContent=`${pc(a.anyType,N)} of ${fmt(N)} records get an object-type term; ${pc(right,N)} get the right one`;
+ $('todo').innerHTML=[`<b>Object type:</b> ${fmt(wrong)} records get a wrong or vaguer AAT term; ${fmt(a.frag)} are fragments typed as whole objects.`,
+  `<b>Person identity:</b> ${fmt(a.cid.coll)} of ${fmt(a.cid.ids)} constituent IDs are shared by more than one ULAN identity (${fmt(a.cid.under)} constituent links). ${a.cid.coll?'Staging keys person nodes on this ID, so these painters merge.':'Staging can safely key person nodes on this ID.'}`,
+  `<b>Culture:</b> ${fmt(a.multi)} records have a second level that staging drops.`,
+  `<b>Subjects:</b> ${pc(a.tagged,N)} tagged; ${fmt(a.tagForms.filter(([f])=>!/\/aat\/$/.test(f)).reduce((s,x)=>s+x[1],0))} tag links are not AAT but are written as <code>stg:subjectAAT</code>.`,
+  `<b>Images:</b> ${fmt(a.img.files)} image files on ${fmt(a.img.withImg)} records. <b>Measurements:</b> ${pc(a.meas.with,N)} have structured measurements. <b>Geography:</b> ${fmt(a.geoFill[0][1])} have a geographyType.`].map(x=>`<li>${x}</li>`).join('');
+ bars('fill',a.fill,N);vtable('nvTable',a.nv,V);table('shapes',['Shape','Objects#'],a.shapes.map(([s,n])=>`<tr><td>${esc(s)}</td><td class="r">${fmt(n)}</td></tr>`));
+ vtable('mvTable',a.mv,MV);bars('medStruct',[['More than one material',a.med.compound],['Uncertain ("?", "or")',a.med.uncertain],['Catalogue notes inside the field',a.med.multiline]]);
+ table('medParts',['Word','Objects#'],a.medParts.map(([p,n])=>`<tr><td>${esc(p)}</td><td class="r">${fmt(n)}</td></tr>`));
+ bars('cultLevels',a.cultLevels.map(([k,n])=>[k?k+(k>1?' levels':' level'):'No culture',n]),N);$('cultNote').textContent=`${fmt(a.multi)} records (${pc(a.multi,N)}) have two or more levels; ${fmt(a.cultUnc)} use "or", "/" or "?".`;
+ table('cultFirst',['First level','Objects#','Lookup'],a.cultFirst.map(([c,n,h])=>`<tr><td>${esc(c)}</td><td class="r">${fmt(n)}</td><td><span class="pill ${h==='exact'?'good':h==='none'?'':'half'}">${h==='none'?'no term':h}</span></td></tr>`));bars('cultSecond',a.cultSecond);
+ bars('dateQ',a.dateQ,N);table('dateChecks',['Check','Records#'],a.dateChecks.map(([l,n])=>`<tr><td>${esc(l)}</td><td class="r">${typeof n==='number'?fmt(n):esc(n)}</td></tr>`));
+ const yr=v=>v<0?`${-v} BCE`:`${v} CE`;table('periods',['Period','Objects#','5th pct begin#','Median range#','95th pct end#','Outside#'],a.periods.map(p=>`<tr><td>${esc(p.p)}</td><td class="r">${fmt(p.n)}</td><td class="r">${yr(p.lo)}</td><td class="r"><b>${yr(p.mb)} – ${yr(p.me)}</b></td><td class="r">${yr(p.hi)}</td><td class="r">${p.o||''}</td></tr>`));
+ const c=a.cid;$('cidText').innerHTML=`Across the fetched records, ${fmt(c.ids)} constituent IDs carry ${fmt(c.ulans)} ULAN identities. <b>${fmt(c.coll)}</b> IDs are shared by more than one ULAN identity, covering ${fmt(c.under)} of ${fmt(c.attrs)} constituent links; ${fmt(c.ulanMulti)} ULAN identities appear under more than one ID. Staging builds person nodes as <code>person/met:{constituentID}</code>.`;
+ table('cidTable',['Constituent ID','Links#','ULAN identities#','Names under it'],c.top.map(x=>`<tr><td class="mono">${esc(x.k)}</td><td class="r">${fmt(x.n)}</td><td class="r">${x.u}</td><td>${x.names.map(esc).join(', ')}</td></tr>`));
+ bars('attrLevels',a.levels);$('attrNote').textContent=`${a.prefixes} distinct artistPrefix wordings. ${a.mixed.length} ULAN identities carry records at more than one level.`;
+ table('ulanTable',['Maker','Records#','Looser#','Levels'],a.mixed.slice(0,15).map(x=>`<tr><td>${esc(x.name)}<br><span class="mono note">${esc(x.u)}</span></td><td class="r">${fmt(x.n)}</td><td class="r">${fmt(x.loose)}</td><td>${x.ls.map(l=>`<span class="pill">${esc(l)}</span>`).join('')}</td></tr>`));bars('roles',a.roles);
+ const vn={'vocab.getty.edu/page/aat/':'Getty AAT','vocab.getty.edu/page/ia/':'Getty Iconography Authority','vocab.getty.edu/page/ulan/':'Getty ULAN','vocab.getty.edu/page/tgn/':'Getty TGN'};
+ table('tagForms',['Vocabulary','URL form','Links#'],a.tagForms.map(([f,n])=>`<tr><td>${esc(vn[f]||(f==='(blank)'?'Tag with no URL':'Other'))}</td><td class="mono">${esc(f)}</td><td class="r">${fmt(n)}</td></tr>`));
+ const t=a.titles;$('titleEval').innerHTML=t?`<table><tr><td>Records with tags</td><td class="r">${fmt(a.tagged)} (${pc(a.tagged,N)})</td></tr><tr><td>Distinct titles</td><td class="r">${fmt(t.distinct)}</td></tr><tr><td>Title matching against the Met's tag terms, on tagged records: precision</td><td class="r">${t.p}%</td></tr><tr><td>…recall</td><td class="r">${t.r}%</td></tr><tr><td>Untagged records that would gain a term</td><td class="r">${fmt(t.gain)} of ${fmt(t.untagged)}</td></tr></table>`:'<p class="note">Needs tagged records.</p>';
+ bars('tagTop',a.tagTop);
+ const I=a.img;table('imgTable',['','Records#'],[['With at least one image',I.withImg],['Image files in all',I.files],['With additional images',I.addl],['Public domain',I.pd],['Public domain but no image served',I.pdNoImg],['Image served but not public domain',I.noPdImg]].map(([l,n])=>`<tr><td>${l}</td><td class="r">${fmt(n)}</td></tr>`));bars('imgDist',a.imgDist);
+ const M=a.meas;table('measTable',['','Records#'],[['With structured measurements',M.with],['Dimensions text but no measurements',M.dimNoMeas],['Measurements but no dimensions text',M.measNoDim],['Measurement elements in all',M.n],['Elements with a weight',M.weights]].map(([l,n])=>`<tr><td>${l}</td><td class="r">${fmt(n)}</td></tr>`));
+ bars('measTypes',a.measTypes);bars('measEls',a.measEls);bars('geoFill',a.geoFill,N);bars('geoType',a.geoType);bars('geoCountry',a.geoCountry);bars('geoPlace',a.geoPlace);
+ table('heat',['Classification','Records#',...a.prof.pf.map(f=>f+'#')],a.prof.rows.map(r=>`<tr><td>${esc(r.c)}</td><td class="r">${fmt(r.n)}</td>${r.v.map(v=>`<td class="h" style="background:color-mix(in srgb,var(--clay) ${Math.round(v*.85)}%,transparent);color:${v>55?'#fff':'inherit'}">${v}%</td>`).join('')}</tr>`));
+ table('errTable',['Object ID#','Error'],ERR.slice(-200).reverse().map(e=>`<tr><td class="r">${e.id}</td><td>${esc(e.err)}</td></tr>`));
+ if(!$('fv').options.length)$('fv').innerHTML='<option value="">Any object-type verdict</option>'+ORDER.map(v=>`<option value="${v}">${esc(V[v][0])}</option>`).join('');
+ if($('browse').classList.contains('on'))applyF()}
+// ---------- browse
+let F=[],page=0,sel=null;const PER=40;
+function applyF(){const q=$('q').value.trim().toLowerCase(),v=$('fv').value,x=$('fx').value,cs=A?A.collSet:new Set();
+ F=[...D.values()].filter(d=>(!v||d.nv===v)&&(!x||(x==='frag'&&d.frag)||(x==='noimg'&&!d.imgs)||(x==='notag'&&!d.tags.length)||(x==='geo'&&d.geo)||(x==='cid'&&d.cons.some(c=>cs.has(c.id))))&&
+  (!q||(d.title+' '+d.name+' '+d.acc+' '+(R.get(d.id).artistDisplayName||'')).toLowerCase().includes(q)));listR()}
+function listR(){const n=F.length,pages=Math.max(1,Math.ceil(n/PER));page=Math.min(page,pages-1);$('count').textContent=`${fmt(n)} records · page ${page+1} of ${fmt(pages)}`;$('prev').disabled=!page;$('next').disabled=page>=pages-1;
+ $('list').innerHTML=F.slice(page*PER,page*PER+PER).map(d=>`<button type="button" data-id="${d.id}" aria-pressed="${d.id===sel}"><span>${esc(d.title)}</span><small>${esc(d.acc)} · ${esc(d.name)} · <span class="pill ${V[d.nv][1]}">${esc(d.nk||'no term')}</span></small></button>`).join('')||'<div class="empty">No records yet. Start a run, or loosen the filters.</div>'}
+['q','fv','fx'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{page=0;applyF()}));$('prev').onclick=()=>{page--;listR()};$('next').onclick=()=>{page++;listR()};
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;sel=+b.dataset.id;listR();detail(sel)});
+function detail(id){const r=R.get(id),d=D.get(id),pills=(a,c='')=>a.length?a.map(t=>`<span class="pill ${c}">${esc(t)}</span>`).join(''):'<span class="note">none</span>';
+ const geo=GEO.filter(g=>!blank(r[g])).map(g=>`${g}: ${r[g]}`);
+ $('detail').innerHTML=`<h3>${esc(r.title)}</h3>${r.primaryImageSmall?`<img src="${esc(r.primaryImageSmall)}" alt="${esc(r.title)}">`:''}<dl>
+ <dt>Accession</dt><dd class="mono">${esc(r.accessionNumber)}</dd><dt>Object name</dt><dd>${esc(r.objectName)}</dd>
+ <dt>Type lookup</dt><dd><span class="pill ${V[d.nv][1]}">${esc(V[d.nv][0])}</span> ${d.nk?'→ <b>'+esc(d.nk)+'</b>':''}</dd>
+ <dt>Medium</dt><dd>${esc(r.medium)}<br><span class="pill ${MV[d.mv][1]}">${esc(MV[d.mv][0])}</span> ${d.mk?'→ <b>'+esc(d.mk)+'</b>':''}</dd>
+ <dt>Culture levels</dt><dd>${d.cl.map((c,i)=>`<span class="pill ${i?'half':'good'}">${esc(c)}</span>`).join(' › ')||'—'}</dd>
+ <dt>Date</dt><dd>${esc(r.objectDate||'—')} <span class="note">stored ${r.objectBeginDate} to ${r.objectEndDate}</span></dd><dt>Period</dt><dd>${esc(r.period||'—')}</dd>
+ <dt>Constituents</dt><dd>${d.cons.map(c=>`${esc(c.role)} · ${esc(c.name)} <span class="mono note">ID ${esc(c.id)}${c.ulan?' · ULAN '+esc(c.ulan):''}</span>${A&&A.collSet.has(c.id)?' <span class="pill bad">ID shared with another ULAN</span>':''}`).join('<br>')||'—'}${d.level?`<br><span class="pill">${esc(d.level)}</span> ${esc(r.artistPrefix)}`:''}</dd>
+ <dt>Tags</dt><dd>${pills(d.tags,'good')}</dd><dt>Title adds</dt><dd>${pills((d.titleSubj||[]).filter(t=>!d.tags.includes(t)),'half')}</dd>
+ <dt>Images</dt><dd>${d.imgs}</dd><dt>Measurements</dt><dd>${(r.measurements||[]).map(m=>`${esc(m.elementName)}: ${esc(Object.entries(m.elementMeasurements||{}).map(([k,v])=>k+' '+v).join(', '))}`).join('<br>')||'—'}</dd>
+ <dt>Geography</dt><dd>${geo.map(esc).join('<br>')||'—'}</dd></dl>
+ <a href="${esc(r.objectURL||'https://www.metmuseum.org/art/collection/search/'+id)}">Open at the Met</a><details><summary>Raw API record</summary><pre>${esc(JSON.stringify(r,null,1))}</pre></details>`}
+// ---------- export
+function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('dlNote').textContent=`Saved ${name}.`}
+$('dlSum').onclick=()=>{if(!A)return;const{collSet,...s}=A;dl('met_semantic_summary.json',JSON.stringify(s,null,1),'application/json')};
+$('dlCsv').onclick=()=>{const cols=['id','acc','title','name','cls','nv','nk','mv','mk','shape','frag','level','imgs','meas','geo'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ dl('met_semantic_objects.csv',[cols.join(','),...[...D.values()].map(d=>[...cols.map(c=>q(d[c])),q(d.cl.join(' > ')),q(d.tags.join('|')),q(d.cons.map(c=>c.id).join('|'))].join(','))].join('\n').replace(/^([^\n]*)/,'$1,culture_levels,tags,constituent_ids'),'text/csv')};
+$('dlRaw').onclick=()=>dl('met_records.jsonl',[...R.values()].map(r=>JSON.stringify(r)).join('\n'),'application/x-ndjson');
+$('clearDb').onclick=async()=>{if(db){tx('readwrite').clear()}R.clear();D.clear();A=null;$('savedN').textContent='0';$('dlNote').textContent='Saved records cleared.'};
+// ---------- tabs and boot
+const T=[['overview','Overview'],['object-types','Object types'],['materials','Materials'],['culture','Culture'],['dates','Dates'],['makers','Makers'],['subjects','Subjects'],['images','Images'],['measurements','Measurements'],['geography','Geography'],['profiles','By classification'],['survey','Field survey'],['browse','Browse'],['log','Run log & export']];
+$('tabs').innerHTML=T.map(([id,l])=>`<a href="#${id}">${l}</a>`).join('');
+const show=()=>{const h=(location.hash||'#overview').slice(1),id=T.some(t=>t[0]===h)?h:'overview';document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+id));if(id==='survey')svGo();if(id==='browse')applyF()};
+const svGo=()=>{if(!R.size){$('svList').innerHTML='<div class="empty">Start a run to survey the fields.</div>';return}SV.render($('svList'),SV.compute([...R.values()]),$('svQ'))};$('svQ').addEventListener('input',svGo);$('svMode').addEventListener('change',svGo);addEventListener('hashchange',show);show();
+(async()=>{await openDb();const saved=await dbAll();saved.forEach(r=>{R.set(r.objectID,r);D.set(r.objectID,derive(r))});$('savedN').textContent=fmt(saved.length);if(saved.length)analyse();
+ if(API!=='https://collectionapi.metmuseum.org/public/collection/v1')setStat('Using API at '+API);})();
+}
+</script>
+</body>
+</html>
