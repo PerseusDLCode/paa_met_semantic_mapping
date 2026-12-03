@@ -40,14 +40,14 @@ staging (filled fields that produced no triple).
 
 ## Relationship to paa_graph_kb
 
-`metdiag/` holds copies of four pieces from that repo so this tool runs on its own:
+`met_harvester/` holds copies of four pieces from that repo so this tool runs on its own:
 
 | file | copied from |
 |---|---|
-| `metdiag/models.py` | `models/met/models.py` |
-| `metdiag/staging.py` | `met_object_to_staging()` in `harvesters/met_harvester.py` |
-| `metdiag/aat.py` | `vocabularies/aat_mappings.py` (verbatim) |
-| `metdiag/client.py` | a smaller client with the same behaviour (`/objects` listing, per-object cache) |
+| `met_harvester/models.py` | `models/met/models.py` |
+| `met_harvester/staging.py` | `met_object_to_staging()` in `harvesters/met_harvester.py` |
+| `met_harvester/aat.py` | `vocabularies/aat_mappings.py` (verbatim) |
+| `met_harvester/client.py` | a smaller client with the same behaviour (`/objects` listing, per-object cache) |
 
 The cost of standing alone is drift: if the repo changes its mapping or AAT tables, this tool keeps
 showing the old behaviour until the copies are refreshed. Each file says where it came from.
@@ -65,11 +65,14 @@ pytest test_server.py
 ```
 
 
-## Semantic audit (GitHub Pages)
+## GitHub Pages site
 
-Two pages in `docs/`, published with GitHub Pages (Settings → Pages → Deploy from a branch → `main`, folder `/docs`):
+Everything in `docs/` is a static site. To publish it: Settings → Pages → Build and deployment → Deploy from a branch →
+`main`, folder `/docs`. The site is then at `https://<owner>.github.io/<repo>/`.
 
-- **`index.html`**: a fixed audit of all 33,629 Greek and Roman Art objects from the Met Open Access CSV
+- **`index.html`**: landing page linking the three tools below.
+- **`diagnostics.html`**: the harvester diagnostics, running in the browser (see "Diagnostics on GitHub Pages" below).
+- **`semantic-analysis.html`**: a fixed audit of all 33,629 Greek and Roman Art objects from the Met Open Access CSV
   (snapshot of 30 November 2026). It replays the AAT lookup from `met_harvester/aat.py` on every object name and
   medium, reads attribution level, culture levels, date wording, constituent identity and subject links, surveys the
   content of every field, and has a browser over every object (`objects.json`).
@@ -106,4 +109,29 @@ python analysis/analyze.py               # writes analysis/out/summary.json and 
 python analysis/survey.py                # writes analysis/out/survey.json
 ```
 
-The JSON files then replace the data embedded in `docs/index.html` (the `id="S"` block) and `docs/objects.json`.
+The JSON files then replace the data embedded in `docs/semantic-analysis.html` (the `id="S"` block) and `docs/objects.json`.
+
+## Diagnostics on GitHub Pages
+
+GitHub Pages cannot run `diagnostics/server.py`, so `docs/diagnostics.html` is the same page (`diagnostics/index.html`)
+with its `/api/*` requests answered in the browser by `diagnostics/static_backend.js`: a JavaScript port of
+`met_harvester/models.py` (validation), `met_harvester/staging.py` (staging triples and Turtle), the `aat.py` lookup,
+and the object, coverage, live-comparison and Perseus checks in `server.py`. On 2,512 department 13 records plus edge
+cases it produces the same triples, staged properties, AAT lookups, model dumps, cache and model differences, unstaged
+fields and coverage as the Python, including failing in the same way on records whose `artistULAN_URL` is
+"(not assigned)", which rdflib cannot serialise.
+
+Differences from the local server:
+
+- Records are fetched by the browser and kept in its storage (shared with `live.html`), not in `data/met/objects`.
+  The page can load that cache folder, or a JSON-lines file from `analysis/fetch_api.py`.
+- The Perseus check takes the `perseus_objects.ttl` file through a file picker (parsed with N3.js, vendored in
+  `docs/vendor/`).
+- If the Met refuses requests made from other websites, harvesting and the live comparison only work locally.
+
+Rebuild the page whenever `diagnostics/index.html`, `static_backend.js`, the staging mapping, the model or the AAT
+tables change; the port in `static_backend.js` must follow changes to `staging.py` and `models.py`:
+
+```bash
+python diagnostics/build_static.py
+```

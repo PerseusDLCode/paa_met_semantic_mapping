@@ -6,7 +6,7 @@ for Greek and Roman Art objects and what the staging mapping makes of it.
     python server.py [--cache data/met/objects] [--port 8765]
 
 Then open http://localhost:8765. Self-contained: the client, record model, staging mapping and
-AAT tables live in ./metdiag (copied from paa_graph_kb; see README for the drift caveat).
+AAT tables live in ../met_harvester (copied from paa_graph_kb; see README for the drift caveat).
 """
 from __future__ import annotations
 
@@ -21,13 +21,16 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import sys
+
 import requests
 from rdflib import Graph
 
-from metdiag import aat as aat_mappings
-from metdiag.client import API, MetClient
-from metdiag.models import MetObject
-from metdiag.staging import EXS, STG, met_object_to_staging
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # repo root, for met_harvester
+from met_harvester import aat as aat_mappings  # noqa: E402
+from met_harvester.client import API, MetClient  # noqa: E402
+from met_harvester.models import MetObject  # noqa: E402
+from met_harvester.staging import EXS, STG, met_object_to_staging  # noqa: E402
 
 HERE = Path(__file__).parent
 GREEK_AND_ROMAN_ART = 13
