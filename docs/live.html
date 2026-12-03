@@ -79,6 +79,15 @@ pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.
 .svn{text-align:right;font-variant-numeric:tabular-nums}.svd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;padding:12px 4px 20px}.svd h4{margin:10px 0 4px;font:600 13px "IBM Plex Sans",sans-serif;color:var(--mute)}.svd td{overflow-wrap:anywhere}
 .svh{display:grid;grid-template-columns:minmax(120px,15em) minmax(60px,1fr) 5.5em 5.5em minmax(0,2fr);gap:12px;padding:0 4px 6px;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line)}
 @media(max-width:700px){.sv summary,.svh{grid-template-columns:1fr 4.5em 4.5em}.svb,.svh span:nth-child(2){display:none}.svi{grid-column:1/-1}.svh span:last-child{display:none}}
+.smctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.smctl{align-items:end}.smctl input,.smctl select{flex:none}
+.smprog{height:6px;background:var(--none);border-radius:3px;overflow:hidden}.smprog i{display:block;height:100%;width:0;background:var(--clay);transition:width .2s}
+.smwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:18px;align-items:start}
+.smmap{position:relative;height:min(72vh,720px);min-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.smmap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.smzoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}.smzoom button{width:44px;padding:0;font-size:20px}
+.smtoggles{position:absolute;left:12px;bottom:8px;display:flex;gap:14px;font-size:13px;color:var(--mute);background:var(--panel);padding:2px 8px;border-radius:4px}
+.smtoggles input{min-height:auto}.smnb{margin:4px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:14px}
+@media(max-width:860px){.smwrap{grid-template-columns:1fr}.smmap{height:60vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -134,6 +143,25 @@ pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.
 <section id="survey"><h2>Every field, every value, live</h2><p>A content survey of every field in the fetched API records, including the nested ones (constituents, tags, measurements): fill, distinct values, value shapes and the problems found. Recomputed when you open the tab.</p>
  <div class="filters"><input id="svQ" type="search" placeholder="Filter fields" aria-label="Filter fields"><select id="svMode" aria-label="Show"><option value="">All fields</option><option value="filled">Fields with values</option><option value="issues">Fields with problems</option><option value="empty">Always-empty fields</option></select></div>
  <p class="note" id="svCount"></p><div class="card"><div class="svh"><span>Field</span><span>Filled</span><span style="text-align:right">Objects</span><span style="text-align:right">Distinct</span><span>Problems found</span></div><div id="svList"></div></div></section>
+<section id="semantic-map"><h2>Semantic map of a description field</h2>
+ <p>Each distinct value of the chosen field becomes a point. Values close together are close in meaning, as judged by a small language model that runs in your browser (MiniLM, downloaded once, about 23 MB). The spelling option needs no download: it groups values by shared letters and words instead of by meaning.</p>
+ <div class="filters smctl">
+  <label>Field<select id="smField" aria-label="Field"></select></label>
+  <label>Similarity<select id="smBackend" aria-label="Similarity"><option value="minilm">Meaning (MiniLM)</option><option value="hash">Spelling (offline)</option></select></label>
+  <label>Layout<select id="smProj" aria-label="Layout"><option value="pca">PCA (fast)</option><option value="umap">UMAP (clearer clusters)</option></select></label>
+  <label>Most frequent values to map<input id="smLimit" type="number" min="20" max="20000" value="3000" style="width:7em"></label>
+  <button type="button" id="smBuild">Build map</button>
+ </div>
+ <div class="smprog" id="smProg" hidden><i id="smBar"></i></div><p class="note" id="smNote" aria-live="polite"></p>
+ <p class="note" id="smInfo"></p>
+ <div class="filters"><input id="smQ" type="search" placeholder="Search by meaning, e.g. wine-mixing vessel, warrior, women at a fountain" aria-label="Search by meaning"><button type="button" id="smSearch">Search</button><button type="button" id="smFit">Reset view</button><button type="button" id="smCsv">Download map (CSV)</button><button type="button" id="smJson">Download embeddings (JSON)</button></div>
+ <div class="smwrap">
+  <div class="smmap"><canvas id="smCanvas" aria-label="Semantic map"></canvas>
+   <div class="smzoom"><button type="button" id="smIn" aria-label="Zoom in">+</button><button type="button" id="smOut" aria-label="Zoom out">−</button></div>
+   <div class="smtoggles"><label><input type="checkbox" id="smRegions" checked> Regions</label><label><input type="checkbox" id="smLand" checked> Landscape</label></div></div>
+  <div class="card" id="smPanel"><p class="note">Pick a field and press Build map.</p></div>
+ </div>
+</section>
 <section id="browse"><h2>Browse fetched records</h2>
  <div class="filters"><input id="q" type="search" placeholder="Search title, name, accession, artist" aria-label="Search"><select id="fv" aria-label="Verdict"></select><select id="fx" aria-label="Other filters"><option value="">Any record</option><option value="frag">Fragments</option><option value="noimg">No image</option><option value="notag">No subject tags</option><option value="geo">Has geography</option><option value="cid">Constituent ID shared with another ULAN</option></select></div>
  <div class="browse"><div><div class="pager"><span class="note" id="count"></span><span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></span></div><div class="list" id="list"></div></div>
@@ -143,6 +171,233 @@ pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.
 <p class="note" style="margin-top:36px">Lookups use the AAT tables of paa_graph_kb's <code>vocabularies/aat_mappings.py</code> (copied verbatim, MIT). The Met Collection API is public and needs no key; keep the pace at or under the Met's stated limit of 80 requests a second.</p>
 </main>
 <script>
+/* Semantic map: embed the values of a content-description field, project to 2D, draw a landscape. */
+const SM = (() => {
+  const LIB_T = new URLSearchParams(location.search).get('transformers') || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+  const LIB_U = new URLSearchParams(location.search).get('umap') || 'https://cdn.jsdelivr.net/npm/umap-js@1.4.0/lib/umap-js.min.js';
+  const MODEL = 'Xenova/all-MiniLM-L6-v2';
+  const PAL = ['#c2603a', '#8f6bb0', '#b9862a', '#4f8a8b', '#a34a6a', '#6b8f3e', '#3f6fa3', '#b5723f', '#7a5c4f', '#5f8f75'];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const FIELDS = [
+    ['title', 'Title'], ['name', 'Object name'], ['medium', 'Medium'], ['culture', 'Culture'], ['period', 'Period'],
+    ['date', 'Object date'], ['cls', 'Classification'], ['tags', 'Subject tags'], ['attr', 'Attribution (prefix + maker)'],
+    ['combined', 'Combined description, one point per object']];
+  let cfg, $ = id => document.getElementById(id), ext = null, backendUsed = '', cache = new Map(), fallback = '';
+  let M = null; // {items, vecs, xy, clusters, labels}
+  const view = { s: 1, tx: 0, ty: 0 }; let hover = -1, selected = -1, hits = [];
+
+  // ---------- embedding back ends
+  function hashVec(text) { // character 3-5 grams + words, hashed to 512 dims
+    const v = new Float32Array(512), t = ' ' + text.toLowerCase().replace(/\s+/g, ' ').trim() + ' ';
+    const add = (s, w) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } v[(h >>> 0) % 512] += (h & 1 ? 1 : -1) * w };
+    for (let n = 3; n <= 5; n++) for (let i = 0; i + n <= t.length; i++) add(t.slice(i, i + n), 1);
+    for (const w of t.split(' ').filter(Boolean)) add('w:' + w, 2);
+    let s = 0; for (const x of v) s += x * x; s = Math.sqrt(s) || 1; for (let i = 0; i < 512; i++) v[i] /= s; return v;
+  }
+  async function getModel(note) {
+    if (ext) return ext;
+    note('Loading the language model (about 23 MB, downloaded once and cached by the browser)…');
+    const T = await import(LIB_T);
+    T.env.allowLocalModels = false;
+    ext = await T.pipeline('feature-extraction', MODEL);
+    return ext;
+  }
+  async function embed(texts, backend, note, prog) {
+    const out = new Array(texts.length), todo = [];
+    texts.forEach((t, i) => { const c = cache.get(backend + '\u0000' + t); if (c) out[i] = c; else todo.push(i) });
+    if (backend === 'hash') { todo.forEach(i => { out[i] = hashVec(texts[i]); cache.set('hash\u0000' + texts[i], out[i]) }); backendUsed = 'character n-grams (512 dimensions, hashed)'; return out; }
+    let model;
+    try { model = await getModel(note) } catch (e) {
+      fallback = 'The language model could not be downloaded (' + (e.message || e) + '), so this map groups values by spelling, not meaning. '; note(fallback);
+      return embed(texts, 'hash', note, prog);
+    }
+    backendUsed = MODEL + ' (384 dimensions)';
+    const B = 32;
+    for (let k = 0; k < todo.length; k += B) {
+      const idx = todo.slice(k, k + B), res = await model(idx.map(i => texts[i] || ' '), { pooling: 'mean', normalize: true });
+      const list = res.tolist(); idx.forEach((i, j) => { out[i] = Float32Array.from(list[j]); cache.set(backend + '\u0000' + texts[i], out[i]) });
+      prog((k + idx.length) / todo.length, `Embedding ${fmt(k + idx.length)} of ${fmt(todo.length)} new texts`);
+      await new Promise(r => setTimeout(r, 0));
+    }
+    return out;
+  }
+  // ---------- projection
+  function pca2(vecs) {
+    const n = vecs.length, d = vecs[0].length, mean = new Float64Array(d);
+    vecs.forEach(v => { for (let j = 0; j < d; j++) mean[j] += v[j] / n });
+    const X = vecs.map(v => { const r = new Float64Array(d); for (let j = 0; j < d; j++) r[j] = v[j] - mean[j]; return r });
+    const comps = [];
+    for (let c = 0; c < 2; c++) {
+      let w = new Float64Array(d).map((_, j) => Math.sin(j * 12.9898 + c * 78.233));
+      for (let it = 0; it < 60; it++) {
+        const nw = new Float64Array(d);
+        for (const x of X) { let p = 0; for (let j = 0; j < d; j++) p += x[j] * w[j]; for (let j = 0; j < d; j++) nw[j] += p * x[j] }
+        for (const q of comps) { let p = 0; for (let j = 0; j < d; j++) p += nw[j] * q[j]; for (let j = 0; j < d; j++) nw[j] -= p * q[j] }
+        let s = 0; for (let j = 0; j < d; j++) s += nw[j] * nw[j]; s = Math.sqrt(s) || 1; for (let j = 0; j < d; j++) nw[j] /= s; w = nw;
+      }
+      comps.push(w);
+    }
+    return X.map(x => comps.map(w => { let p = 0; for (let j = 0; j < d; j++) p += x[j] * w[j]; return p }));
+  }
+  function loadScript(src) { return new Promise((res, rej) => { if (window.UMAP) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('could not load ' + src)); document.head.appendChild(s) }) }
+  async function umap2(vecs, prog) {
+    await loadScript(LIB_U);
+    const U = window.UMAP.UMAP || window.UMAP;
+    const u = new U({ nComponents: 2, nNeighbors: Math.min(15, vecs.length - 1), minDist: 0.1 });
+    const data = vecs.map(v => Array.from(v));
+    const epochs = u.initializeFit(data);
+    for (let i = 0; i < epochs; i++) { u.step(); if (i % 10 === 0) { prog(i / epochs, `Laying out the map: ${i} of ${epochs} steps`); await new Promise(r => setTimeout(r, 0)) } }
+    return u.getEmbedding();
+  }
+  function normalise(xy) {
+    const xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
+    const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))] };
+    const x0 = q(xs, .005), x1 = q(xs, .995), y0 = q(ys, .005), y1 = q(ys, .995), sx = (x1 - x0) || 1, sy = (y1 - y0) || 1;
+    return xy.map(([x, y]) => [Math.min(1.05, Math.max(-.05, (x - x0) / sx)), Math.min(1.05, Math.max(-.05, (y - y0) / sy))]);
+  }
+  function kmeans(xy, w, k) {
+    let cs = []; const n = xy.length; for (let i = 0; i < k; i++) cs.push(xy[Math.floor((i + .5) * n / k)].slice());
+    const lab = new Int32Array(n);
+    for (let it = 0; it < 25; it++) {
+      for (let i = 0; i < n; i++) { let b = 0, bd = Infinity; cs.forEach((c, j) => { const d = (xy[i][0] - c[0]) ** 2 + (xy[i][1] - c[1]) ** 2; if (d < bd) { bd = d; b = j } }); lab[i] = b }
+      const acc = cs.map(() => [0, 0, 0]); for (let i = 0; i < n; i++) { const a = acc[lab[i]]; a[0] += xy[i][0] * w[i]; a[1] += xy[i][1] * w[i]; a[2] += w[i] }
+      cs = acc.map((a, j) => a[2] ? [a[0] / a[2], a[1] / a[2]] : cs[j]);
+    }
+    return { lab, cs };
+  }
+  // ---------- items for a field
+  function items(records, field, limit) {
+    if (field === 'combined') {
+      const pool = records.filter(r => r.title || r.name);
+      const step = Math.max(1, pool.length / limit), pick = [];
+      for (let i = 0; i < pool.length && pick.length < limit; i += step) pick.push(pool[Math.floor(i)]);
+      return pick.map(r => ({ text: [r.title, r.name, r.medium, r.culture, r.period, (r.tags || []).join(', ')].filter(Boolean).join('. '), label: r.title || r.name, n: 1, ids: [r.id], group: r.name }));
+    }
+    const m = new Map();
+    for (const r of records) {
+      const vals = field === 'tags' ? (r.tags || []) : field === 'attr' ? (r.artist ? [((r.prefix || '') + ' ' + r.artist).trim()] : []) : [r[field]];
+      for (const raw of vals) { const v = String(raw || '').replace(/\s+/g, ' ').trim(); if (!v) continue; if (!m.has(v)) m.set(v, { text: v, label: v, n: 0, ids: [] }); const it = m.get(v); it.n++; if (it.ids.length < 500) it.ids.push(r.id) }
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, limit);
+  }
+  // ---------- build
+  async function build() {
+    const field = $('smField').value, backend = $('smBackend').value, proj = $('smProj').value, limit = +$('smLimit').value || 3000;
+    const note = t => $('smNote').textContent = t;
+    const prog = (f, t) => { $('smBar').style.width = (100 * f).toFixed(1) + '%'; note(t) };
+    $('smBuild').disabled = true; $('smProg').hidden = false; selected = -1; hits = []; fallback = '';
+    try {
+      const t0 = performance.now(), recs = await cfg.getRecords();
+      if (!recs.length) { note(cfg.emptyText || 'No records yet.'); return }
+      const its = items(recs, field, limit);
+      if (its.length < 5) { note('This field has fewer than 5 distinct values in the records loaded.'); return }
+      prog(0, 'Embedding…');
+      const vecs = await embed(its.map(i => i.text), backend, note, prog);
+      let xy;
+      if (proj === 'umap' && its.length > 20) { try { xy = await umap2(vecs, prog) } catch (e) { note('UMAP could not load; using PCA. ' + e.message); xy = pca2(vecs) } }
+      else xy = pca2(vecs);
+      xy = normalise(xy);
+      const w = its.map(i => Math.log2(1 + i.n)), k = Math.max(3, Math.min(10, Math.round(Math.sqrt(its.length) / 4)));
+      const { lab, cs } = kmeans(xy, w, k);
+      const labels = cs.map((c, j) => {
+        const mem = its.map((it, i) => [it, i]).filter(([, i]) => lab[i] === j); if (!mem.length) return null;
+        const cnt = new Map(); mem.forEach(([it]) => { const key = field === 'combined' ? (it.group || '') : it.label; cnt.set(key, (cnt.get(key) || 0) + it.n) });
+        const best = [...cnt].sort((a, b) => b[1] - a[1])[0][0];
+        const cx = mem.reduce((s, [, i]) => s + xy[i][0], 0) / mem.length, cy = mem.reduce((s, [, i]) => s + xy[i][1], 0) / mem.length;
+        return { x: cx, y: cy, text: String(best).slice(0, 40), n: mem.length };
+      });
+      M = { field, items: its, vecs, xy, lab, labels, backend: backendUsed, proj: proj === 'umap' && its.length > 20 && window.UMAP ? 'UMAP' : 'PCA', secs: ((performance.now() - t0) / 1000).toFixed(1), total: recs.length };
+      fit(); $('smInfo').textContent = fallback + `${fmt(its.length)} ${field === 'combined' ? 'objects' : 'distinct values of ' + FIELDS.find(f => f[0] === field)[1].toLowerCase()} from ${fmt(recs.length)} records, mapped with ${M.backend} and ${M.proj} in ${M.secs} s. Point size follows how often a value is used; colour and labels mark regions found by k-means on the map.`;
+      $('smPanel').innerHTML = '<p class="note">Click a point to see its value, how often it is used and its nearest neighbours in meaning.</p>';
+      $('smProg').hidden = true; note(''); draw();
+    } catch (e) { note('Could not build the map: ' + (e.message || e)) }
+    finally { $('smBuild').disabled = false }
+  }
+  // ---------- drawing
+  let cv, ctx, W = 0, H = 0, dens = null;
+  const sx = x => x * (W - 80) * view.s + view.tx, sy = y => (1 - y) * (H - 80) * view.s + view.ty;
+  function fit() { view.s = 1; view.tx = 40; view.ty = 40; dens = null }
+  function resize() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); dens = null; if (M) { if (!view.tx) fit(); draw() } }
+  function density() {
+    const f = 3, w = Math.ceil(W / f), h = Math.ceil(H / f), off = document.createElement('canvas'); off.width = w; off.height = h;
+    const o = off.getContext('2d'), rad = Math.max(6, 22 * view.s / f);
+    M.xy.forEach(([x, y], i) => { const g = o.createRadialGradient(sx(x) / f, sy(y) / f, 0, sx(x) / f, sy(y) / f, rad); const a = Math.min(.5, .05 + .05 * Math.log2(1 + M.items[i].n)); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = g; o.fillRect(sx(x) / f - rad, sy(y) / f - rad, rad * 2, rad * 2) });
+    const img = o.getImageData(0, 0, w, h), a = img.data; let mx = 1; for (let i = 3; i < a.length; i += 4) mx = Math.max(mx, a[i]);
+    const lv = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) lv[i] = Math.min(6, Math.floor(a[i * 4 + 3] / mx * 7));
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+    const fill = dark ? [60, 48, 40] : [232, 220, 206], edge = dark ? [110, 92, 80] : [196, 180, 162];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, l = lv[i], p = i * 4; const e = l > 0 && ((x + 1 < w && lv[i + 1] !== l) || (y + 1 < h && lv[i + w] !== l));
+      const c = e ? edge : fill; a[p] = c[0]; a[p + 1] = c[1]; a[p + 2] = c[2]; a[p + 3] = l === 0 ? 0 : e ? 150 : 22 + l * 16;
+    }
+    o.putImageData(img, 0, 0); dens = off;
+  }
+  function draw() {
+    if (!ctx) return; ctx.clearRect(0, 0, W, H); if (!M) return;
+    if ($('smLand').checked) { if (!dens) density(); ctx.imageSmoothingEnabled = true; ctx.filter = 'blur(2px)'; ctx.drawImage(dens, 0, 0, W, H); ctx.filter = 'none' }
+    const hitSet = new Set(hits.map(h => h[0]));
+    M.xy.forEach(([x, y], i) => {
+      const r = Math.min(9, 2 + Math.log2(1 + M.items[i].n) * .9) * Math.sqrt(view.s) * (M.items.length > 3000 ? .7 : 1);
+      ctx.globalAlpha = hits.length && !hitSet.has(i) ? .25 : .8; ctx.fillStyle = PAL[M.lab[i] % PAL.length];
+      ctx.beginPath(); ctx.arc(sx(x), sy(y), r, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    const ink = getComputedStyle(document.body).color;
+    if ($('smRegions').checked) {
+      ctx.font = `600 ${Math.max(11, Math.min(20, 13 * Math.sqrt(view.s)))}px "IBM Plex Sans",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+      M.labels.forEach(l => { if (!l) return; const t = l.text.toUpperCase(), hw = ctx.measureText(t).width / 2 + 8, x = Math.min(W - hw, Math.max(hw, sx(l.x))), y = Math.min(H - 14, Math.max(14, sy(l.y))); ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(t, x, y); ctx.fillStyle = ink; ctx.fillText(t, x, y) });
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    }
+    const ring = (i, txt) => { const [x, y] = M.xy[i]; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx(x), sy(y), 9, 0, 7); ctx.stroke(); if (txt) { ctx.font = '500 13px "IBM Plex Sans",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const t = M.items[i].label.slice(0, 48); ctx.lineWidth = 4; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.strokeText(t, sx(x) + 13, sy(y)); ctx.fillStyle = ink; ctx.fillText(t, sx(x) + 13, sy(y)) } };
+    hits.slice(0, 15).forEach(([i]) => ring(i, false));
+    if (hover >= 0) ring(hover, true); if (selected >= 0) ring(selected, true);
+  }
+  function nearestPoint(mx, my) { if (!M) return -1; let b = -1, bd = 144; M.xy.forEach(([x, y], i) => { const d = (sx(x) - mx) ** 2 + (sy(y) - my) ** 2; if (d < bd) { bd = d; b = i } }); return b }
+  function cos(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s }
+  function neighbours(v, skip, n = 10) { return M.vecs.map((u, i) => [i, cos(v, u)]).filter(([i]) => i !== skip).sort((a, b) => b[1] - a[1]).slice(0, n) }
+  function select(i) {
+    selected = i; const it = M.items[i], nb = neighbours(M.vecs[i], i);
+    $('smPanel').innerHTML = `<p class="note">${esc(FIELDS.find(f => f[0] === M.field)[1])}</p><h3>${esc(it.label)}</h3>
+      ${M.field === 'combined' ? `<p class="note">${esc(it.text)}</p>` : `<table><tr><td>Times used</td><td class="r">${fmt(it.n)}</td></tr></table>`}
+      <div class="filters"><button type="button" id="smBrowse">Show in Browse</button></div>
+      <h4 style="margin:6px 0 0;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--mute)">${M.backend.startsWith('character') ? 'Nearest in spelling' : 'Nearest in meaning'}</h4>
+      <ol class="smnb">${nb.map(([j, s]) => `<li><a href="#semantic-map" data-i="${j}">${esc(M.items[j].label.slice(0, 70))}</a> <span class="note mono">${M.field === 'combined' ? '' : fmt(M.items[j].n) + ' · '}${s.toFixed(2)}</span></li>`).join('')}</ol>`;
+    $('smBrowse').onclick = () => cfg.onBrowse(M.field === 'combined' ? it.label : it.label);
+    draw();
+  }
+  async function search() {
+    const q = $('smQ').value.trim(); if (!q || !M) return;
+    const [v] = await embed([q], M.backend.startsWith('character') ? 'hash' : 'minilm', t => $('smNote').textContent = t, () => {});
+    hits = neighbours(v, -1, 20);
+    $('smPanel').innerHTML = `<p class="note">Closest to "${esc(q)}"</p><ol class="smnb">${hits.map(([j, s]) => `<li><a href="#semantic-map" data-i="${j}">${esc(M.items[j].label.slice(0, 70))}</a> <span class="note mono">${s.toFixed(2)}</span></li>`).join('')}</ol><button type="button" id="smClear">Clear search</button>`;
+    $('smClear').onclick = () => { hits = []; draw(); $('smPanel').innerHTML = '' };
+    const [b] = hits[0]; view.s = Math.max(view.s, 2.2); view.tx = W / 2 - M.xy[b][0] * (W - 80) * view.s; view.ty = H / 2 - (1 - M.xy[b][1]) * (H - 80) * view.s; dens = null; draw();
+  }
+  function download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000) }
+  function init(c) {
+    cfg = c; cv = $('smCanvas'); ctx = cv.getContext('2d');
+    $('smField').innerHTML = FIELDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+    $('smField').value = 'name';
+    $('smBuild').onclick = build; $('smSearch').onclick = search; $('smQ').addEventListener('keydown', e => { if (e.key === 'Enter') search() });
+    $('smLand').onchange = draw; $('smRegions').onchange = draw;
+    $('smFit').onclick = () => { fit(); draw() };
+    const zoom = (f, mx = W / 2, my = H / 2) => { const ns = Math.min(40, Math.max(.5, view.s * f)); view.tx = mx - (mx - view.tx) * ns / view.s; view.ty = my - (my - view.ty) * ns / view.s; view.s = ns; dens = null; draw() };
+    $('smIn').onclick = () => zoom(1.5); $('smOut').onclick = () => zoom(1 / 1.5);
+    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top) }, { passive: false });
+    let drag = null;
+    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false }; cv.setPointerCapture(e.pointerId) });
+    cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; dens = null; draw() } return } const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h !== hover) { hover = h; cv.style.cursor = h >= 0 ? 'pointer' : 'grab'; draw() } });
+    cv.addEventListener('pointerup', e => { const r = cv.getBoundingClientRect(); if (drag && !drag.moved) { const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h >= 0) select(h) } drag = null });
+    $('smPanel').addEventListener('click', e => { const a = e.target.closest('a[data-i]'); if (a) { e.preventDefault(); select(+a.dataset.i) } });
+    $('smCsv').onclick = () => { if (!M) return; const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; download(`semantic_map_${M.field}.csv`, ['value,count,x,y,region,region_label', ...M.items.map((it, i) => [q(it.label), it.n, M.xy[i][0].toFixed(4), M.xy[i][1].toFixed(4), M.lab[i], q(M.labels[M.lab[i]]?.text)].join(','))].join('\n'), 'text/csv') };
+    $('smJson').onclick = () => { if (!M) return; download(`semantic_embeddings_${M.field}.json`, JSON.stringify({ field: M.field, model: M.backend, projection: M.proj, items: M.items.map((it, i) => ({ value: it.label, text: it.text, count: it.n, object_ids: it.ids, x: M.xy[i][0], y: M.xy[i][1], embedding: Array.from(M.vecs[i], x => +x.toFixed(5)) })) }), 'application/json') };
+    new ResizeObserver(resize).observe(cv);
+  }
+  return { init, draw: () => { if (cv) resize() } };
+})();
+
 /* Field survey: compute (for live API records) and render (shared). */
 const SV={};
 SV.shape=v=>v.replace(/[A-Z]/g,'A').replace(/[a-z]/g,'a').replace(/\d/g,'9').replace(/(A|a|9)\1+/g,'$1+').slice(0,40);
@@ -379,11 +634,13 @@ $('dlCsv').onclick=()=>{const cols=['id','acc','title','name','cls','nv','nk','m
 $('dlRaw').onclick=()=>dl('met_records.jsonl',[...R.values()].map(r=>JSON.stringify(r)).join('\n'),'application/x-ndjson');
 $('clearDb').onclick=async()=>{if(db){tx('readwrite').clear()}R.clear();D.clear();A=null;$('savedN').textContent='0';$('dlNote').textContent='Saved records cleared.'};
 // ---------- tabs and boot
-const T=[['overview','Overview'],['object-types','Object types'],['materials','Materials'],['culture','Culture'],['dates','Dates'],['makers','Makers'],['subjects','Subjects'],['images','Images'],['measurements','Measurements'],['geography','Geography'],['profiles','By classification'],['survey','Field survey'],['browse','Browse'],['log','Run log & export']];
+const T=[['overview','Overview'],['object-types','Object types'],['materials','Materials'],['culture','Culture'],['dates','Dates'],['makers','Makers'],['subjects','Subjects'],['images','Images'],['measurements','Measurements'],['geography','Geography'],['profiles','By classification'],['survey','Field survey'],['semantic-map','Semantic map'],['browse','Browse'],['log','Run log & export']];
 $('tabs').innerHTML=T.map(([id,l])=>`<a href="#${id}">${l}</a>`).join('');
 const show=()=>{const h=(location.hash||'#overview').slice(1),id=T.some(t=>t[0]===h)?h:'overview';document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
- document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+id));if(id==='survey')svGo();if(id==='browse')applyF()};
-const svGo=()=>{if(!R.size){$('svList').innerHTML='<div class="empty">Start a run to survey the fields.</div>';return}SV.render($('svList'),SV.compute([...R.values()]),$('svQ'))};$('svQ').addEventListener('input',svGo);$('svMode').addEventListener('change',svGo);addEventListener('hashchange',show);show();
+ document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+id));if(id==='semantic-map')SM.draw();if(id==='survey')svGo();if(id==='browse')applyF()};
+const svGo=()=>{if(!R.size){$('svList').innerHTML='<div class="empty">Start a run to survey the fields.</div>';return}SV.render($('svList'),SV.compute([...R.values()]),$('svQ'))};$('svQ').addEventListener('input',svGo);$('svMode').addEventListener('change',svGo);SM.init({emptyText:'No records yet: start a run first, or load saved records.',getRecords:async()=>[...R.values()].map(r=>({id:r.objectID,title:r.title,name:r.objectName,medium:r.medium,culture:r.culture,period:r.period,date:r.objectDate,cls:r.classification,tags:(r.tags||[]).map(t=>t&&t.term).filter(Boolean),prefix:r.artistPrefix,artist:r.artistDisplayName})),
+ onBrowse:t=>{$('q').value=t;location.hash='#browse';setTimeout(()=>{page=0;applyF()},60)}});
+addEventListener('hashchange',show);show();
 (async()=>{await openDb();const saved=await dbAll();saved.forEach(r=>{R.set(r.objectID,r);D.set(r.objectID,derive(r))});$('savedN').textContent=fmt(saved.length);if(saved.length)analyse();
  if(API!=='https://collectionapi.metmuseum.org/public/collection/v1')setStat('Using API at '+API);})();
 }
