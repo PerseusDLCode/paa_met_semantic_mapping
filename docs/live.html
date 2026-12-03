@@ -120,7 +120,7 @@ pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.
    <label>Department<select id="dept"><option value="13">13 · Greek and Roman Art</option></select></label>
    <label>Limit (blank = all)<input id="limit" type="number" min="1" placeholder="all" style="width:8em"></label>
    <label class="check"><input id="sample" type="checkbox" style="min-height:auto"> random sample</label>
-   <label>Requests / second<input id="rate" type="number" min="1" max="70" value="20" style="width:6em"></label>
+   <label>Max requests / second<input id="rate" type="number" min="0.5" max="70" step="0.5" value="4" style="width:6em"></label>
    <label class="check"><input id="refresh" type="checkbox" style="min-height:auto"> ignore saved records</label>
    <button type="button" id="start">Start</button><button type="button" id="pause" class="ghost" disabled>Pause</button><button type="button" id="stop" class="ghost" disabled>Stop</button>
   </div>
@@ -140,7 +140,7 @@ pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.
 </header>
 <nav aria-label="Sections"><div class="scroll" id="tabs"></div></nav>
 <main>
-<section id="overview"><h2 id="ovTitle">Start a run to see the findings</h2><div class="todo"><ol id="todo"><li>Press Start. A full department takes about half an hour at 20 requests a second; set a limit and tick random sample for a quick look.</li></ol></div>
+<section id="overview"><h2 id="ovTitle">Start a run to see the findings</h2><div class="todo"><ol id="todo"><li>Press Start. A full department takes one to three hours at the default pace (the page speeds up while the Met accepts requests and slows down when it refuses them); set a limit and tick random sample for a quick look.</li></ol></div>
  <div class="card"><h3>Every API field, how often it is filled</h3><div class="bars" id="fill"></div></div></section>
 <section id="object-types"><h2>Object names against the AAT table</h2>
  <p>Replays <code>get_aat_uri(objectName, "object_types")</code>: exact match, then the first key that is a substring of the name, or the name a substring of a key.</p>
@@ -611,26 +611,56 @@ const dbCount=()=>new Promise(res=>{if(!db)return res(0);const q=tx('readonly').
 const R=new Map(),D=new Map(),ERR=[];let run=null,listTotal=0,targetN=0;
 // ---------- fetching
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function getJSON(path){let wait=1000;for(let i=0;i<6;i++){let res;try{res=await fetch(API+path)}catch(e){if(i===5)throw new Error('network: '+e.message);await sleep(wait);wait*=2;continue}
- if(res.ok)return res.json();if(res.status===404)throw new Error('HTTP 404');if([403,429,500,502,503,504].includes(res.status)){await sleep(wait);wait*=2;continue}throw new Error('HTTP '+res.status)}throw new Error('gave up after retries')}
+// Request variants tried when object requests fail; the first that works is kept for the run.
+const VARIANTS=[{label:'default',opt:{}},{label:'no referrer',opt:{referrerPolicy:'no-referrer'}},{label:'no referrer, no cache',opt:{referrerPolicy:'no-referrer',cache:'no-store'}}];
+let variant=0;
+class Refused extends Error{constructor(m,status){super(m);this.status=status}}
+async function getJSON(path,tries=2){let wait=800;for(let i=0;i<tries;i++){let res;
+  try{res=await fetch(API+path,VARIANTS[variant].opt)}catch(e){if(i===tries-1)throw new Refused('blocked or offline ('+e.message+')',0);await sleep(wait);wait*=2;continue}
+  if(res.ok)return res.json();if(res.status===404)throw new Error('HTTP 404 (no such object)');
+  if([403,429,500,502,503,504].includes(res.status)){if(i===tries-1)throw new Refused('HTTP '+res.status,res.status);await sleep(wait);wait*=2;continue}
+  throw new Error('HTTP '+res.status)}throw new Refused('gave up',0)}
+async function probeObject(id){ // try one object with each variant; keep the first that works
+ const tried=[];for(let v=0;v<VARIANTS.length;v++){try{const r=await fetch(`${API}/objects/${id}`,VARIANTS[v].opt);if(r.ok){await r.json();variant=v;return{ok:true,tried:[...tried,`${VARIANTS[v].label}: OK`]}}tried.push(`${VARIANTS[v].label}: HTTP ${r.status}`)}catch(e){tried.push(`${VARIANTS[v].label}: ${e.message}`)}await sleep(1500)}
+ return{ok:false,tried}}
 async function start(){if(run&&run.paused){run.paused=false;ui();return}
- const dept=$('dept').value,lim=+$('limit').value||0,sample=$('sample').checked,rate=Math.min(70,Math.max(1,+$('rate').value||20)),fresh=$('refresh').checked;
- run={paused:false,stopped:false,done:0,fetched:0,cached:0,failed:0,t0:performance.now()};ui();
+ const dept=$('dept').value,lim=+$('limit').value||0,sample=$('sample').checked,maxRate=Math.min(70,Math.max(.5,+$('rate').value||4)),fresh=$('refresh').checked;
+ run={paused:false,stopped:false,done:0,fetched:0,cached:0,failed:0,t0:performance.now(),rate:Math.min(maxRate,4),maxRate,coolUntil:0,cool:5000,streak:0,failStreak:0,lastErr:''};ui();$('diag').hidden=true;
  setStat('Listing the department…');
- let ids;try{ids=(await getJSON(`/objects?departmentIds=${encodeURIComponent(dept)}`)).objectIDs||[]}catch(e){setStat('Could not reach the API.');explain(e);run=null;ui();return}
+ let ids;try{ids=(await getJSON(`/objects?departmentIds=${encodeURIComponent(dept)}`,4)).objectIDs||[]}catch(e){setStat('Could not reach the API.');explain(e);run=null;ui();return}
  listTotal=ids.length;if(sample){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}if(lim)ids=ids.slice(0,lim);targetN=ids.length;
  if(fresh){R.clear();D.clear()}const keep=new Set(ids);for(const k of [...R.keys()])if(!keep.has(k)){R.delete(k);D.delete(k)}
  const todo=ids.filter(id=>{if(!fresh&&R.has(id)){run.cached++;run.done++;return false}return true});
- const gap=1000/rate;let next=performance.now(),i=0;
- const worker=async()=>{while(i<todo.length&&!run.stopped){while(run.paused&&!run.stopped)await sleep(300);if(run.stopped)break;
-  const id=todo[i++];const now=performance.now();next=Math.max(next+gap,now);await sleep(next-gap-now>0?next-gap-now:0);
-  try{const r=await getJSON('/objects/'+id);R.set(r.objectID,r);D.set(r.objectID,derive(r));dbPut(r);run.fetched++}catch(e){run.failed++;ERR.push({id,err:e.message})}
-  run.done++;dirty=true}};
- await Promise.all(Array.from({length:Math.min(8,rate)},worker));
- const stopped=run.stopped;run=null;ui();analyse();setStat(`${stopped?'Stopped':'Finished'}: ${fmt(R.size)} records analysed of ${fmt(listTotal)} listed. ${ERR.length?fmt(ERR.length)+' requests failed (see Run log).':''}`)}
+ if(todo.length){ // check one object before starting the crowd, and pick a request variant that works
+  setStat('Checking that object records can be fetched…');const pr=await probeObject(todo[0]);
+  if(!pr.ok){blockedObjects(pr.tried);run=null;ui();return}}
+ let next=performance.now(),i=0;const retry=[],tries_=new Map();
+ const take=()=>retry.length?retry.shift():(i<todo.length?todo[i++]:null);
+ const worker=async(w)=>{for(;;){if(run.stopped)return;while(run.paused&&!run.stopped)await sleep(300);
+   if(w>=Math.max(1,Math.min(3,Math.floor(run.rate)))){await sleep(400);if(i>=todo.length&&!retry.length)return;continue} // fewer workers when slowed down
+   const now=performance.now();if(now<run.coolUntil){await sleep(Math.min(1000,run.coolUntil-now));continue}
+   const id=take();if(id==null)return;
+   const gap=1000/run.rate;next=Math.max(next+gap,now);if(next-now>0)await sleep(next-now);
+   try{const r=await getJSON('/objects/'+id);R.set(r.objectID,r);D.set(r.objectID,derive(r));dbPut(r);run.fetched++;run.done++;run.failStreak=0;
+    if(++run.streak>=40&&run.rate<run.maxRate){run.rate=Math.min(run.maxRate,run.rate*1.25);run.streak=0;run.cool=5000}}
+   catch(e){run.lastErr=e.message;
+    if(e instanceof Refused){run.streak=0;run.failStreak++;run.rate=Math.max(.5,run.rate/2);run.coolUntil=performance.now()+run.cool;run.cool=Math.min(120000,run.cool*2);
+     if(!run.fetched&&run.failStreak>=8){run.stopped=true;blockedObjects([`${run.failStreak} object requests in a row refused: ${e.message}`]);return}
+     const n=(tries_.get(id)||0)+1;tries_.set(id,n);if(n<=3){retry.push(id);continue}}
+    run.failed++;run.done++;ERR.push({id,err:e.message})}
+   dirty=true}};
+ await Promise.all([0,1,2].map(worker));
+ const stopped=run.stopped;run=null;ui();analyse();if(!$('diag').hidden&&!R.size)return;
+ setStat(`${stopped?'Stopped':'Finished'}: ${fmt(R.size)} records analysed of ${fmt(listTotal)} listed. ${ERR.length?fmt(ERR.length)+' requests failed (see Run log).':''}`)}
+function blockedObjects(tried){const d=$('diag');setStat('Object records could not be fetched.');
+ d.innerHTML=`<b>The Met answered the department list but refused requests for individual objects from this page.</b>
+ <ul>${tried.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <p>This usually means the Met's bot protection is limiting requests from browsers on other websites; it does not depend on anything in this page you can change. Two ways on:</p>
+ <ul><li>Wait a few minutes and press Start again with <b>Requests / second</b> set to 1. Records already fetched are kept.</li>
+ <li>Harvest from your computer with <code>python analysis/fetch_api.py</code> (or use the diagnostics tool's cache), then use <b>Or load records from files</b>. A script is not subject to the browser's cross-site rules.</li></ul>`;d.hidden=false}
 let dirty=false;setInterval(()=>{if(run){const r=run,el=(performance.now()-r.t0)/1000,rps=r.fetched/el;
  $('bar').style.width=(100*r.done/Math.max(1,targetN)).toFixed(1)+'%';
- const left=targetN-r.done;setStat(`<span>${r.paused?'Paused':'Running'}: <b>${fmt(r.done)}</b> / ${fmt(targetN)}</span><span>fetched <b>${fmt(r.fetched)}</b></span><span>from saved <b>${fmt(r.cached)}</b></span><span>failed <b>${fmt(r.failed)}</b></span><span><b>${rps.toFixed(1)}</b> req/s</span><span>about <b>${rps?Math.ceil(left/rps/60):'…'}</b> min left</span>`,true)}
+ const left=targetN-r.done,cd=Math.max(0,Math.ceil((r.coolUntil-performance.now())/1000));setStat(`<span>${r.paused?'Paused':cd?'Cooling down '+cd+' s':'Running'}: <b>${fmt(r.done)}</b> / ${fmt(targetN)}</span><span>fetched <b>${fmt(r.fetched)}</b></span><span>from saved <b>${fmt(r.cached)}</b></span><span>failed <b>${fmt(r.failed)}</b></span><span>pace <b>${(r.rate||0).toFixed(1)}</b> req/s (${rps.toFixed(1)} achieved)</span><span>about <b>${rps?Math.ceil(left/rps/60):'…'}</b> min left</span>${r.lastErr?`<span>last error: ${esc(r.lastErr)}</span>`:''}${variant?`<span>using: ${VARIANTS[variant].label}</span>`:''}`,true)}
  if(dirty){dirty=false;analyse()}},1500);
 function setStat(h,raw){$('stat').innerHTML=raw?h:`<span>${esc(h)}</span>`}
 function ui(){$('start').disabled=!!run&&!run.paused;$('start').textContent=run&&run.paused?'Resume':'Start';$('pause').disabled=!run||run.paused;$('stop').disabled=!run}

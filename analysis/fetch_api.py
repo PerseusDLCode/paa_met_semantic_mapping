@@ -25,7 +25,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--department", type=int, default=13)
     ap.add_argument("--limit", type=int, default=0, help="stop after this many objects (0 = all)")
-    ap.add_argument("--rate", type=float, default=20, help="requests per second (the Met allows up to 80)")
+    ap.add_argument("--rate", type=float, default=5, help="requests per second (the Met states 80 as its limit, but its bot protection may refuse faster bursts)")
     ap.add_argument("--cache", default=str(HERE.parent / "data" / "met" / "objects"), help="per-object JSON cache")
     ap.add_argument("--out", default=None, help="output .jsonl (default analysis/out/met_dept<N>.jsonl)")
     a = ap.parse_args()

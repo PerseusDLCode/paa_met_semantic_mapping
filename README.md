@@ -85,7 +85,7 @@ Two pages in `docs/`, published with GitHub Pages (Settings → Pages → Deploy
 
   ```bash
   python analysis/fetch_api.py                      # department 13 -> analysis/out/met_dept13.jsonl
-  python analysis/fetch_api.py --limit 500 --rate 20
+  python analysis/fetch_api.py --limit 500 --rate 5
   ```
 
 Both pages have a **Semantic map** tab. Pick a content-description field (title, object name, medium, culture,
