@@ -1,0 +1,46 @@
+# Finds candidate related records for department 13's objects in The Met's CONTENTdm digital collections, the
+# Internet Archive and the Met's journals on JSTOR (metadata via Crossref), and publishes them for docs/related.html.
+# Runs monthly, by hand (Actions -> Related records -> Run workflow), and when its scripts change.
+name: Related records
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Stop each source after about this many records (0 = all)"
+        default: "0"
+  schedule:
+    - cron: "41 9 6 * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/related.yml", "analysis/related_sources.py", "analysis/related_match.py"]
+permissions:
+  contents: write
+concurrency:
+  group: related
+  cancel-in-progress: true
+jobs:
+  related:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (CPU-only PyTorch keeps this small)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers numpy requests
+      - name: Harvest CONTENTdm, Internet Archive and JSTOR (Crossref) records
+        run: python analysis/related_sources.py --limit "${{ inputs.limit || '0' }}"
+      - name: Match them to the department's objects
+        run: python analysis/related_match.py
+      - name: Commit if the candidates changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/related
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Related records: $(jq .links docs/data/related/meta.json) candidate links"
+          git pull --rebase origin main
+          git push

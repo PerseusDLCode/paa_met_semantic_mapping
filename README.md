@@ -57,6 +57,17 @@ runs so an interrupted harvest resumes, and publishes the records with the site 
 parts and `manifest.json`, written by `analysis/publish_snapshot.py`). The live audit and the diagnostics page load
 this snapshot by themselves when the browser has no records yet, or with **Load published snapshot**.
 
+## Related records (CONTENTdm, Internet Archive, JSTOR)
+
+[`docs/related.html`](docs/related.html) lists candidate records that may document each object: The Met's Thomas J.
+Watson Library Digital Collections on CONTENTdm (`libmma.contentdm.oclc.org`), Met items on the Internet Archive, and
+articles of the *Metropolitan Museum Journal* and *The Metropolitan Museum of Art Bulletin* on JSTOR (read through
+Crossref, since JSTOR has no open search API). The GitHub Action [`related.yml`](.github/workflows/related.yml)
+harvests them with `analysis/related_sources.py` and matches them with `analysis/related_match.py`, using three kinds
+of evidence: the record cites the object's accession number (exact), the descriptions are close in meaning
+(all-MiniLM-L6-v2, as in the semantic map), and they share rare names (painters, sites, collectors). Descriptions
+shared by more than 25 objects count only with an accession match. Candidates are not confirmed links.
+
 ## Running it locally
 
 The reference diagnostics server reads the harvester's cache on disk and has none of the browser's limits.
