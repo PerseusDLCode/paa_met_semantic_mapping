@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Met Live Semantic Audit</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* VOICE: a registrar's live audit; it runs, you watch the numbers settle, every one traceable.
    IDEA: red-figure frieze band holding the controls, like a kiln log: department, pace, progress.
@@ -12,28 +11,32 @@
    COLOUR and TYPE: black glaze, terracotta, ochre; Marcellus for headings, Plex for the work.
    LAYOUT: control band on top, tabs, one column of findings, browser as list + raw record. */
 :root{color-scheme:light dark;
---bg:light-dark(#fbf8f4,#14100e);--panel:light-dark(#fff,#1d1815);--ink:light-dark(#1b1512,#efe6dc);--mute:light-dark(#6b5e55,#a8988b);
---line:light-dark(#e4d9cd,#352c26);--clay:light-dark(#b8481f,#e2804f);--ochre:light-dark(#b9862a,#d9aa4f);--right:light-dark(#1b1512,#efe6dc);
---none:light-dark(#e8ddd1,#3a302a);--glaze:#15100d;--glazeInk:#f3e7da;--terra:#d26a3c;--soft:light-dark(#f6ece2,#261e1a)}
+--bg:light-dark(#f7f4ee,#15120f);--panel:light-dark(#fcfbf8,#1d1915);--ink:light-dark(#3b3b3b,#ece6da);--mute:light-dark(#7a7067,#a39888);--head:light-dark(#675647,#e3bd90);
+--line:light-dark(#e4dccb,#352e27);--clay:light-dark(#1f6b5b,#44b39a);--ochre:light-dark(#ac7845,#d9a86c);--right:light-dark(#35261e,#ece6da);
+--soft:light-dark(#efe9dd,#241f1a);--none:light-dark(#e6e0d4,#3a332b);
+--glaze:var(--bg);--glazeInk:var(--ink);--bone:var(--ink);--terra:var(--clay);
+--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--sans);font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
 h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(23px,2.8vw,30px)}h3{font-size:19px}
-p{margin:0;max-width:72ch}a{color:var(--clay)}code,.mono{font-family:"IBM Plex Mono",monospace;font-size:.86em}
+p{margin:0;max-width:72ch}a{color:var(--clay)}code,.mono{font-family:var(--mono);font-size:.86em}
 .frieze{background:var(--glaze);color:var(--glazeInk);padding:clamp(26px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:auto;display:flex;flex-direction:column;gap:16px}
-.frieze p{color:#cdbcab}.frieze .note{color:#a8988b}
+.frieze p{color:var(--mute)}.frieze .note{color:var(--mute)}
 .meander{height:14px;background:repeating-linear-gradient(90deg,var(--terra) 0 2px,transparent 2px 14px),linear-gradient(var(--terra),var(--terra)) bottom/100% 2px no-repeat,linear-gradient(var(--terra),var(--terra)) top/100% 2px no-repeat;opacity:.75}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#cdbcab}
-.frieze input,.frieze select{background:#221a16;color:var(--glazeInk);border-color:#3c2f27}
-.frieze button{background:var(--terra);color:#15100d;border:0}.frieze button.ghost{background:transparent;color:var(--glazeInk);border:1px solid #3c2f27}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.frieze input,.frieze select{background:var(--soft);color:var(--glazeInk);border-color:var(--line)}
+.frieze button{background:var(--terra);color:var(--bg);border:0}.frieze button.ghost{background:transparent;color:var(--glazeInk);border:1px solid var(--line)}
 .frieze button:disabled{opacity:.45;cursor:default}
 .check{flex-direction:row!important;align-items:center;min-height:44px}
-.progress{height:8px;background:#3a302a;border-radius:4px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--terra);transition:width .3s}
-.stat{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:#cdbcab}.stat b{color:#f6c9a8;font-variant-numeric:tabular-nums}
-.stackbar{display:flex;height:64px;border-radius:3px;overflow:hidden;outline:1px solid #3c2f27;background:#221a16}
+.progress{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--terra);transition:width .3s}
+.stat{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute)}.stat b{color:var(--clay);font-variant-numeric:tabular-nums}
+.stackbar{display:flex;height:64px;border-radius:3px;overflow:hidden;outline:1px solid var(--line);background:var(--soft)}
 .stackbar>div{height:100%;transition:flex-grow .4s}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px 22px;font-size:14px}
 .legend div{display:flex;gap:9px;align-items:baseline}.sw{width:12px;height:12px;border-radius:2px;flex:none;transform:translateY(1px)}
@@ -69,12 +72,12 @@ button{cursor:pointer;font-weight:500}:focus-visible{outline:2px solid var(--cla
 .detail{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
 .detail dl{display:grid;grid-template-columns:9em 1fr;gap:6px 12px;margin:0;font-size:14px}.detail dt{color:var(--mute)}
 .detail img{max-width:100%;max-height:260px;object-fit:contain;background:var(--soft);border-radius:4px}
-pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.5px/1.5 "IBM Plex Mono",monospace;max-height:340px}
+pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.5px/1.5 var(--mono);max-height:340px}
 .pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.pager span:last-child{display:flex;gap:8px}
 .heat td.h{text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
-.filebtn{position:relative;display:inline-flex!important;flex-direction:row!important;align-items:center;min-height:44px;padding:9px 14px;border:1px solid #3c2f27;border-radius:6px;color:var(--glazeInk)!important;font-size:16px!important;font-weight:500;cursor:pointer}
+.filebtn{position:relative;display:inline-flex!important;flex-direction:row!important;align-items:center;min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;color:var(--glazeInk)!important;font-size:16px!important;font-weight:500;cursor:pointer}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}.filebtn:focus-within{outline:2px solid var(--terra);outline-offset:2px}
-.diag{background:#221a16;border:1px solid #3c2f27;border-radius:6px;padding:12px 14px;color:#e8dccf;font-size:14px;max-width:90ch}.diag ul{margin:6px 0 0;padding-left:1.2em}
+.diag{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px 14px;color:var(--mute);font-size:14px;max-width:90ch}.diag ul{margin:6px 0 0;padding-left:1.2em}
 @media(max-width:860px){.browse{grid-template-columns:1fr}.detail{position:static;max-height:none}}
 @media(max-width:600px){table{font-size:13px}.detail dl{grid-template-columns:7em 1fr}.stackbar{height:48px}}
 .sv{border-bottom:1px solid var(--line)}.sv summary{display:grid;grid-template-columns:minmax(120px,15em) minmax(60px,1fr) 5.5em 5.5em minmax(0,2fr);gap:12px;align-items:center;padding:9px 4px;cursor:pointer;font-size:14px;list-style:none}
@@ -108,14 +111,48 @@ pre{background:var(--soft);padding:12px;border-radius:6px;overflow:auto;font:12.
 @media(max-width:860px){.smwrap{grid-template-columns:1fr}.smmap{height:68vh}.smside .card{max-height:none}
  .smstage:fullscreen .smwrap,.smstage.smfull .smwrap{grid-template-rows:minmax(0,1fr) auto}.smstage:fullscreen .smside,.smstage.smfull .smside{max-height:34vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- minimal layer: shared by every page of the site ---- */
+body{font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+h1,h2{font-family:var(--serif)!important;color:var(--head);font-weight:400;letter-spacing:-.01em;line-height:1.15}
+h3{font-family:var(--sans)!important;font-weight:600;letter-spacing:0;line-height:1.3;font-size:15.5px}
+h1{font-size:clamp(30px,3.6vw,42px)}h2{font-size:clamp(22px,2.4vw,28px)}
+.kicker{color:var(--clay)!important;text-transform:uppercase;letter-spacing:.08em;font-size:12px!important;font-weight:600}
+code,.mono,pre,kbd{font-family:var(--mono)}
+a{color:var(--clay);text-underline-offset:2px;text-decoration-thickness:1px}
+.meander{display:none!important}
+header.hero,header.band,header.frieze{background:var(--bg)!important;color:var(--ink);border-bottom:1px solid var(--line)}
+header.hero p,header.band p,header.frieze p,header.frieze .note{color:var(--mute)}
+.lede{font-size:16px!important}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.sitebar{border-bottom:1px solid var(--line);background:var(--bg);font-family:var(--sans)}
+.sitebar .sb-in{max-width:1240px;margin:auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;padding:12px max(5vw,16px)}
+.sitebar .sb-brand{color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:17px;margin-right:auto}
+.sitebar .sb-brand::before{content:"";display:inline-block;width:10px;height:10px;background:var(--clay);margin-right:9px;vertical-align:1px}
+.sitebar .sb-brand span{color:var(--mute);font-weight:400}
+.sitebar nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.sitebar nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:4px 0;border-bottom:1px solid transparent}
+.sitebar nav a:hover{color:var(--ink)}.sitebar nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+header.sitebar{display:block!important;padding:0!important;position:static!important;gap:0!important;border-bottom:1px solid var(--line)!important}
+.sitebar nav{position:static!important;border:0!important;background:none!important;z-index:auto!important}
+.sitebar nav a{min-height:0!important;padding:4px 0!important;font-weight:400!important;border-bottom:1px solid transparent!important}
+.sitebar nav a[aria-current=page]{border-bottom:2px solid var(--clay)!important;color:var(--ink)!important}
+nav .scroll a{border-bottom-width:2px}nav .scroll a[aria-current]{border-color:var(--clay)}
+.figs b,.st b{color:var(--ink)!important;font-family:var(--serif)!important;font-weight:400!important}.st.warn b{color:var(--clay)!important}
+.tool .q{color:var(--ink)!important;font-weight:500}
+.tool h3{font-family:var(--serif)!important;font-weight:400;font-size:21px}
+button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.banner,pre{border-radius:2px!important}
+.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#fff!important}
+.frieze input,.frieze select{background:var(--panel)!important;border:1px solid var(--line)}
+@media(max-width:600px){.sitebar .sb-in{gap:6px 16px}.sitebar nav{gap:4px 14px}}
 </style>
 </head>
 <body>
+<header class="sitebar"><div class="sb-in"><a class="sb-brand" href="../index.html">Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site"><a href="../index.html">Overview</a><a href="semantic-analysis.html">Semantic analysis</a><a href="live.html" aria-current="page">Live audit</a><a href="diagnostics.html">Diagnostics</a><a href="index.html">All tools</a></nav></div></header>
 <header class="frieze">
  <div class="wrap">
   <h1>Live semantic audit of a Met department, straight from the Collection API</h1>
   <p>Lists every object in the department, fetches each record from <code>collectionapi.metmuseum.org</code>, and reads what its fields say: object type and material against the PAA project's AAT tables, attribution level, culture levels, dates, constituent identity, subject links, images, measurements and geography. Records are kept in this browser, so a second run only fetches what is new.</p>
-  <p style="margin:0;display:flex;flex-wrap:wrap;gap:6px 18px"><a href="index.html" style="color:#f6c9a8">← All tools</a><a href="semantic-analysis.html" style="color:#f6c9a8">Snapshot audit of the full department (Open Access CSV, 30 Nov 2026)</a><a href="diagnostics.html" style="color:#f6c9a8">Harvester diagnostics</a></p>
   <div class="controls">
    <label>Department<select id="dept"><option value="13">13 · Greek and Roman Art</option></select></label>
    <label>Limit (blank = all)<input id="limit" type="number" min="1" placeholder="all" style="width:8em"></label>
@@ -210,7 +247,7 @@ const SM = (() => {
   const LIB_T = P.get('transformers') || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
   const LIB_U = P.get('umap') || 'https://cdn.jsdelivr.net/npm/umap-js@1.4.0/lib/umap-js.min.js';
   const MODEL = 'Xenova/all-MiniLM-L6-v2';
-  const PAL = ['#c2603a', '#7d62a8', '#b38422', '#3f8586', '#a8466a', '#5f8a35', '#3a6aa0', '#b5703a', '#86604f', '#4f8f70', '#9a5aa0', '#6f7f2a'];
+  const PAL = ['#1F6B5B', '#AC7845', '#6C6E36', '#8A4A22', '#44B39A', '#B89580', '#2F5C52', '#D9A86C', '#675647', '#7FA79A', '#9A9C5E', '#5E3A1E'];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Number(n).toLocaleString('en-US');
   const FIELDS = [
@@ -419,7 +456,7 @@ const SM = (() => {
       M.surf.lines.forEach((seg, li) => { ctx.strokeStyle = dk ? `rgba(220,200,180,${.22 + li * .06})` : `rgba(130,98,70,${.24 + li * .06})`; ctx.beginPath(); for (let s = 0; s < seg.length; s += 2) { ctx.moveTo(sx(seg[s][0]), sy(seg[s][1])); ctx.lineTo(sx(seg[s + 1][0]), sy(seg[s + 1][1])) } ctx.stroke() });
     }
     const mode = $('smColor').value, hitSet = new Set(hits.map(h => h[0])), lm = Math.log2(1 + M.maxN);
-    const colour = i => { const f = Math.log2(1 + M.items[i].n) / lm; return mode === 'one' ? (dk ? '#e2804f' : '#c2603a') : mode === 'freq' ? `hsl(18 ${40 + 45 * f}% ${dk ? 45 + 25 * f : 70 - 32 * f}%)` : PAL[M.lab[i] % PAL.length] };
+    const colour = i => { const f = Math.log2(1 + M.items[i].n) / lm; return mode === 'one' ? (dk ? '#e2804f' : '#1F6B5B') : mode === 'freq' ? `hsl(18 ${40 + 45 * f}% ${dk ? 45 + 25 * f : 70 - 32 * f}%)` : PAL[M.lab[i] % PAL.length] };
     for (const i of M.order) {
       const x = sx(M.xy[i][0]), y = sy(M.xy[i][1]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
       const dim = (hits.length && !hitSet.has(i)) || (focusRegion >= 0 && M.lab[i] !== focusRegion), r = rad(i);
@@ -678,7 +715,7 @@ function explain(e){const d=$('diag'),framed=(()=>{try{return window.top!==windo
 $('testApi').onclick=async()=>{const d=$('diag');d.hidden=false;d.innerHTML='Testing…';const out=[];
  const probe=async(label,url)=>{const t=performance.now();try{const r=await fetch(url,{cache:'no-store'});let ok=r.ok,n='';if(ok){const j=await r.json();n=j.objectID?`object ${j.objectID}: ${j.title||''}`:`${fmt((j.objectIDs||[]).length)} IDs`}out.push(`<li>${label}: <b>${ok?'OK':'HTTP '+r.status}</b> in ${Math.round(performance.now()-t)} ms ${esc(n)}</li>`)}catch(e){out.push(`<li>${label}: <b>failed</b>: ${esc(e.message)}</li>`)}};
  await probe('One object (/objects/247173)',API+'/objects/247173');await probe('Department list (/objects?departmentIds=13)',API+'/objects?departmentIds=13');
- const ok=out.every(x=>x.includes('<b>OK')),res=`<b>Connection test</b><ul>${out.join('')}</ul>`;if(ok){d.innerHTML=res+'<p>Both requests work: press Start.</p>'}else{explain(new Error('connection test failed'));d.innerHTML=res+'<hr style="border:0;border-top:1px solid #3c2f27;margin:10px 0">'+d.innerHTML}};
+ const ok=out.every(x=>x.includes('<b>OK')),res=`<b>Connection test</b><ul>${out.join('')}</ul>`;if(ok){d.innerHTML=res+'<p>Both requests work: press Start.</p>'}else{explain(new Error('connection test failed'));d.innerHTML=res+'<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">'+d.innerHTML}};
 $('files').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;let added=0,bad=0;setStat('Reading files…');
  const take=o=>{if(o&&typeof o==='object'&&o.objectID!=null){R.set(o.objectID,o);D.set(o.objectID,derive(o));dbPut(o);added++}else bad++};
  for(const f of fs){const t=await f.text();try{const j=JSON.parse(t);Array.isArray(j)?j.forEach(take):(j.objectID!=null?take(j):Array.isArray(j.records)?j.records.forEach(take):bad++)}catch(x){t.split(/\r?\n/).filter(l=>l.trim()).forEach(l=>{try{take(JSON.parse(l))}catch(y){bad++}})}}
@@ -743,7 +780,7 @@ function titleEval(ds){const vocab=count(ds.flatMap(d=>d.tags)).filter(([,n])=>n
   d.titleSubj=hits}
  return{p:found?(100*tp/found).toFixed(1):'—',r:have?(100*tp/have).toFixed(1):'—',gain,untagged:ds.filter(d=>!d.tags.length).length,terms:[...gt].sort((a,b)=>b[1]-a[1]).slice(0,12),distinct:new Set(ds.map(d=>d.title)).size}}
 // ---------- rendering
-const colr=k=>({good:'var(--right)',half:'var(--ochre)',bad:'var(--clay)',none:'var(--none)'})[k];const heroCol=k=>({good:'#f3e7da',half:'#d9aa4f',bad:'#d26a3c',none:'#3a302a'})[k];
+const colr=k=>({good:'var(--right)',half:'var(--ochre)',bad:'var(--clay)',none:'var(--none)'})[k];const heroCol=k=>({good:'var(--right)',half:'var(--ochre)',bad:'var(--clay)',none:'var(--none)'})[k];
 const bars=(el,rows,max)=>{if(!rows.length){$(el).innerHTML='<p class="note">None in the records fetched.</p>';return}max=max||Math.max(...rows.map(r=>r[1]));$(el).innerHTML=rows.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><span class="t"><i style="width:${(100*n/max).toFixed(2)}%"></i></span><span class="n">${fmt(n)}</span></div>`).join('')};
 const table=(el,head,rows)=>{$(el).innerHTML=`<thead><tr>${head.map(h=>`<th${h.endsWith('#')?' class="r"':''}>${esc(h.replace('#',''))}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>`};
 const vtable=(el,rows,M)=>table(el,['Verdict','Objects#','Most common → key chosen'],rows.map(r=>`<tr><td><span class="pill ${M[r.v][1]}">${esc(M[r.v][0])}</span></td><td class="r">${fmt(r.n)}</td><td>${r.ex.filter(e=>e.k).map(e=>`${esc(e.t.slice(0,80))} → <b>${esc(e.k)}</b> <span class="note">${fmt(e.n)}</span>`).join('<br>')||'—'}</td></tr>`));

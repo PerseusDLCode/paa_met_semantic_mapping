@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Met harvest diagnostics</title>
 <style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ee,#15120f);--panel:light-dark(#fcfbf8,#1d1915);--ink:light-dark(#3b3b3b,#ece6da);--mute:light-dark(#7a7067,#a39888);--head:light-dark(#675647,#e3bd90);
+--line:light-dark(#e4dccb,#352e27);--clay:light-dark(#1f6b5b,#44b39a);--ochre:light-dark(#ac7845,#d9a86c);--right:light-dark(#35261e,#ece6da);
+--soft:light-dark(#efe9dd,#241f1a);--none:light-dark(#e6e0d4,#3a332b);
+--glaze:var(--bg);--glazeInk:var(--ink);--bone:var(--ink);--terra:var(--clay);
+--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
 :root{--stone:#ECEBE6;--stone-2:#DEDCD4;--ink:#1C2024;--ink-2:#5B6168;--ink-3:#A3A7AB;--blue:#2554A8;--absent:#D8D6CF;--white:#F9F8F5;--warn:#9A3B1E;
-  font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.45;color:var(--ink);background:var(--stone)}
+  font-family:var(--sans);font-size:15px;line-height:1.45;color:var(--ink);background:var(--stone)}
 *{box-sizing:border-box} body{margin:0} a{color:var(--blue)} button,input,select{font:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;background:var(--stone);border-bottom:1px solid var(--stone-2);display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;padding:.6rem 1.25rem}
@@ -39,6 +47,54 @@ pre{background:var(--white);border:1px solid var(--stone-2);padding:.75rem;overf
 .chips span.miss{color:var(--warn);border-color:var(--warn)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
 .pager{display:flex;gap:.5rem;align-items:center;margin:.6rem 0;color:var(--ink-2)}
+
+/* ---- minimal layer: shared by every page of the site ---- */
+body{font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+h1,h2{font-family:var(--serif)!important;color:var(--head);font-weight:400;letter-spacing:-.01em;line-height:1.15}
+h3{font-family:var(--sans)!important;font-weight:600;letter-spacing:0;line-height:1.3;font-size:15.5px}
+h1{font-size:clamp(30px,3.6vw,42px)}h2{font-size:clamp(22px,2.4vw,28px)}
+.kicker{color:var(--clay)!important;text-transform:uppercase;letter-spacing:.08em;font-size:12px!important;font-weight:600}
+code,.mono,pre,kbd{font-family:var(--mono)}
+a{color:var(--clay);text-underline-offset:2px;text-decoration-thickness:1px}
+.meander{display:none!important}
+header.hero,header.band,header.frieze{background:var(--bg)!important;color:var(--ink);border-bottom:1px solid var(--line)}
+header.hero p,header.band p,header.frieze p,header.frieze .note{color:var(--mute)}
+.lede{font-size:16px!important}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.sitebar{border-bottom:1px solid var(--line);background:var(--bg);font-family:var(--sans)}
+.sitebar .sb-in{max-width:1240px;margin:auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;padding:12px max(5vw,16px)}
+.sitebar .sb-brand{color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:17px;margin-right:auto}
+.sitebar .sb-brand::before{content:"";display:inline-block;width:10px;height:10px;background:var(--clay);margin-right:9px;vertical-align:1px}
+.sitebar .sb-brand span{color:var(--mute);font-weight:400}
+.sitebar nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.sitebar nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:4px 0;border-bottom:1px solid transparent}
+.sitebar nav a:hover{color:var(--ink)}.sitebar nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+header.sitebar{display:block!important;padding:0!important;position:static!important;gap:0!important;border-bottom:1px solid var(--line)!important}
+.sitebar nav{position:static!important;border:0!important;background:none!important;z-index:auto!important}
+.sitebar nav a{min-height:0!important;padding:4px 0!important;font-weight:400!important;border-bottom:1px solid transparent!important}
+.sitebar nav a[aria-current=page]{border-bottom:2px solid var(--clay)!important;color:var(--ink)!important}
+nav .scroll a{border-bottom-width:2px}nav .scroll a[aria-current]{border-color:var(--clay)}
+.figs b,.st b{color:var(--ink)!important;font-family:var(--serif)!important;font-weight:400!important}.st.warn b{color:var(--clay)!important}
+.tool .q{color:var(--ink)!important;font-weight:500}
+.tool h3{font-family:var(--serif)!important;font-weight:400;font-size:21px}
+button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.banner,pre{border-radius:2px!important}
+.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#fff!important}
+.frieze input,.frieze select{background:var(--panel)!important;border:1px solid var(--line)}
+@media(max-width:600px){.sitebar .sb-in{gap:6px 16px}.sitebar nav{gap:4px 14px}}
+
+/* diagnostics: map its own tokens onto the shared system */
+:root{--stone:var(--bg);--stone-2:var(--line);--ink-2:var(--mute);--ink-3:light-dark(#cfccc7,#45433f);--blue:var(--clay);
+  --absent:var(--none);--white:var(--panel);--warn:light-dark(#a4381c,#e3825a);font-family:var(--sans)}
+header:not(.sitebar){background:var(--bg)}
+h1{font-size:22px!important}h2{font-size:22px}
+.tabs button{border-radius:0;padding:.35rem .1rem;margin:0 .45rem;color:var(--mute)}
+.tabs button[aria-selected=true]{background:none!important;color:var(--ink)!important;box-shadow:inset 0 -2px var(--clay)}
+button.act,.filebtn{border-radius:6px;border-color:var(--line)}
+button.act.primary{background:var(--clay);color:#fff;border-color:var(--clay)}
+input[type=text],input[type=number],select{border-radius:6px;border-color:var(--line)}
+.bar i{background:var(--clay)}
+header:not(.sitebar),main{padding-inline:calc(max(0px,(100% - 1240px)/2) + max(5vw,16px))!important}
+main{max-width:none!important}
 </style>
 </head>
 <body>
