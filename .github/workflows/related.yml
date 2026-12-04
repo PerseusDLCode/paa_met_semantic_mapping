@@ -19,9 +19,9 @@ on:
     paths: [".github/workflows/related.yml", "analysis/related_sources.py", "analysis/related_match.py", "analysis/related_images.py"]
 permissions:
   contents: write
-concurrency:
+concurrency:  # runs queue rather than cancel each other, so a long run is never thrown away
   group: related
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   related:
     runs-on: ubuntu-latest
