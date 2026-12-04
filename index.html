@@ -11,15 +11,15 @@
    PICTURE: the metadata pipeline as a frieze of stations (record, model, staging graph, vocabularies), each with its count.
    COLOUR and TYPE: black glaze var(--bg), terracotta var(--clay), ochre for partial, bone ground; Marcellus capitals for headings, Plex for text.
    LAYOUT: sticky nav; black hero with pipeline; Metadata mapping; Semantic mapping (anatomy, consistency, glosses, families, culture-period, subjects, vocabulary); Tools; Method. */
-:root{color-scheme:light dark;
---bg:light-dark(#f7f4ee,#15120f);--panel:light-dark(#fcfbf8,#1d1915);--ink:light-dark(#3b3b3b,#ece6da);--mute:light-dark(#7a7067,#a39888);--head:light-dark(#675647,#e3bd90);
---line:light-dark(#e4dccb,#352e27);--clay:light-dark(#1f6b5b,#44b39a);--ochre:light-dark(#ac7845,#d9a86c);--right:light-dark(#35261e,#ece6da);
---soft:light-dark(#efe9dd,#241f1a);--none:light-dark(#e6e0d4,#3a332b);
+:root{color-scheme:dark;
+--bg:light-dark(#f7f4ee,#000000);--panel:light-dark(#fcfbf8,#0c0b0a);--ink:light-dark(#3b3b3b,#ece6da);--mute:light-dark(#7a7067,#a39888);--head:light-dark(#675647,#e3bd90);
+--line:light-dark(#e4dccb,#2a2622);--clay:light-dark(#1f6b5b,#44b39a);--ochre:light-dark(#ac7845,#d9a86c);--right:light-dark(#35261e,#ece6da);
+--soft:light-dark(#efe9dd,#15130f);--none:light-dark(#e6e0d4,#2f2a24);
 --glaze:var(--bg);--glazeInk:var(--ink);--bone:var(--ink);--terra:var(--clay);
 --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip}
@@ -116,7 +116,7 @@ nav .scroll a{border-bottom-width:2px}nav .scroll a[aria-current]{border-color:v
 .tool .q{color:var(--ink)!important;font-weight:500}
 .tool h3{font-family:var(--serif)!important;font-weight:400;font-size:21px}
 button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.banner,pre{border-radius:2px!important}
-.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#fff!important}
+.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#000!important}
 .frieze input,.frieze select{background:var(--panel)!important;border:1px solid var(--line)}
 @media(max-width:600px){.sitebar .sb-in{gap:6px 16px}.sitebar nav{gap:4px 14px}}
 
