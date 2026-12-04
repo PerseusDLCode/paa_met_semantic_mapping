@@ -105,6 +105,24 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-si
  .smstage:fullscreen .smwrap,.smstage.smfull .smwrap{grid-template-rows:minmax(0,1fr) auto}.smstage:fullscreen .smside,.smstage.smfull .smside{max-height:34vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* semantic map: datamapplot-style topic map; full screen is on black */
+.smtree{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.smtree ul{list-style:none;margin:4px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.smtree a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:7px}.smtree a:hover{text-decoration:underline}
+.smtree .note{font-size:12px}.smdot.sm{width:7px;height:7px}
+.smtip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.smmap{border-radius:2px!important}
+.smstage.smdark{background:#000;color:#ece8e1;--panel:#000;--bg:#000;--ink:#ece8e1;--mute:#8d877e;--line:#2a2723;--soft:#111;--clay:#44b39a}
+.smstage.smdark .smmap{background:#000;border:0}
+.smstage.smdark input,.smstage.smdark select,.smstage.smdark button{background:#111!important;color:#ece8e1!important;border:1px solid #2f2b27!important}
+.smstage.smdark .smchip{background:#0b0b0b}.smstage.smdark .smchip[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ece8e1}
+.smstage.smdark .smwrap{position:relative;display:block;height:100%}
+.smstage.smdark .smside{position:absolute;top:12px;right:12px;width:min(340px,40vw);max-height:calc(100% - 70px);z-index:3}.smstage.smdark .smdl{display:none}
+.smstage.smdark .smside .card{background:rgba(10,10,10,.82);border:1px solid #2a2723;backdrop-filter:blur(6px);color:#ece8e1;max-height:100%}
+.smstage.smdark .smtree a,.smstage.smdark .card a{color:#ece8e1}
+.smstage.smdark .smzoom{top:auto;bottom:12px;right:auto;left:12px;flex-direction:row}.smstage.smdark .smtoggles{left:auto;right:12px;bottom:12px;background:rgba(10,10,10,.8);border-color:#2a2723;color:#8d877e}
+.smstage.smdark .smtip{background:#ece8e1;color:#111}
 /* ---- minimal layer: shared by every page of the site ---- */
 body{font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
 h1,h2{font-family:var(--serif)!important;color:var(--head);font-weight:400;letter-spacing:-.01em;line-height:1.15}
@@ -250,7 +268,7 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
  <div class="filters smctl">
   <label>Field<select id="smField"></select></label>
   <label>Similarity<select id="smBackend"><option value="minilm">Meaning (MiniLM)</option><option value="hash">Spelling (offline)</option></select></label>
-  <label>Layout<select id="smProj"><option value="umap">UMAP (clearer clusters)</option><option value="pca">PCA (fast)</option></select></label>
+  <label>Layout<select id="smProj"><option value="umap">UMAP (clear topics)</option><option value="pca">PCA (fast)</option></select></label>
   <label>Most frequent values to map<input id="smLimit" type="number" min="20" max="20000" value="3000" style="width:7em"></label>
   <button type="button" id="smBuild">Build map</button>
  </div>
@@ -258,14 +276,14 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
  <p class="note" id="smInfo"></p>
  <div id="smStage" class="smstage" tabindex="-1">
   <div class="filters smbar"><input id="smQ" type="search" placeholder="Search by meaning, e.g. wine-mixing vessel, warrior, women at a fountain" aria-label="Search by meaning"><button type="button" id="smSearch">Search</button>
-   <label class="smsel">Colour<select id="smColor"><option value="region">by region</option><option value="freq">by frequency</option><option value="one">one colour</option></select></label>
+   <label class="smsel">Colour<select id="smColor"><option value="fine">by subtopic</option><option value="topic">by topic</option><option value="freq">by frequency</option><option value="one">one colour</option></select></label>
    <button type="button" id="smFit">Reset view</button><button type="button" id="smFull" aria-pressed="false">Full screen</button></div>
   <div class="smlegend" id="smLegend"></div>
   <div class="smwrap">
    <div class="smmap"><canvas id="smCanvas" aria-label="Semantic map. Drag to pan, scroll or pinch to zoom, double-click to zoom in, F for full screen."></canvas>
     <div class="smtip" id="smTip" hidden></div>
     <div class="smzoom"><button type="button" id="smIn" aria-label="Zoom in">+</button><button type="button" id="smOut" aria-label="Zoom out">−</button></div>
-    <div class="smtoggles"><label><input type="checkbox" id="smRegions" checked> Regions</label><label><input type="checkbox" id="smLand" checked> Landscape</label><span>drag · scroll · double-click · F</span></div></div>
+    <div class="smtoggles"><label><input type="checkbox" id="smLabels" checked> Labels</label><label><input type="checkbox" id="smRegions" checked> Boundaries</label><label><input type="checkbox" id="smLand"> Landscape</label><span>drag · scroll · double-click · F</span></div></div>
    <div class="smside"><div class="card" id="smPanel"><p class="note">Pick a field and press Build map.</p></div>
     <div class="filters smdl"><button type="button" id="smPng">Save image (PNG)</button><button type="button" id="smCsv">Map (CSV)</button><button type="button" id="smJson">Embeddings (JSON)</button></div></div>
   </div>
@@ -288,327 +306,8 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
 <footer>Source: Metropolitan Museum of Art Open Access CSV (CC0), commit of 30 November 2026. Analysis script: <code>analyze.py</code>; lookups replay <code>vocabularies/aat_mappings.py</code> from paa_graph_kb via the diagnostics repo's verbatim copy. Constituent IDs and attribution fields are read from the CSV's pipe-joined columns; check them against API records before acting on them.</footer>
 </main>
 <script type="application/json" id="S">{"n":33629,"snapshot":"Met Open Access CSV, commit of 30 Nov 2026","fill":[{"f":"Title","n":33629},{"f":"Object Name","n":33594},{"f":"Medium","n":33612},{"f":"Classification","n":33598},{"f":"Culture","n":32400},{"f":"Period","n":29858},{"f":"Object Date","n":30432},{"f":"Dimensions","n":17373},{"f":"Artist Display Name","n":2138},{"f":"Artist ULAN URL","n":1999},{"f":"Tags","n":5420},{"f":"Object Wikidata URL","n":7502},{"f":"Gallery Number","n":6736},{"f":"Geography Type","n":0},{"f":"Country","n":0},{"f":"Locale","n":0},{"f":"Excavation","n":0}],"objname_aat":[{"v":"exact","n":1595,"ex":[{"term":"Bowl","key":"bowl","n":333},{"term":"Lekythos","key":"lekythos","n":237},{"term":"Oinochoe","key":"oinochoe","n":194},{"term":"Cup","key":"cup","n":180},{"term":"Kylix","key":"kylix","n":154},{"term":"Amphora","key":"amphora","n":139},{"term":"Jar","key":"jar","n":123},{"term":"Vase","key":"vase","n":76}]},{"v":"fragment","n":13651,"ex":[{"term":"Kylix fragment","key":"kylix","n":8923},{"term":"Kylix fragments","key":"kylix","n":1136},{"term":"Vase fragment","key":"vase","n":929},{"term":"Neck-amphora fragment","key":"amphora","n":301},{"term":"Oinochoe fragment","key":"oinochoe","n":166},{"term":"Lekythos fragment","key":"lekythos","n":162},{"term":"Amphora fragment","key":"amphora","n":161},{"term":"Calyx-krater fragment","key":"krater","n":139}]},{"v":"less-specific-key-won","n":915,"ex":[{"term":"Column-krater fragment","key":"krater","n":477},{"term":"Kylix fragment, eye-cup","key":"cup","n":138},{"term":"Column-krater fragments","key":"krater","n":45},{"term":"Column-krater","key":"krater","n":40},{"term":"Kylix fragment, eye-cup, bilingual","key":"cup","n":17},{"term":"Portrait bust of a man","key":"bust","n":16},{"term":"Kylix, lip-cup","key":"cup","n":13},{"term":"Kylix, eye-cup","key":"cup","n":12}]},{"v":"none","n":14304,"ex":[]},{"v":"ok","n":1660,"ex":[{"term":"Neck-amphora","key":"amphora","n":98},{"term":"Pyxis with lid","key":"pyxis","n":48},{"term":"Squat lekythos","key":"lekythos","n":45},{"term":"Hydria, Hadra","key":"hydria","n":40},{"term":"Statue of a votary, male","key":"statue","n":35},{"term":"Bell-krater","key":"krater","n":33},{"term":"Bowl, ribbed","key":"bowl","n":33},{"term":"Hydria, kalpis","key":"hydria","n":28}]},{"v":"part-or-other","n":212,"ex":[{"term":"Pendant in the form of a vase","key":"vase","n":21},{"term":"Kantharos fragment, head vase","key":"vase","n":16},{"term":"Handle of a bowl","key":"bowl","n":12},{"term":"Handle of a hydria","key":"hydria","n":10},{"term":"Mug, oinochoe, shape 8","key":"oinochoe","n":10},{"term":"Handle of an amphora, stamped","key":"amphora","n":8},{"term":"Cameo, cup fragment","key":"cup","n":7},{"term":"Copy of a wall painting","key":"painting","n":5}]},{"v":"wrong-inside-word","n":1277,"ex":[{"term":"Statuette of a woman","key":"statue","n":179},{"term":"Statuette of a youth","key":"statue","n":35},{"term":"Statuette of a man","key":"statue","n":31},{"term":"Statuette of a temple boy","key":"statue","n":28},{"term":"Statuette of a votary, female","key":"statue","n":27},{"term":"Statuette of Herakles","key":"statue","n":22},{"term":"Statuette of an actor","key":"statue","n":20},{"term":"Statuette of Eros","key":"statue","n":19}]},{"v":"wrong-reversed","n":15,"ex":[{"term":"As","key":"vase","n":5},{"term":"Tile","key":"textile","n":5},{"term":"Urn","key":"furniture","n":5}]}],"medium_aat":[{"v":"exact","n":30807,"ex":[{"term":"Terracotta","key":"terracotta","n":23040},{"term":"Glass","key":"glass","n":2817},{"term":"Bronze","key":"bronze","n":1737},{"term":"Gold","key":"gold","n":1283},{"term":"Limestone","key":"limestone","n":582},{"term":"Marble","key":"marble","n":417},{"term":"Silver","key":"silver","n":339},{"term":"Lead","key":"lead","n":207}]},{"v":"fragment","n":2,"ex":[{"term":"Glass (2  joining fragments)","key":"glass","n":1},{"term":"Silver ( 2 large fragments)","key":"silver","n":1}]},{"v":"less-specific-key-won","n":148,"ex":[{"term":"Gold, bronze","key":"bronze","n":28},{"term":"Silver, gold","key":"gold","n":25},{"term":"Ivory or bone","key":"ivory","n":18},{"term":"Ink on paper","key":"paper","n":8},{"term":"Glass, gold","key":"gold","n":5},{"term":"Terracotta, gold","key":"gold","n":5},{"term":"Gold, copper alloy","key":"copper","n":4},{"term":"Watercolor and graphite on paper","key":"paper","n":3}]},{"v":"none","n":1548,"ex":[]},{"v":"ok","n":838,"ex":[{"term":"Marble, Pentelic","key":"marble","n":46},{"term":"Gold, glass paste","key":"gold","n":37},{"term":"Gold, garnet","key":"gold","n":27},{"term":"Marble, white","key":"marble","n":27},{"term":"Gold, glass","key":"gold","n":25},{"term":"Marble, Island","key":"marble","n":24},{"term":"Gold, carnelian","key":"gold","n":21},{"term":"Hippopotamus ivory","key":"ivory","n":18}]},{"v":"part-or-other","n":160,"ex":[{"term":"Calcite (alabaster)","key":"alabaster","n":30},{"term":"Carnelian, gold","key":"gold","n":22},{"term":"Gypsum (alabaster)","key":"alabaster","n":19},{"term":"Garnet, gold","key":"gold","n":7},{"term":"Amber, bronze","key":"bronze","n":5},{"term":"Carnelian, silver","key":"silver","n":5},{"term":"Nicolo, gold","key":"gold","n":5},{"term":"Sardonyx, gold","key":"gold","n":4}]},{"v":"wrong-inside-word","n":84,"ex":[{"term":"Serpentine","key":"tin","n":59},{"term":"Serpentine (burnt)","key":"tin","n":4},{"term":"Serpentinite","key":"tin","n":2},{"term":"Quartz, pink","key":"ink","n":1},{"term":"Serpentine (verde antique)","key":"tin","n":1},{"term":"Inkjet print","key":"ink","n":1},{"term":"Serpentine?","key":"tin","n":1},{"term":"Stone, pink","key":"ink","n":1}]},{"v":"wrong-reversed","n":42,"ex":[{"term":"Stone","key":"limestone","n":37},{"term":"Tile","key":"textile","n":5}]}],"type_any_current":19895,"type_correct_whole":3255,"shapes":{"distinct":2143,"top":[{"s":"kylix","n":11475,"aat":true},{"s":"skyphos","n":1172,"aat":false},{"s":"vase","n":1118,"aat":true},{"s":"intaglio","n":813,"aat":false},{"s":"earring","n":599,"aat":false},{"s":"column-krater","n":584,"aat":false},{"s":"bowl","n":572,"aat":true},{"s":"jug","n":537,"aat":false},{"s":"lamp","n":524,"aat":false},{"s":"neck-amphora","n":514,"aat":false},{"s":"oinochoe","n":463,"aat":true},{"s":"lekythos","n":437,"aat":true},{"s":"amphora","n":419,"aat":true},{"s":"ring","n":388,"aat":false},{"s":"perfume bottle","n":321,"aat":false},{"s":"seal","n":311,"aat":false},{"s":"cup","n":263,"aat":true},{"s":"pot","n":246,"aat":false},{"s":"bottle","n":239,"aat":false},{"s":"undetermined closed shape","n":229,"aat":false},{"s":"statuette of a woman","n":225,"aat":false},{"s":"hydria","n":200,"aat":true},{"s":"fibula","n":190,"aat":false},{"s":"calyx-krater","n":188,"aat":false},{"s":"bell-krater","n":184,"aat":false},{"s":"jar","n":183,"aat":true},{"s":"bead","n":175,"aat":false},{"s":"stamnos","n":172,"aat":false},{"s":"alabastron","n":166,"aat":false},{"s":"pelike","n":158,"aat":false},{"s":"volute-krater","n":146,"aat":false},{"s":"undetermined shape","n":116,"aat":false},{"s":"krater","n":114,"aat":true},{"s":"flask","n":113,"aat":false},{"s":"bracelet","n":111,"aat":false},{"s":"amphoriskos","n":110,"aat":false},{"s":"juglet","n":108,"aat":false},{"s":"undetermined open shape","n":108,"aat":false},{"s":"plate","n":106,"aat":false},{"s":"pyxis","n":105,"aat":true}]},"shape_in_table":15491,"fragment_n":18109,"uncertain_name_n":1103,"shape_head_in_table":17644,"medium":{"distinct":572,"multiline":45,"compound":1167,"uncertain":89,"qualified":397,"parts_top_unmapped":[{"p":"carnelian","n":407},{"p":"agate","n":171},{"p":"sard","n":156},{"p":"steatite","n":153},{"p":"jasper","n":152},{"p":"chalcedony","n":118},{"p":"amber","n":84},{"p":"red","n":63},{"p":"garnet","n":62},{"p":"fresco","n":61},{"p":"serpentine","n":59},{"p":"glass paste","n":49},{"p":"pentelic","n":48},{"p":"stone","n":45},{"p":"sardonyx","n":43},{"p":"banded","n":40},{"p":"rock crystal","n":37},{"p":"white","n":36},{"p":"amethyst","n":34},{"p":"plasma","n":32},{"p":"chlorite","n":31},{"p":"calcite (alabaster)","n":30},{"p":"electrum","n":29},{"p":"green","n":29},{"p":"black","n":28},{"p":"nicolo","n":26},{"p":"island","n":24},{"p":"yellow","n":22},{"p":"paint","n":21},{"p":"gypsum (alabaster)","n":20}]},"culture":{"distinct":409,"levels":{"0":1229,"1":11871,"2":19833,"3":629,"4":67},"multi_level":20529,"uncertain":642,"first_mapped":30676,"first_top":[{"c":"Greek","n":20443,"aat":"exact"},{"c":"Roman","n":5194,"aat":"exact"},{"c":"Cypriot","n":2840,"aat":"exact"},{"c":"Etruscan","n":1303,"aat":"exact"},{"c":"Minoan","n":771,"aat":"none"},{"c":"East Greek/Sardis","n":182,"aat":"substring"},{"c":"Italic","n":177,"aat":"none"},{"c":"East Greek","n":164,"aat":"substring"},{"c":"Egyptian","n":132,"aat":"exact"},{"c":"Greek or Roman","n":102,"aat":"substring"},{"c":"Unknown fabric","n":87,"aat":"none"},{"c":"Lydian","n":85,"aat":"none"},{"c":"Mycenaean","n":83,"aat":"none"},{"c":"Neolithic","n":72,"aat":"none"},{"c":"Aegean","n":65,"aat":"none"}],"second_top":[{"c":"Greek, Attic","n":17298},{"c":"Greek, South Italian","n":672},{"c":"Roman, Cypriot","n":266},{"c":"Greek, Laconian","n":261},{"c":"Greek, Eastern Mediterranean","n":202},{"c":"East Greek/Sardis, Lydian","n":180},{"c":"Greek, Corinthian","n":155},{"c":"Greek, Boeotian","n":135},{"c":"Minoan, Crete","n":110},{"c":"Greek, Cypriot","n":102},{"c":"Roman, Gaul","n":76},{"c":"Roman, Syrian","n":66},{"c":"Greek, Cretan","n":51},{"c":"Helladic, Mycenaean","n":36},{"c":"Greek, Ptolemaic","n":36},{"c":"Roman, Egyptian","n":35},{"c":"Greek, Asia Minor","n":33},{"c":"Neolithic, Thessaly","n":32},{"c":"Greek, Sicilian","n":24},{"c":"Etruscan, Etrusco-Corinthian","n":24}]},"period":{"raw_distinct":479,"norm_distinct":457,"whitespace_variants":696,"compound":4326},"date_quals":[{"q":"ca. / about","n":4616},{"q":"early / mid / late","n":4546},{"q":"half / quarter / third","n":4857},{"q":"or later / or earlier","n":113},{"q":"question mark","n":117},{"q":"probably / possibly","n":32},{"q":"range (–)","n":16454}],"date_checks":{"begin_after_end":0,"zero_zero":37,"no_text_date":3197,"span_over_500":3523},"period_ranges":[{"p":"Bronze Age","n":78,"lo":-3200,"hi":-1042,"med_b":-3200,"med_e":-1050,"out":0},{"p":"Early Bronze Age","n":64,"lo":-3200,"hi":-1900,"med_b":-2749,"med_e":-2000,"out":0},{"p":"Early Minoan II","n":90,"lo":-2999,"hi":-2000,"med_b":-2600,"med_e":-2000,"out":0},{"p":"Early Minoan III","n":148,"lo":-2600,"hi":-2000,"med_b":-2600,"med_e":-2000,"out":0},{"p":"Helladic","n":56,"lo":-2000,"hi":-1550,"med_b":-2000,"med_e":-1550,"out":0},{"p":"Middle Cypriot","n":77,"lo":-1900,"hi":-1600,"med_b":-1900,"med_e":-1600,"out":0},{"p":"Middle Minoan II","n":53,"lo":-1900,"hi":-1700,"med_b":-1800,"med_e":-1700,"out":0},{"p":"Middle Minoan III–Late Minoan I","n":43,"lo":-1700,"hi":-1450,"med_b":-1650,"med_e":-1500,"out":0},{"p":"Late Bronze Age","n":224,"lo":-1600,"hi":-1050,"med_b":-1600,"med_e":-1050,"out":0},{"p":"Late Cypriot","n":68,"lo":-1600,"hi":-1050,"med_b":-1600,"med_e":-1050,"out":0},{"p":"Late Minoan I","n":78,"lo":-1600,"hi":-1450,"med_b":-1600,"med_e":-1450,"out":0},{"p":"Late Helladic IIIA","n":42,"lo":-1404,"hi":-1062,"med_b":-1400,"med_e":-1300,"out":1},{"p":"Cypro-Geometric I","n":42,"lo":-1050,"hi":-900,"med_b":-1050,"med_e":-950,"out":0},{"p":"Iron Age","n":98,"lo":-1125,"hi":-600,"med_b":-1050,"med_e":-900,"out":0},{"p":"Cypro-Geometric III","n":64,"lo":-850,"hi":-750,"med_b":-850,"med_e":-750,"out":0},{"p":"Geometric","n":218,"lo":-1050,"hi":-600,"med_b":-799,"med_e":-700,"out":0},{"p":"Cypro-Archaic I","n":196,"lo":-750,"hi":-600,"med_b":-750,"med_e":-600,"out":0},{"p":"Late Archaic/Classical","n":83,"lo":-650,"hi":-300,"med_b":-650,"med_e":-300,"out":0},{"p":"Archaic/Classical","n":2166,"lo":-650,"hi":-300,"med_b":-600,"med_e":-450,"out":0},{"p":"Cypro-Archaic II","n":236,"lo":-600,"hi":-480,"med_b":-600,"med_e":-480,"out":0},{"p":"Archaic or Classical","n":75,"lo":-629,"hi":-300,"med_b":-599,"med_e":-400,"out":0},{"p":"Archaic","n":8108,"lo":-699,"hi":-300,"med_b":-570,"med_e":-450,"out":8},{"p":"Early Classical","n":228,"lo":-530,"hi":-300,"med_b":-530,"med_e":-450,"out":0},{"p":"Late Archaic/Early Classical","n":773,"lo":-530,"hi":-300,"med_b":-530,"med_e":-450,"out":0},{"p":"Archaic/ Early Classical","n":257,"lo":-600,"hi":-300,"med_b":-500,"med_e":-450,"out":0},{"p":"Classical","n":6941,"lo":-530,"hi":-300,"med_b":-500,"med_e":-400,"out":7},{"p":"Late Archaic","n":1194,"lo":-600,"hi":-400,"med_b":-500,"med_e":-450,"out":1},{"p":"Classical or Hellenistic","n":102,"lo":-448,"hi":-100,"med_b":-399,"med_e":-200,"out":0},{"p":"Late Classical","n":726,"lo":-530,"hi":-300,"med_b":-399,"med_e":-300,"out":6},{"p":"Late Classical or Hellenistic","n":102,"lo":-399,"hi":-200,"med_b":-399,"med_e":-200,"out":0},{"p":"Early Hellenistic","n":131,"lo":-399,"hi":-200,"med_b":-325,"med_e":-200,"out":2},{"p":"Hellenistic","n":1093,"lo":-350,"hi":0,"med_b":-299,"med_e":-101,"out":0},{"p":"Late Hellenistic","n":110,"lo":-199,"hi":-1,"med_b":-150,"med_e":-1,"out":0},{"p":"Late Hellenistic or Early Imperial","n":49,"lo":-100,"hi":100,"med_b":-99,"med_e":99,"out":0},{"p":"Late Republican or Imperial","n":186,"lo":-99,"hi":299,"med_b":-99,"med_e":299,"out":0},{"p":"Late Republican","n":54,"lo":-99,"hi":-1,"med_b":-50,"med_e":-39,"out":0},{"p":"Early Imperial, Augustan","n":56,"lo":-42,"hi":99,"med_b":-25,"med_e":20,"out":0},{"p":"Early Imperial","n":1252,"lo":-99,"hi":100,"med_b":0,"med_e":70,"out":0},{"p":"Early Imperial, Julio-Claudian","n":139,"lo":1,"hi":70,"med_b":1,"med_e":50,"out":0},{"p":"Early to Mid Imperial","n":122,"lo":1,"hi":223,"med_b":1,"med_e":199,"out":0},{"p":"Imperial","n":743,"lo":-99,"hi":399,"med_b":1,"med_e":199,"out":0},{"p":"Mid Imperial","n":405,"lo":70,"hi":299,"med_b":100,"med_e":299,"out":3},{"p":"Mid-Imperial","n":42,"lo":75,"hi":296,"med_b":100,"med_e":199,"out":0},{"p":"Late Imperial","n":675,"lo":200,"hi":499,"med_b":270,"med_e":399,"out":15}],"period_outliers":43,"attr_n_objects":2138,"attr_n":2196,"attr_levels":[{"l":"attributed","n":1874},{"l":"near / related in style","n":93},{"l":"manner of","n":69},{"l":"by (no qualifier)","n":52},{"l":"signed / inscribed","n":42},{"l":"workshop / circle / group","n":19},{"l":"copy / adaptation","n":16},{"l":"follower / school","n":14},{"l":"other (restored by, or, and)","n":9},{"l":"possibly / probably","n":8}],"attr_prefix_distinct_raw":90,"attr_prefix_distinct_norm":86,"ulan":{"distinct":541,"with_mixed_levels":91,"objects_under_mixed":963,"loose_attrs":214,"with_name_variants":13},"ulan_top":[{"ulan":"500100358","name":"Haimon Painter","objs":20,"loose":13,"levels":["attributed","manner of","near / related in style"],"names":["Haimon Painter"]},{"ulan":"500008500","name":"Makron","objs":210,"loose":10,"levels":["attributed","by (no qualifier)","follower / school"],"names":["Macronian","Makron"]},{"ulan":"500028105","name":"Epeleios Painter","objs":19,"loose":9,"levels":["attributed","manner of"],"names":["Epeleian","Epeleios Painter"]},{"ulan":"500000073","name":"Antiphon Painter","objs":43,"loose":7,"levels":["attributed","manner of","other (restored by, or, and)"],"names":["Antiphon Painter","Antiphonic"]},{"ulan":"500019503","name":"Meidias Painter","objs":10,"loose":7,"levels":["attributed","manner of"],"names":["Meidias Painter","Sub-Meidian Group"]},{"ulan":"500116285","name":"Douris","objs":49,"loose":6,"levels":["attributed","follower / school","manner of","signed / inscribed"],"names":["Douris"]},{"ulan":"500003458","name":"Antimenes Painter","objs":11,"loose":5,"levels":["attributed","manner of","near / related in style"],"names":["Antimenes Painter"]},{"ulan":"500012587","name":"Lysippides Painter","objs":7,"loose":4,"levels":["attributed","manner of","near / related in style"],"names":["Lysippides Painter"]},{"ulan":"500004732","name":"Lydos","objs":6,"loose":4,"levels":["attributed","manner of","near / related in style","workshop / circle / group"],"names":["Lydos"]},{"ulan":"500014683","name":"Polykleitos","objs":4,"loose":4,"levels":["copy / adaptation"],"names":["Polykleitos"]},{"ulan":"500116381","name":"Nikosthenes Painter","objs":12,"loose":3,"levels":["attributed","by (no qualifier)","workshop / circle / group"],"names":["Nicosthenic","Nikosthenes Painter"]},{"ulan":"500110469","name":"Pistoxenos Painter","objs":11,"loose":3,"levels":["attributed","manner of"],"names":["Pistoxenos Painter"]},{"ulan":"500073607","name":"Red-Line Painter","objs":7,"loose":3,"levels":["attributed","manner of"],"names":["Red-Line Painter"]},{"ulan":"500018190","name":"Underworld Painter","objs":4,"loose":3,"levels":["attributed","near / related in style"],"names":["Underworld Painter"]},{"ulan":"500029448","name":"Darius Painter","objs":4,"loose":3,"levels":["attributed","workshop / circle / group"],"names":["Darius Painter"]},{"ulan":"500006440","name":"Kallimachos","objs":3,"loose":3,"levels":["copy / adaptation"],"names":["Kallimachos"]},{"ulan":"500010499","name":"Praxiteles","objs":3,"loose":3,"levels":["copy / adaptation"],"names":["Praxiteles"]},{"ulan":"500023365","name":"Penthesilea Painter","objs":27,"loose":2,"levels":["attributed","other (restored by, or, and)","workshop / circle / group"],"names":["Penthesilea Painter","Penthesilean"]},{"ulan":"500019489","name":"Achilles Painter","objs":18,"loose":2,"levels":["attributed","near / related in style"],"names":["Achilles Painter"]},{"ulan":"500092680","name":"Splanchnopt Painter","objs":11,"loose":2,"levels":["attributed","near / related in style"],"names":["Splanchnopt Painter","Splanchnopt Painter?"]},{"ulan":"500098275","name":"Painter of London E 777","objs":9,"loose":2,"levels":["attributed","manner of","near / related in style"],"names":["Painter of London E 777"]},{"ulan":"500019329","name":"Sappho Painter","objs":8,"loose":2,"levels":["attributed","manner of","near / related in style"],"names":["Sappho Painter"]},{"ulan":"500084591","name":"Athena Painter","objs":8,"loose":2,"levels":["attributed","workshop / circle / group"],"names":["Athena Painter"]},{"ulan":"500010155","name":"Psiax","objs":7,"loose":2,"levels":["attributed","near / related in style"],"names":["Psiax"]},{"ulan":"500030439","name":"Bowdoin Painter","objs":7,"loose":2,"levels":["attributed","manner of","workshop / circle / group"],"names":["Bowdoin Painter"]}],"cid":{"distinct_cid":193,"distinct_ulan":541,"cids_multi_ulan":67,"attrs_under":1857,"top":[{"cid":"4910","ulans":9,"n":299,"names":["Makron","Antiphon Painter","Penthesilea Painter","Achilles Painter","Penthesilean"]},{"cid":"4922","ulans":10,"n":98,"names":["Douris","Skythes","Stieglitz Painter","Hermonax","Ashby Painter"]},{"cid":"4916","ulans":10,"n":76,"names":["Onesimos","Euphronios","Splanchnopt Painter","Syleus Painter","Lysippides Painter"]},{"cid":"4915","ulans":7,"n":75,"names":["Brygos Painter","Euergides Painter","Brygan","Painter of Munich 2335","Praxiteles"]},{"cid":"4917","ulans":9,"n":67,"names":["Colmar Painter","Triptolemos Painter","Psiax","Euphiletos Painter","Palermo Painter"]},{"cid":"4903","ulans":7,"n":66,"names":["Euaion Painter","Epeleios Painter","Polion","Painter of the Louvre Komoi","Menelaos Painter"]},{"cid":"4900","ulans":9,"n":54,"names":["Carlsruhe Painter","Sabouroff Painter","Bowdoin Painter","Aischines Painter","Quadrate Painter"]},{"cid":"4907","ulans":9,"n":47,"names":["Oltos","Bolsena Group","Red-Line Painter","Theseus Painter","Inscription Painter"]}]},"tag_url_forms":[{"form":"vocab.getty.edu/page/aat/","n":8114},{"form":"vocab.getty.edu/page/ia/","n":1158},{"form":" ","n":134},{"form":"vocab.getty.edu/page/ulan/","n":30}],"wd_url_forms":[{"form":"https://www.wikidata.org/wiki/Q…","n":9433},{"form":" ","n":3}],"tags":{"objects":5420,"distinct":338,"top":[{"t":"Men","n":1141},{"t":"Women","n":1009},{"t":"Heads","n":622},{"t":"Horses","n":325},{"t":"Lions","n":289},{"t":"Male Nudes","n":248},{"t":"Birds","n":215},{"t":"Satyrs","n":192},{"t":"Eros","n":189},{"t":"Animals","n":162},{"t":"Bulls","n":162},{"t":"Shields","n":154},{"t":"Human Figures","n":147},{"t":"Chariots","n":132},{"t":"Boys","n":114},{"t":"Herakles","n":112},{"t":"Profiles","n":106},{"t":"Dionysus","n":98},{"t":"Helmets","n":96},{"t":"Athena","n":92},{"t":"Wreaths","n":91},{"t":"Sphinx","n":88},{"t":"Portraits","n":88},{"t":"Maenads","n":81},{"t":"Warriors","n":79},{"t":"Musical Instruments","n":75},{"t":"Dogs","n":71},{"t":"Masks","n":70},{"t":"Aphrodite","n":69},{"t":"Goddess","n":68}]},"title_subjects":{"vocab_used":223,"precision":77.1,"recall":22.8,"untagged":28209,"untagged_gain":903,"gain_terms":[{"t":"Women","n":182},{"t":"Heads","n":115},{"t":"Vases","n":64},{"t":"Eyes","n":42},{"t":"Jars","n":36},{"t":"Men","n":36},{"t":"Birds","n":27},{"t":"Carts","n":19},{"t":"Phoenician","n":18},{"t":"Eros","n":18},{"t":"Lions","n":17},{"t":"Scarabs","n":17},{"t":"Bulls","n":16},{"t":"Satyrs","n":16},{"t":"Wreaths","n":15},{"t":"Flowers","n":15},{"t":"Herakles","n":15},{"t":"Artemis","n":15},{"t":"Aphrodite","n":14},{"t":"Boys","n":14},{"t":"Feet","n":13},{"t":"Lotuses","n":11},{"t":"Earrings","n":11},{"t":"Grapes","n":10},{"t":"Girls","n":10}]},"profile":{"fields":["Culture","Period","Object Date","Dimensions","Artist Display Name","Tags","Object Wikidata URL","Gallery Number"],"rows":[{"c":"Vases","n":21288,"v":[100,97,96,24,10,7,11,10]},{"c":"Glass","n":2836,"v":[95,90,92,100,0,7,29,28]},{"c":"Gold and Silver","n":1838,"v":[74,56,63,100,0,21,41,29]},{"c":"Bronzes","n":1782,"v":[86,67,74,99,0,36,56,52]},{"c":"Terracottas","n":1779,"v":[95,85,86,100,0,55,41,36]},{"c":"Gems","n":1482,"v":[94,55,68,100,0,26,34,34]},{"c":"Stone Sculpture","n":995,"v":[99,97,96,100,2,84,60,55]},{"c":"Miscellaneous-Lead","n":208,"v":[98,47,65,100,0,56,59,58]},{"c":"Coins","n":190,"v":[88,80,87,100,1,34,42,43]}]},"cls_multi":277,"obj_cols":["id","acc","title","name","cls","culture","period","date","b","e","medium","nv","nk","mv","mk","shape","frag","cultLevels","tags","titleSubj","prefix","artist","ulan","level","perOut","medML"],"titles":{"distinct":6430,"templated_fragment":11776,"untagged_templated":11743,"untagged_frag":17638,"top":[{"t":"Terracotta fragment of a kylix (drinking cup)","n":6415},{"t":"Terracotta rim fragment of a kylix (drinking cup)","n":1839},{"t":"Terracotta fragments of kylikes (drinking cups)","n":999},{"t":"Vase fragment","n":781},{"t":"Terracotta fragment of a skyphos (deep drinking cup)","n":739},{"t":"Terracotta fragment of a column-krater (bowl for mixing wine and water)","n":471},{"t":"Terracotta oil lamp","n":431},{"t":"Intaglio","n":387}]}}</script>
+<script src="semantic-map.js"></script>
 <script>
-/* Semantic map: embed the values of a content-description field, project to 2D, draw a landscape. */
-const SM = (() => {
-  const P = new URLSearchParams(location.search);
-  const LIB_T = P.get('transformers') || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-  const LIB_U = P.get('umap') || 'https://cdn.jsdelivr.net/npm/umap-js@1.4.0/lib/umap-js.min.js';
-  const MODEL = 'Xenova/all-MiniLM-L6-v2';
-  const PAL = ['#1F6B5B', '#AC7845', '#6C6E36', '#8A4A22', '#44B39A', '#B89580', '#2F5C52', '#D9A86C', '#675647', '#7FA79A', '#9A9C5E', '#5E3A1E'];
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = n => Number(n).toLocaleString('en-US');
-  const FIELDS = [
-    ['title', 'Title'], ['name', 'Object name'], ['medium', 'Medium'], ['culture', 'Culture'], ['period', 'Period'],
-    ['date', 'Object date'], ['cls', 'Classification'], ['tags', 'Subject tags'], ['attr', 'Attribution (prefix + maker)'],
-    ['combined', 'Combined description, one point per object']];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cfg, ext = null, backendUsed = '', cache = new Map(), fallback = '';
-  const $ = id => document.getElementById(id);
-  let M = null;
-  const view = { s: 1, tx: 0, ty: 0 }; let hover = -1, selected = -1, hits = [], focusRegion = -1;
-
-  // ---------- embedding back ends
-  function hashVec(text) {
-    const v = new Float32Array(512), t = ' ' + text.toLowerCase().replace(/\s+/g, ' ').trim() + ' ';
-    const add = (s, w) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } v[(h >>> 0) % 512] += (h & 1 ? 1 : -1) * w };
-    for (let n = 3; n <= 5; n++) for (let i = 0; i + n <= t.length; i++) add(t.slice(i, i + n), 1);
-    for (const w of t.split(' ').filter(Boolean)) add('w:' + w, 2);
-    let s = 0; for (const x of v) s += x * x; s = Math.sqrt(s) || 1; for (let i = 0; i < 512; i++) v[i] /= s; return v;
-  }
-  async function getModel(note) {
-    if (ext) return ext;
-    note('Loading the language model (about 23 MB, downloaded once and cached by the browser)…');
-    const T = await import(LIB_T);
-    T.env.allowLocalModels = false;
-    ext = await T.pipeline('feature-extraction', MODEL);
-    return ext;
-  }
-  async function embed(texts, backend, note, prog) {
-    const out = new Array(texts.length), todo = [];
-    texts.forEach((t, i) => { const c = cache.get(backend + '\u0000' + t); if (c) out[i] = c; else todo.push(i) });
-    if (backend === 'hash') { todo.forEach(i => { out[i] = hashVec(texts[i]); cache.set('hash\u0000' + texts[i], out[i]) }); backendUsed = 'character n-grams (512 dimensions, hashed)'; return out; }
-    let model;
-    try { model = await getModel(note) } catch (e) {
-      fallback = 'The language model could not be downloaded (' + (e.message || e) + '), so this map groups values by spelling, not meaning. ';
-      note(fallback); return embed(texts, 'hash', note, prog);
-    }
-    backendUsed = MODEL + ' (384 dimensions)';
-    const B = 32;
-    for (let k = 0; k < todo.length; k += B) {
-      const idx = todo.slice(k, k + B), res = await model(idx.map(i => texts[i] || ' '), { pooling: 'mean', normalize: true });
-      const list = res.tolist(); idx.forEach((i, j) => { out[i] = Float32Array.from(list[j]); cache.set(backend + '\u0000' + texts[i], out[i]) });
-      prog((k + idx.length) / todo.length, `Embedding ${fmt(k + idx.length)} of ${fmt(todo.length)} new texts`);
-      await new Promise(r => setTimeout(r, 0));
-    }
-    return out;
-  }
-  // ---------- projection
-  function pca2(vecs) {
-    const n = vecs.length, d = vecs[0].length, mean = new Float64Array(d);
-    vecs.forEach(v => { for (let j = 0; j < d; j++) mean[j] += v[j] / n });
-    const X = vecs.map(v => { const r = new Float64Array(d); for (let j = 0; j < d; j++) r[j] = v[j] - mean[j]; return r });
-    const comps = [];
-    for (let c = 0; c < 2; c++) {
-      let w = new Float64Array(d).map((_, j) => Math.sin(j * 12.9898 + c * 78.233));
-      for (let it = 0; it < 60; it++) {
-        const nw = new Float64Array(d);
-        for (const x of X) { let p = 0; for (let j = 0; j < d; j++) p += x[j] * w[j]; for (let j = 0; j < d; j++) nw[j] += p * x[j] }
-        for (const q of comps) { let p = 0; for (let j = 0; j < d; j++) p += nw[j] * q[j]; for (let j = 0; j < d; j++) nw[j] -= p * q[j] }
-        let s = 0; for (let j = 0; j < d; j++) s += nw[j] * nw[j]; s = Math.sqrt(s) || 1; for (let j = 0; j < d; j++) nw[j] /= s; w = nw;
-      }
-      comps.push(w);
-    }
-    return X.map(x => comps.map(w => { let p = 0; for (let j = 0; j < d; j++) p += x[j] * w[j]; return p }));
-  }
-  function loadScript(src) { return new Promise((res, rej) => { if (window.UMAP) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('could not load ' + src)); document.head.appendChild(s) }) }
-  async function umap2(vecs, prog) {
-    await loadScript(LIB_U);
-    const U = window.UMAP.UMAP || window.UMAP;
-    const u = new U({ nComponents: 2, nNeighbors: Math.min(15, vecs.length - 1), minDist: 0.1 });
-    const epochs = u.initializeFit(vecs.map(v => Array.from(v)));
-    for (let i = 0; i < epochs; i++) { u.step(); if (i % 10 === 0) { prog(i / epochs, `Laying out the map: ${i} of ${epochs} steps`); await new Promise(r => setTimeout(r, 0)) } }
-    return u.getEmbedding();
-  }
-  const quant = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))] };
-  function normalise(xy) {
-    const xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
-    const x0 = quant(xs, .005), x1 = quant(xs, .995), y0 = quant(ys, .005), y1 = quant(ys, .995);
-    const span = Math.max(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; // one scale for both axes, so distances stay true
-    return xy.map(([x, y]) => [Math.min(1.08, Math.max(-.08, .5 + (x - cx) / span)), Math.min(1.08, Math.max(-.08, .5 + (y - cy) / span))]);
-  }
-  function kmeans(xy, w, k) {
-    const n = xy.length, order = xy.map((p, i) => i).sort((a, b) => xy[a][0] - xy[b][0]);
-    let cs = []; for (let i = 0; i < k; i++) cs.push(xy[order[Math.floor((i + .5) * n / k)]].slice());
-    const lab = new Int32Array(n);
-    for (let it = 0; it < 30; it++) {
-      for (let i = 0; i < n; i++) { let b = 0, bd = Infinity; cs.forEach((c, j) => { const d = (xy[i][0] - c[0]) ** 2 + (xy[i][1] - c[1]) ** 2; if (d < bd) { bd = d; b = j } }); lab[i] = b }
-      const acc = cs.map(() => [0, 0, 0]); for (let i = 0; i < n; i++) { const a = acc[lab[i]]; a[0] += xy[i][0] * w[i]; a[1] += xy[i][1] * w[i]; a[2] += w[i] }
-      cs = acc.map((a, j) => a[2] ? [a[0] / a[2], a[1] / a[2]] : cs[j]);
-    }
-    return { lab, cs };
-  }
-  // ---------- density surface and contour lines, in map coordinates (once per map, so zoom stays sharp)
-  const G = 180, LO = -0.1, HI = 1.1, cell = (HI - LO) / (G - 1);
-  function surface(xy, w) {
-    let d = new Float32Array(G * G);
-    xy.forEach(([x, y], i) => { const gx = Math.round((x - LO) / cell), gy = Math.round((y - LO) / cell); if (gx >= 0 && gy >= 0 && gx < G && gy < G) d[gy * G + gx] += w[i] });
-    const r = Math.max(2, Math.round(G / 60)), b = new Float32Array(G * G), at = (i) => Math.min(G - 1, Math.max(0, i));
-    for (let pass = 0; pass < 3; pass++) { // three box blurs approximate a Gaussian
-      for (let y = 0; y < G; y++) { let s = 0; for (let x = -r; x <= r; x++) s += d[y * G + at(x)]; for (let x = 0; x < G; x++) { b[y * G + x] = s / (2 * r + 1); s += d[y * G + at(x + r + 1)] - d[y * G + at(x - r)] } }
-      for (let x = 0; x < G; x++) { let s = 0; for (let y = -r; y <= r; y++) s += b[at(y) * G + x]; for (let y = 0; y < G; y++) { d[y * G + x] = s / (2 * r + 1); s += b[at(y + r + 1) * G + x] - b[at(y - r) * G + x] } }
-    }
-    let mx = 0; for (const v of d) mx = Math.max(mx, v); for (let i = 0; i < d.length; i++) d[i] = Math.sqrt(d[i] / (mx || 1));
-    const levels = [.12, .22, .34, .48, .64, .82];
-    return { d, levels, lines: levels.map(L => contour(d, L)) };
-  }
-  function contour(d, L) { // marching squares
-    const seg = [];
-    for (let j = 0; j < G - 1; j++) for (let i = 0; i < G - 1; i++) {
-      const a = d[j * G + i], b = d[j * G + i + 1], c = d[(j + 1) * G + i + 1], e = d[(j + 1) * G + i];
-      const k = (a > L) | (b > L) << 1 | (c > L) << 2 | (e > L) << 3; if (k === 0 || k === 15) continue;
-      const t = (p, q) => (L - p) / (q - p || 1e-9), x0 = LO + i * cell, y0 = LO + j * cell;
-      const E = { b: [x0 + t(a, b) * cell, y0], r: [x0 + cell, y0 + t(b, c) * cell], t: [x0 + t(e, c) * cell, y0 + cell], l: [x0, y0 + t(a, e) * cell] };
-      const S = { 1: 'lb', 2: 'br', 3: 'lr', 4: 'rt', 5: 'ltbr', 6: 'bt', 7: 'lt', 8: 'tl', 9: 'tb', 10: 'trlb', 11: 'tr', 12: 'rl', 13: 'rb', 14: 'bl' }[k];
-      for (let s = 0; s < S.length; s += 2) seg.push(E[S[s]], E[S[s + 1]]);
-    }
-    return seg;
-  }
-  // ---------- items for a field
-  function items(records, field, limit) {
-    if (field === 'combined') {
-      const pool = records.filter(r => r.title || r.name), step = Math.max(1, pool.length / limit), pick = [];
-      for (let i = 0; i < pool.length && pick.length < limit; i += step) pick.push(pool[Math.floor(i)]);
-      return pick.map(r => ({ text: [r.title, r.name, r.medium, r.culture, r.period, (r.tags || []).join(', ')].filter(Boolean).join('. '), label: r.title || r.name, n: 1, ids: [r.id], group: r.name }));
-    }
-    const m = new Map();
-    for (const r of records) {
-      const vals = field === 'tags' ? (r.tags || []) : field === 'attr' ? (r.artist ? [((r.prefix || '') + ' ' + r.artist).trim()] : []) : [r[field]];
-      for (const raw of vals) { const v = String(raw || '').replace(/\s+/g, ' ').trim(); if (!v) continue; if (!m.has(v)) m.set(v, { text: v, label: v, n: 0, ids: [] }); const it = m.get(v); it.n++; if (it.ids.length < 500) it.ids.push(r.id) }
-    }
-    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, limit);
-  }
-  // ---------- build
-  async function build() {
-    const field = $('smField').value, backend = $('smBackend').value, proj = $('smProj').value, limit = +$('smLimit').value || 3000;
-    const note = t => $('smNote').textContent = t;
-    const prog = (f, t) => { $('smBar').style.width = (100 * f).toFixed(1) + '%'; note(t) };
-    $('smBuild').disabled = true; $('smProg').hidden = false; selected = -1; hits = []; fallback = ''; focusRegion = -1;
-    try {
-      const t0 = performance.now(), recs = await cfg.getRecords();
-      if (!recs.length) { note(cfg.emptyText || 'No records yet.'); return }
-      const its = items(recs, field, limit);
-      if (its.length < 5) { note('This field has fewer than 5 distinct values in the records loaded.'); return }
-      prog(0, 'Embedding…');
-      const vecs = await embed(its.map(i => i.text), backend, note, prog);
-      let xy, projUsed = 'PCA';
-      if (proj === 'umap' && its.length > 20) { try { xy = await umap2(vecs, prog); projUsed = 'UMAP' } catch (e) { fallback += 'UMAP could not load, so PCA was used. '; xy = pca2(vecs) } }
-      else xy = pca2(vecs);
-      prog(.97, 'Drawing the landscape…'); await new Promise(r => setTimeout(r, 0));
-      xy = normalise(xy);
-      const w = its.map(i => Math.log2(1 + i.n)), k = Math.max(4, Math.min(12, Math.round(Math.sqrt(its.length) / 3.5)));
-      const { lab, cs } = kmeans(xy, w, k);
-      const regions = cs.map((c, j) => {
-        const mem = []; its.forEach((it, i) => { if (lab[i] === j) mem.push(i) }); if (!mem.length) return null;
-        const cnt = new Map(); mem.forEach(i => { const key = field === 'combined' ? (its[i].group || '') : its[i].label; cnt.set(key, (cnt.get(key) || 0) + its[i].n) });
-        const best = [...cnt].sort((a, b) => b[1] - a[1])[0][0], xs = mem.map(i => xy[i][0]), ys = mem.map(i => xy[i][1]);
-        return { j, x: xs.reduce((s, v) => s + v, 0) / mem.length, y: ys.reduce((s, v) => s + v, 0) / mem.length, text: String(best).slice(0, 42), n: mem.length, uses: mem.reduce((s, i) => s + its[i].n, 0), box: [quant(xs, .05), quant(ys, .05), quant(xs, .95), quant(ys, .95)] };
-      });
-      const order = its.map((_, i) => i).sort((a, b) => its[b].n - its[a].n);
-      const bxs = xy.map(p => p[0]), bys = xy.map(p => p[1]);
-      M = { bb: [quant(bxs, .002), quant(bys, .002), quant(bxs, .998), quant(bys, .998)], field, items: its, vecs, xy, lab, regions, order, maxN: Math.max(...its.map(i => i.n)), surf: surface(xy, w), backend: backendUsed, proj: projUsed, secs: ((performance.now() - t0) / 1000).toFixed(1), total: recs.length };
-      $('smInfo').textContent = fallback + `${fmt(its.length)} ${field === 'combined' ? 'objects' : 'distinct values of ' + FIELDS.find(f => f[0] === field)[1].toLowerCase()} from ${fmt(recs.length)} records, mapped with ${M.backend} and ${M.proj} in ${M.secs} s. Point size follows how often a value is used; contour lines show where values crowd together.`;
-      $('smPanel').innerHTML = '<p class="note">Hover a point to see its value; click it for how often it is used and its nearest neighbours. Click a region above the map to zoom to it.</p>';
-      legend(); $('smProg').hidden = true; note(''); fit(false);
-    } catch (e) { note('Could not build the map: ' + (e.message || e)) }
-    finally { $('smBuild').disabled = false }
-  }
-  function legend() {
-    $('smLegend').innerHTML = M.regions.filter(Boolean).sort((a, b) => b.uses - a.uses).map(r => `<button type="button" class="smchip" data-r="${r.j}" aria-pressed="${focusRegion === r.j}"><span class="smdot" style="background:${PAL[r.j % PAL.length]}"></span>${esc(r.text)} <span class="note">${fmt(r.n)}</span></button>`).join('');
-  }
-  // ---------- view
-  let cv, ctx, W = 0, H = 0, surfImg = null, raf = 0;
-  // base transform: fit the points' own extent into the canvas with one scale for both axes
-  const ext_ = () => M ? M.bb : [0, 0, 1, 1];
-  const unit = () => { const b = ext_(); return Math.max(10, Math.min((W - 56) / Math.max(.05, b[2] - b[0]), (H - 56) / Math.max(.05, b[3] - b[1]))) };
-  const ox = () => { const b = ext_(); return W / 2 - (b[0] + b[2]) / 2 * unit() }, oy = () => { const b = ext_(); return H / 2 - (1 - (b[1] + b[3]) / 2) * unit() };
-  const sx = x => (ox() + x * unit()) * view.s + view.tx, sy = y => (oy() + (1 - y) * unit()) * view.s + view.ty;
-  function animateTo(t, ms = 450) {
-    cancelAnimationFrame(raf); if (reduced) { Object.assign(view, t); draw(); return }
-    const f = { ...view }, t0 = performance.now();
-    const step = now => { const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; view.s = f.s + (t.s - f.s) * e; view.tx = f.tx + (t.tx - f.tx) * e; view.ty = f.ty + (t.ty - f.ty) * e; draw(); if (p < 1) raf = requestAnimationFrame(step) };
-    raf = requestAnimationFrame(step);
-  }
-  function viewFor(x0, y0, x1, y1) {
-    const s = Math.min(40, Math.max(.6, Math.min(W / ((x1 - x0) * unit() + 80), H / ((y1 - y0) * unit() + 80))));
-    const cx = ox() + (x0 + x1) / 2 * unit(), cy = oy() + (1 - (y0 + y1) / 2) * unit();
-    return { s, tx: W / 2 - cx * s, ty: H / 2 - cy * s };
-  }
-  function fit(anim = true) { const t = { s: 1, tx: 0, ty: 0 }; anim ? animateTo(t) : (Object.assign(view, t), draw()) }
-  function resize() { if (!cv) return; const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (r.width < 2 || r.height < 2) return; W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); draw() }
-  const dark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) };
-  function surfaceImage() {
-    const c = document.createElement('canvas'); c.width = G; c.height = G; const o = c.getContext('2d'), img = o.createImageData(G, G), D = M.surf.d, col = dark() ? [110, 88, 70] : [226, 204, 178];
-    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const v = D[j * G + i], p = ((G - 1 - j) * G + i) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = Math.round(255 * Math.min(.62, .1 + v * .62) * Math.min(1, v / .08)) }
-    o.putImageData(img, 0, 0); return c;
-  }
-  const rad = i => (2.2 + 6.5 * Math.sqrt(Math.log2(1 + M.items[i].n) / Math.log2(1 + M.maxN))) * (M.items.length > 3000 ? .75 : 1) * Math.min(2.2, Math.sqrt(view.s));
-  function draw() {
-    if (!ctx || W < 2 || H < 2) return; ctx.clearRect(0, 0, W, H); if (!M) return;
-    const ink = getComputedStyle(document.body).color, bg = getComputedStyle(document.body).backgroundColor, dk = dark();
-    if ($('smLand').checked) {
-      if (!surfImg || surfImg.dk !== dk || surfImg.m !== M) { surfImg = surfaceImage(); surfImg.dk = dk; surfImg.m = M }
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.globalAlpha = Math.min(1, 1.5 / Math.sqrt(view.s)); ctx.drawImage(surfImg, sx(LO), sy(HI), sx(HI) - sx(LO), sy(LO) - sy(HI)); ctx.globalAlpha = 1;
-      ctx.lineWidth = .8;
-      M.surf.lines.forEach((seg, li) => { ctx.strokeStyle = dk ? `rgba(220,200,180,${.22 + li * .06})` : `rgba(130,98,70,${.24 + li * .06})`; ctx.beginPath(); for (let s = 0; s < seg.length; s += 2) { ctx.moveTo(sx(seg[s][0]), sy(seg[s][1])); ctx.lineTo(sx(seg[s + 1][0]), sy(seg[s + 1][1])) } ctx.stroke() });
-    }
-    const mode = $('smColor').value, hitSet = new Set(hits.map(h => h[0])), lm = Math.log2(1 + M.maxN);
-    const colour = i => { const f = Math.log2(1 + M.items[i].n) / lm; return mode === 'one' ? (dk ? '#e2804f' : '#1F6B5B') : mode === 'freq' ? `hsl(18 ${40 + 45 * f}% ${dk ? 45 + 25 * f : 70 - 32 * f}%)` : PAL[M.lab[i] % PAL.length] };
-    for (const i of M.order) {
-      const x = sx(M.xy[i][0]), y = sy(M.xy[i][1]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
-      const dim = (hits.length && !hitSet.has(i)) || (focusRegion >= 0 && M.lab[i] !== focusRegion), r = rad(i);
-      ctx.globalAlpha = dim ? .14 : .88; ctx.fillStyle = colour(i); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
-      if (r > 3.2 && !dim) { ctx.lineWidth = .8; ctx.strokeStyle = bg; ctx.stroke() }
-    }
-    ctx.globalAlpha = 1;
-    const taken = [], free = (x, y, w, h) => { if (x < 2 || y < 2 || x + w > W - 2 || y + h > H - 2) return false; for (const b of taken) if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return false; taken.push([x, y, w, h]); return true };
-    const halo = (t, x, y) => { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = bg; ctx.strokeText(t, x, y); ctx.fillStyle = ink; ctx.fillText(t, x, y) };
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-    if ($('smRegions').checked) {
-      const ls = 'letterSpacing' in ctx;
-      M.regions.filter(Boolean).sort((a, b) => b.uses - a.uses).forEach(r => {
-        if (focusRegion >= 0 && r.j !== focusRegion) return;
-        const fs = Math.round(Math.max(11, Math.min(22, (11 + 9 * Math.sqrt(r.n / M.items.length * M.regions.length / 2)) * Math.min(1.4, Math.sqrt(view.s)))));
-        ctx.font = `600 ${fs}px "IBM Plex Sans",system-ui,sans-serif`; if (ls) ctx.letterSpacing = `${(fs * .14).toFixed(1)}px`;
-        const t = r.text.toUpperCase(), w = ctx.measureText(t).width, y = sy(r.y), x = Math.min(W - w / 2 - 6, Math.max(w / 2 + 6, sx(r.x)));
-        if (free(x - w / 2 - 4, y - fs / 2 - 3, w + 8, fs + 6)) halo(t, x, y);
-      });
-      if (ls) ctx.letterSpacing = '0px';
-    }
-    if (view.s >= 1.8) { // zoomed in: name individual values where there is room, most used first
-      ctx.font = '500 12.5px "IBM Plex Sans",system-ui,sans-serif'; ctx.textAlign = 'left'; let shown = 0;
-      for (const i of M.order) {
-        if (shown > 60) break; const x = sx(M.xy[i][0]), y = sy(M.xy[i][1]); if (x < 0 || y < 0 || x > W || y > H || (focusRegion >= 0 && M.lab[i] !== focusRegion)) continue;
-        const l = M.items[i].label, t = l.length > 36 ? l.slice(0, 35) + '…' : l, w = ctx.measureText(t).width, r = rad(i);
-        if (free(x + r + 3, y - 8, w + 4, 16)) { halo(t, x + r + 4, y); shown++ }
-      }
-    }
-    const ring = i => { const r = rad(i) + 4; ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.beginPath(); ctx.arc(sx(M.xy[i][0]), sy(M.xy[i][1]), r, 0, 6.2832); ctx.stroke() };
-    hits.slice(0, 20).forEach(([i]) => ring(i)); if (selected >= 0) ring(selected); if (hover >= 0) ring(hover);
-  }
-  function tip(i, px, py) {
-    const t = $('smTip'); if (i < 0 || !M) { t.hidden = true; return }
-    const it = M.items[i], reg = M.regions[M.lab[i]];
-    t.innerHTML = `<b>${esc(it.label.slice(0, 120))}</b><span>${M.field === 'combined' ? '' : 'Used ' + fmt(it.n) + (it.n === 1 ? ' time' : ' times') + ' · '}region: ${esc(reg ? reg.text : '')}</span>`;
-    t.hidden = false; const tw = t.offsetWidth, th = t.offsetHeight;
-    t.style.left = Math.max(6, Math.min(W - tw - 6, px + 14)) + 'px'; t.style.top = (py - th - 12 < 6 ? py + 18 : py - th - 12) + 'px';
-  }
-  function nearestPoint(mx, my) { if (!M) return -1; let b = -1, bd = 196; for (const i of M.order) { const d = (sx(M.xy[i][0]) - mx) ** 2 + (sy(M.xy[i][1]) - my) ** 2; if (d <= bd) { bd = d; b = i } } return b }
-  const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s };
-  const neighbours = (v, skip, n = 10) => M.vecs.map((u, i) => [i, cos(v, u)]).filter(([i]) => i !== skip).sort((a, b) => b[1] - a[1]).slice(0, n);
-  function select(i, fly) {
-    selected = i; const it = M.items[i], nb = neighbours(M.vecs[i], i), sp = M.backend.startsWith('character');
-    $('smPanel').innerHTML = `<p class="note">${esc(FIELDS.find(f => f[0] === M.field)[1])} · region ${esc(M.regions[M.lab[i]]?.text || '')}</p><h3>${esc(it.label)}</h3>
-      ${M.field === 'combined' ? `<p class="note">${esc(it.text)}</p>` : `<table><tr><td>Times used</td><td class="r">${fmt(it.n)}</td></tr></table>`}
-      <div class="filters"><button type="button" id="smBrowse">Show in Browse</button></div>
-      <h4 class="smh4">${sp ? 'Nearest in spelling' : 'Nearest in meaning'}</h4>
-      <ol class="smnb">${nb.map(([j, s]) => `<li><a href="#semantic-map" data-i="${j}">${esc(M.items[j].label.slice(0, 70))}</a> <span class="note mono">${M.field === 'combined' ? '' : fmt(M.items[j].n) + ' · '}${s.toFixed(2)}</span></li>`).join('')}</ol>`;
-    $('smBrowse').onclick = () => { exitFull(); cfg.onBrowse(it.label) };
-    if (fly) { const [x, y] = M.xy[i], s = Math.max(view.s, 2.6); animateTo({ s, tx: W / 2 - (ox() + x * unit()) * s, ty: H / 2 - (oy() + (1 - y) * unit()) * s }) } else draw();
-  }
-  async function search() {
-    const q = $('smQ').value.trim(); if (!q || !M) return;
-    const [v] = await embed([q], M.backend.startsWith('character') ? 'hash' : 'minilm', t => $('smNote').textContent = t, () => {});
-    hits = neighbours(v, -1, 20); focusRegion = -1; legend();
-    $('smPanel').innerHTML = `<p class="note">Closest to "${esc(q)}"</p><ol class="smnb">${hits.map(([j, s]) => `<li><a href="#semantic-map" data-i="${j}">${esc(M.items[j].label.slice(0, 70))}</a> <span class="note mono">${s.toFixed(2)}</span></li>`).join('')}</ol><button type="button" id="smClear">Clear search</button>`;
-    $('smClear').onclick = () => { hits = []; $('smPanel').innerHTML = ''; draw() };
-    const top = hits.slice(0, 10).map(([i]) => M.xy[i]), xs = top.map(p => p[0]), ys = top.map(p => p[1]);
-    animateTo(viewFor(Math.min(...xs) - .03, Math.min(...ys) - .03, Math.max(...xs) + .03, Math.max(...ys) + .03));
-  }
-  // ---------- full screen (the browser's own, or a page-filling fallback)
-  const stage = () => $('smStage');
-  const isFull = () => document.fullscreenElement === stage() || stage().classList.contains('smfull');
-  function enterFull() { const s = stage(); if (s.requestFullscreen) s.requestFullscreen().catch(() => { s.classList.add('smfull'); syncFull() }); else { s.classList.add('smfull'); syncFull() } }
-  function exitFull() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); stage().classList.remove('smfull'); syncFull() }
-  function syncFull() { const f = isFull(); $('smFull').textContent = f ? 'Exit full screen' : 'Full screen'; $('smFull').setAttribute('aria-pressed', String(f)); document.body.style.overflow = stage().classList.contains('smfull') ? 'hidden' : ''; setTimeout(resize, 30) }
-  function download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000) }
-  function init(c) {
-    cfg = c; cv = $('smCanvas'); ctx = cv.getContext('2d');
-    $('smField').innerHTML = FIELDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join(''); $('smField').value = FIELDS.some(f => f[0] === P.get('field')) ? P.get('field') : 'name';
-    $('smBuild').onclick = build; $('smSearch').onclick = search; $('smQ').addEventListener('keydown', e => { if (e.key === 'Enter') search() });
-    ['smLand', 'smRegions', 'smColor'].forEach(id => $(id).addEventListener('change', draw));
-    $('smFit').onclick = () => { focusRegion = -1; hits = []; if (M) legend(); fit() };
-    const zoom = (f, mx = W / 2, my = H / 2, anim = true) => { const ns = Math.min(40, Math.max(.6, view.s * f)), t = { s: ns, tx: mx - (mx - view.tx) * ns / view.s, ty: my - (my - view.ty) * ns / view.s }; anim ? animateTo(t, 220) : (Object.assign(view, t), draw()) };
-    $('smIn').onclick = () => zoom(1.6); $('smOut').onclick = () => zoom(1 / 1.6);
-    $('smFull').onclick = () => isFull() ? exitFull() : enterFull();
-    document.addEventListener('fullscreenchange', syncFull);
-    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX - r.left, e.clientY - r.top, false) }, { passive: false });
-    let drag = null, pinch = null; const pts = new Map();
-    cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s }; drag = null } else drag = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, moved: false } });
-    cv.addEventListener('pointermove', e => {
-      const r = cv.getBoundingClientRect(); if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom(pinch.s * d / pinch.d / view.s, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, false); return }
-      if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; tip(-1); draw() } return }
-      const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h !== hover) { hover = h; cv.style.cursor = h >= 0 ? 'pointer' : 'grab'; draw() } tip(h, e.clientX - r.left, e.clientY - r.top);
-    });
-    const up = e => { const r = cv.getBoundingClientRect(); if (drag && !drag.moved && pts.size === 1) { const h = nearestPoint(e.clientX - r.left, e.clientY - r.top); if (h >= 0) select(h, false) } pts.delete(e.pointerId); if (pts.size < 2) pinch = null; drag = null };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('pointerleave', () => { hover = -1; tip(-1); draw() });
-    cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); zoom(2, e.clientX - r.left, e.clientY - r.top) });
-    stage().addEventListener('keydown', e => { if (e.target.matches('input,select,textarea')) return; if (e.key === '+' || e.key === '=') zoom(1.6); else if (e.key === '-') zoom(1 / 1.6); else if (e.key === '0') $('smFit').click(); else if (e.key === 'f' || e.key === 'F') $('smFull').click(); else if (e.key === 'Escape' && stage().classList.contains('smfull')) exitFull() });
-    cv.addEventListener('pointerdown', () => stage().focus({ preventScroll: true }));
-    $('smPanel').addEventListener('click', e => { const a = e.target.closest('a[data-i]'); if (a) { e.preventDefault(); select(+a.dataset.i, true) } });
-    $('smLegend').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || !M) return; const j = +b.dataset.r; hits = []; if (focusRegion === j) { focusRegion = -1; legend(); fit(); return } focusRegion = j; legend(); const bx = M.regions[j].box; animateTo(viewFor(bx[0] - .02, bx[1] - .02, bx[2] + .02, bx[3] + .02)) });
-    $('smCsv').onclick = () => { if (!M) return; const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; download(`semantic_map_${M.field}.csv`, ['value,count,x,y,region,region_label', ...M.items.map((it, i) => [q(it.label), it.n, M.xy[i][0].toFixed(4), M.xy[i][1].toFixed(4), M.lab[i], q(M.regions[M.lab[i]]?.text)].join(','))].join('\n'), 'text/csv') };
-    $('smJson').onclick = () => { if (!M) return; download(`semantic_embeddings_${M.field}.json`, JSON.stringify({ field: M.field, model: M.backend, projection: M.proj, items: M.items.map((it, i) => ({ value: it.label, text: it.text, count: it.n, object_ids: it.ids, x: M.xy[i][0], y: M.xy[i][1], region: M.regions[M.lab[i]]?.text, embedding: Array.from(M.vecs[i], x => +x.toFixed(5)) })) }), 'application/json') };
-    $('smPng').onclick = () => { if (!M) return; const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const o = off.getContext('2d'); o.fillStyle = getComputedStyle(document.body).backgroundColor; o.fillRect(0, 0, off.width, off.height); o.drawImage(cv, 0, 0); off.toBlob(b => { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `semantic_map_${M.field}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000) }) };
-    new ResizeObserver(resize).observe(cv);
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
-  }
-  return { init, draw: () => resize() };
-})();
-
 /* Field survey: compute (for live API records) and render (shared). */
 const SV={};
 SV.shape=v=>v.replace(/[A-Z]/g,'A').replace(/[a-z]/g,'a').replace(/\d/g,'9').replace(/(A|a|9)\1+/g,'$1+').slice(0,40);

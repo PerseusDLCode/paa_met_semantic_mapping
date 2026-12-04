@@ -36,9 +36,13 @@ levels, culture levels, date wording, constituent identity and subject links. In
 **Semantic map** (in the semantic analysis and the live audit). Pick a description field (title, object name,
 medium, culture, period, date, classification, subject tags, attribution, or a combined description per object).
 Each distinct value becomes a point placed by meaning, using `Xenova/all-MiniLM-L6-v2` run in the browser with
-transformers.js (about 23 MB, downloaded once). Layout is UMAP or PCA; regions are k-means clusters drawn over a
-density landscape. Hover, click for nearest neighbours, click a region to zoom, search by meaning, full screen
-(button or F), and save as PNG, CSV or JSON. Without the model download it groups by spelling instead.
+transformers.js (about 23 MB, downloaded once). Layout is UMAP (seeded, so a field always gives the same map) or
+PCA. The map is drawn in the manner of [datamapplot](https://github.com/TutteInstitute/datamapplot): values are
+grouped into subtopics and broader topics, each named by its most distinctive words (class-based TF-IDF), with soft
+topic boundaries and labels that move from topics to subtopics to single values as you zoom; points outside any
+topic are grey. Hover, click for nearest neighbours, browse or zoom by the topic tree, search by meaning, full
+screen on black (button or F), and save as PNG, CSV or JSON. Without the model download it groups by spelling
+instead. The map's code is shared by both pages in `docs/semantic-map.js`.
 
 **Live audit.** Fetches the department from the API in the browser, pacing itself to what the Met accepts, and keeps
 records between visits (shared with the diagnostics page). If the Met refuses requests made from other websites,
