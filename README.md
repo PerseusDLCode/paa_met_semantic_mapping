@@ -1,109 +1,150 @@
-# Met harvester diagnostics
+# Met harvester diagnostics: department 13
 
-A local web UI for checking the paa_graph_kb Met harvester based on what The Met Collection Public API returns for Greek and Roman Art objects. 
-No dependency on `paa_graph_kb`.
+Tools for checking the paa_graph_kb Met harvester against what the
+Met Collection API returns for Greek and Roman Art (department 13), and for studying what that department's metadata
+says. Runs on its own: no dependency on `paa_graph_kb`.
 
-## Setup
+## The site
+
+Everything in `docs/` is a static site for GitHub Pages:
+
+| Page | What it answers |
+|---|---|
+| [`index.html`](docs/index.html) | Landing page for the tools below |
+| [`diagnostics.html`](docs/diagnostics.html) | What does the harvester store, and what does staging make of each record? |
+| [`semantic-analysis.html`](docs/semantic-analysis.html) | What do the department's metadata fields actually say? (all 33,629 objects, Met Open Access CSV of 30 November 2026) |
+| [`semantic-analysis.html#semantic-map`](docs/semantic-analysis.html) | Semantic map of any description field |
+| [`live.html`](docs/live.html) | The same analysis on today's API records, with images, measurements and geography |
+
+To publish: Settings → Pages → Build and deployment → Deploy from a branch → `main`, folder `/docs`.
+The site is then at `https://<owner>.github.io/<repo>/`.
+
+**Harvester diagnostics.** Harvest a department, browse the records, open one to see the raw API record next to the
+Turtle it stages to, the AAT lookups for culture, object name, classification and medium, and its image, measurement,
+person and subject nodes. Coverage shows how often each field is filled and which terms miss the AAT tables.
+Perseus links matches a Perseus staging TTL against the records by accession number. Live API compares a record with
+the API now: cache against live, live against the model, model against staging.
+
+**Semantic analysis.** Replays the project's AAT lookup on every object name and medium, and reads attribution
+levels, culture levels, date wording, constituent identity and subject links. Includes a survey of every field
+(fill, distinct values, value shapes, problems), the semantic map, and a browser over every object.
+
+**Semantic map** (in the semantic analysis and the live audit). Pick a description field (title, object name,
+medium, culture, period, date, classification, subject tags, attribution, or a combined description per object).
+Each distinct value becomes a point placed by meaning, using `Xenova/all-MiniLM-L6-v2` run in the browser with
+transformers.js (about 23 MB, downloaded once). Layout is UMAP or PCA; regions are k-means clusters drawn over a
+density landscape. Hover, click for nearest neighbours, click a region to zoom, search by meaning, full screen
+(button or F), and save as PNG, CSV or JSON. Without the model download it groups by spelling instead.
+
+**Live audit.** Fetches the department from the API in the browser, pacing itself to what the Met accepts, and keeps
+records between visits (shared with the diagnostics page). If the Met refuses requests made from other websites,
+**Test connection** shows which request fails, and records can be loaded from files instead (see below).
+
+## Running it locally
+
+The reference diagnostics server reads the harvester's cache on disk and has none of the browser's limits.
 
 ```bash
-cd ~/met-diagnostics        # wherever requirements.txt is; confirm with ls
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt   # requests, pydantic, rdflib
-python -m pytest test_server.py
-
-python server.py --cache data/met/objects
+git clone https://github.com/giuliataurino/met-harvester-diagnostics-department13.git
+cd met-harvester-diagnostics-department13
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r diagnostics/requirements.txt
+python diagnostics/server.py --cache data/met/objects      # open http://localhost:8765
 ```
 
-Open <http://localhost:8765>. Records are cached as `data/met/objects/<objectID>.json`.
+Records are cached as `data/met/objects/<objectID>.json`; records already cached are read from disk and only new
+ids are requested.
 
-## What it shows
+To harvest a department into one file for the browser pages (a script is not subject to the browser's cross-site
+rules; it resumes from the same cache and retries the Met's "slow down" responses):
 
-**Harvest** — fetch a department (13 = Greek and Roman Art) with an optional limit; pause, stop,
-re-index. Cached records are read from disk; only new ids hit the API, at ~20 requests/s. Failed ids
-are listed with their error, including any record the model refuses.
+```bash
+pip install -r analysis/requirements.txt
+python analysis/fetch_api.py                 # department 13 -> analysis/out/met_dept13.jsonl
+python analysis/fetch_api.py --limit 500 --rate 5
+```
 
-**Objects** — browse the cache as an image grid; search; filter to objects where a chosen field is
-empty. Open one to see the raw API record next to the Turtle it stages to, a presence strip for all
-58 documented fields, the AAT lookups made for culture, object name, classification and medium, and
-counts of image, measurement, person and subject nodes.
+Load the output in `live.html` or `diagnostics.html` with the file pickers.
 
-**Coverage** — across the whole cache: how often each field is filled, the share of objects whose
-terms resolve to an AAT URI, and the most frequent terms that don't.
+## Repository layout
 
-**Perseus links** — point it at a Perseus staging TTL to see how many Perseus objects held by the
-Met match an accession number in the cache (whitespace and case ignored) and which don't.
-
-**Live API** — call the Met directly for any id, bypassing the cache, and compare: cache vs live
-(stale copies, museum edits), live vs model (unknown keys, values changed by validation), model vs
-staging (filled fields that produced no triple).
+```
+met_harvester/   copies of the paa_graph_kb pieces the tools use (see below)
+diagnostics/     the diagnostics server and page, and the browser version's back end
+  server.py            local server (python diagnostics/server.py)
+  index.html           the diagnostics page, served by server.py
+  static_backend.js    browser port of server.py, the model, staging and the AAT lookup
+  build_static.py      builds docs/diagnostics.html from index.html + static_backend.js
+analysis/        scripts behind the semantic analysis, and the API harvest script
+docs/            the GitHub Pages site (objects.json is the semantic analysis's object list;
+                 vendor/ holds N3.js for reading Turtle in the browser)
+```
 
 ## Relationship to paa_graph_kb
 
-`metdiag/` holds copies of four pieces from that repo so this tool runs on its own:
+`met_harvester/` holds copies of four pieces from that repo so the tools run on their own:
 
-| file | copied from |
+| File | Copied from |
 |---|---|
-| `metdiag/models.py` | `models/met/models.py` |
-| `metdiag/staging.py` | `met_object_to_staging()` in `harvesters/met_harvester.py` |
-| `metdiag/aat.py` | `vocabularies/aat_mappings.py` (verbatim) |
-| `metdiag/client.py` | a smaller client with the same behaviour (`/objects` listing, per-object cache) |
+| `met_harvester/models.py` | `models/met/models.py` |
+| `met_harvester/staging.py` | `met_object_to_staging()` in `harvesters/met_harvester.py` |
+| `met_harvester/aat.py` | `vocabularies/aat_mappings.py` (verbatim) |
+| `met_harvester/client.py` | a smaller client with the same behaviour (`/objects` listing, per-object cache) |
 
-The cost of standing alone is drift: if the repo changes its mapping or AAT tables, this tool keeps
-showing the old behaviour until the copies are refreshed. Each file says where it came from.
+The cost of standing alone is drift: if paa_graph_kb changes its mapping or AAT tables, these tools show the old
+behaviour until the copies are refreshed. Each file says where it came from.
 
-The cache layout also differs: the repo's base client names files by request hash; this tool uses
-`<objectID>.json`. The Objects/Coverage views read either, since they identify records by content,
-so `--cache /path/to/paa_graph_kb/data/met/objects` works for inspection. Harvesting through this
-tool writes `<objectID>.json` files, which the repo's client will not recognise as cached.
+The cache layout also differs: paa_graph_kb's client names files by request hash, this tool uses `<objectID>.json`.
+The Objects and Coverage views read either, so `--cache /path/to/paa_graph_kb/data/met/objects` works for inspection,
+but files harvested here are not recognised as cached by paa_graph_kb's client.
 
-## Test
+## The browser version of the diagnostics
 
-```bash
-pip install -r requirements-dev.txt
-pytest test_server.py
-```
+GitHub Pages cannot run Python, so `docs/diagnostics.html` is `diagnostics/index.html` with its `/api/*` requests
+answered by `diagnostics/static_backend.js`, a JavaScript port of the record model, the staging mapping, the AAT
+lookup and the checks in `server.py`. On 2,512 department 13 records plus edge cases it produced the same triples,
+staged properties, AAT lookups, model dumps, cache and model differences, unstaged fields, coverage and Perseus
+matches as the Python.
 
+Differences from the local server: records live in the browser's storage rather than `data/met/objects` (the page can
+load that folder); the Perseus check takes the TTL file through a file picker; and if the Met refuses requests from
+other websites, harvesting and the live comparison only work locally.
 
-## Semantic audit (GitHub Pages)
-
-Two pages in `docs/`, published with GitHub Pages (Settings → Pages → Deploy from a branch → `main`, folder `/docs`):
-
-- **`index.html`**: a fixed audit of all 33,629 Greek and Roman Art objects from the Met Open Access CSV
-  (snapshot of 30 November 2026). It replays the AAT lookup from `met_harvester/aat.py` on every object name and
-  medium, reads attribution level, culture levels, date wording, constituent identity and subject links, surveys the
-  content of every field, and has a browser over every object (`objects.json`).
-- **`live.html`**: the same analysis run in your browser against the live Met Collection API. It lists a
-  department, fetches each record at a pace you set, keeps records in the browser (IndexedDB) so reruns only fetch new
-  ones, and adds what only the API has: images, structured measurements, constituents as records and geography.
-  Results export as JSON or CSV.
-
-  If the page cannot reach the API (a preview frame, a network filter, or the Met declining requests made from other
-  websites), **Test connection** shows which request fails and why. The analysis does not depend on the page fetching
-  anything: harvest the records with the script below, or use the diagnostics tool's cache, and load them with
-  **Or load records from files** (single-record JSON files, a JSON array, or JSON lines).
-
-  ```bash
-  python analysis/fetch_api.py                      # department 13 -> analysis/out/met_dept13.jsonl
-  python analysis/fetch_api.py --limit 500 --rate 5
-  ```
-
-Both pages have a **Semantic map** tab. Pick a content-description field (title, object name, medium, culture,
-period, object date, classification, subject tags, attribution, or a combined description per object) and each
-distinct value becomes a point placed by meaning. Embeddings come from `Xenova/all-MiniLM-L6-v2`, run in the browser
-with transformers.js (about 23 MB, downloaded once from Hugging Face and cached); layout is PCA or UMAP; regions are
-k-means clusters labelled by their most frequent value, drawn over a density landscape with contour lines. Hover a point
-for its value, click it for its nearest neighbours, click a region to zoom to it, search by meaning, colour by region or
-frequency, and open the map full screen (button or F). Save the map as PNG, the layout as CSV or the embeddings as JSON. A spelling-similarity mode (hashed character n-grams) works
-offline and is used automatically if the model cannot be downloaded.
-
-To regenerate the fixed audit from a newer CSV:
+**When `staging.py`, `models.py`, the AAT tables, `diagnostics/index.html` or `static_backend.js` change,** update the
+port to match and rebuild:
 
 ```bash
-pip install pandas numpy
-export MET_CSV=/path/to/MetObjects.csv   # from https://github.com/metmuseum/openaccess
-python analysis/analyze.py               # writes analysis/out/summary.json and objects.json
-python analysis/survey.py                # writes analysis/out/survey.json
+python diagnostics/build_static.py
 ```
 
-The JSON files then replace the data embedded in `docs/index.html` (the `id="S"` block) and `docs/objects.json`.
+`diagnostics/test_build_static.py` fails while `docs/diagnostics.html` is out of date.
+
+## Regenerating the semantic analysis
+
+From a newer Met Open Access CSV (`MetObjects.csv` from <https://github.com/metmuseum/openaccess>):
+
+```bash
+pip install -r analysis/requirements.txt
+export MET_CSV=/path/to/MetObjects.csv
+python analysis/analyze.py      # analysis/out/summary.json and objects.json
+python analysis/survey.py       # analysis/out/survey.json
+```
+
+The JSON files replace the data embedded in `docs/semantic-analysis.html` (the `id="S"` and survey blocks) and
+`docs/objects.json`.
+
+## Known issues
+
+- **"(not assigned)" ULAN links break staging.** 42 department 13 records carry the text `(not assigned)` in
+  `artistULAN_URL`. `staging.py` turns it into a URI that rdflib refuses to write as Turtle, so these records fail
+  with "staging failed" here, and would break any pipeline that writes Turtle the same way. The fix belongs in
+  `staging.py` (and upstream in paa_graph_kb).
+- **The Met's API and browsers.** The Met's bot protection may refuse requests made by a web page on another site.
+  The pages detect this and say so; the local server and `analysis/fetch_api.py` are not affected.
+
+## Tests
+
+```bash
+pip install -r diagnostics/requirements-dev.txt
+pytest diagnostics
+```

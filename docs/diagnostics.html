@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Met harvest diagnostics (in the browser)</title>
+<style>
+:root{--stone:#ECEBE6;--stone-2:#DEDCD4;--ink:#1C2024;--ink-2:#5B6168;--ink-3:#A3A7AB;--blue:#2554A8;--absent:#D8D6CF;--white:#F9F8F5;--warn:#9A3B1E;
+  font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.45;color:var(--ink);background:var(--stone)}
+*{box-sizing:border-box} body{margin:0} a{color:var(--blue)} button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--stone);border-bottom:1px solid var(--stone-2);display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;padding:.6rem 1.25rem}
+h1{font-size:1.05rem;font-weight:600;margin:0 auto 0 0}
+.tabs button{background:none;border:0;padding:.3rem .7rem;border-radius:3px;cursor:pointer;color:var(--ink-2)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--white)}
+main{padding:1.25rem;max-width:1400px} section[hidden]{display:none}
+h2{font-size:1.15rem;font-weight:600;margin:0 0 .6rem} h3{font-size:1rem;font-weight:600;margin:1.2rem 0 .4rem}
+p.note{color:var(--ink-2);max-width:70ch;margin:.2rem 0 .8rem}
+button.act{background:var(--white);border:1px solid var(--ink-3);border-radius:3px;padding:.3rem .8rem;cursor:pointer}
+button.act.primary{background:var(--ink);color:var(--white);border-color:var(--ink)}
+input[type=text],input[type=number],select{padding:.3rem .5rem;border:1px solid var(--ink-3);border-radius:3px;background:var(--white)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.4rem 0}
+.bar{height:10px;background:var(--absent);position:relative;min-width:12rem;flex:1}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.15rem 1rem;font-variant-numeric:tabular-nums;margin:.6rem 0}
+.kv dt{color:var(--ink-2)} .kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:.93rem} th,td{text-align:left;padding:.25rem .5rem;border-bottom:1px solid var(--stone-2);vertical-align:top}
+th{color:var(--ink-2);font-weight:600} td.n{text-align:right;font-variant-numeric:tabular-nums}
+.warn{color:var(--warn)} .ok{color:var(--blue)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px}
+.tile{position:relative;aspect-ratio:1;background:var(--stone-2);border:0;padding:0;cursor:pointer;overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:.35rem .45rem;background:linear-gradient(transparent,rgba(28,32,36,.85));color:var(--white);font-size:.78rem;text-align:left;line-height:1.2}
+.tile .noimg{position:absolute;inset:0;display:grid;place-items:center;padding:.5rem;font-size:.8rem;color:var(--ink-2);text-align:center}
+#detail{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem} @media (max-width:900px){#detail{grid-template-columns:1fr}}
+pre{background:var(--white);border:1px solid var(--stone-2);padding:.75rem;overflow:auto;max-height:70vh;font-size:.82rem;line-height:1.35;margin:0}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(9px,1fr));gap:2px;margin:.3rem 0 .8rem} .strip i{display:block;height:9px;background:var(--absent)} .strip i.on{background:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem} .chips span{background:var(--white);border:1px solid var(--stone-2);border-radius:3px;padding:.05rem .45rem;font-size:.85rem}
+.chips span.miss{color:var(--warn);border-color:var(--warn)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
+.pager{display:flex;gap:.5rem;align-items:center;margin:.6rem 0;color:var(--ink-2)}
+.site{display:flex;gap:.9rem;font-size:.9rem}
+.banner{background:var(--white);border:1px solid var(--stone-2);padding:.5rem .8rem;margin:0 0 1rem;max-width:80ch;color:var(--ink-2);font-size:.9rem}
+.filebtn{position:relative;display:inline-block;background:var(--white);border:1px solid var(--ink-3);border-radius:3px;padding:.3rem .8rem;cursor:pointer}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}.filebtn:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Met harvest diagnostics</h1>
+  <nav class="site" aria-label="Site"><a href="index.html">All tools</a><a href="semantic-analysis.html">Semantic analysis</a><a href="live.html">Live audit</a></nav>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="harvest">Harvest</button>
+    <button role="tab" aria-selected="false" data-tab="objects">Objects</button>
+    <button role="tab" aria-selected="false" data-tab="coverage">Coverage</button>
+    <button role="tab" aria-selected="false" data-tab="perseus">Perseus links</button>
+    <button role="tab" aria-selected="false" data-tab="live">Live API</button>
+  </nav>
+  <span id="cachecount"></span>
+</header>
+<main>
+<p class="banner">This copy runs entirely in your browser: records are fetched from the Met and kept in this browser (shared with the live audit page), and staging, AAT lookups and checks are a JavaScript port of the repo's Python code. For the reference behaviour, run <code>python diagnostics/server.py</code> locally.</p>
+
+<section id="harvest">
+  <h2>Run the harvester</h2>
+  <p class="note">Fetches records from the Met Collection API in your browser, pacing itself to what the Met accepts, and keeps them in this browser, so records already fetched are not requested again. Start with a small limit to see what comes back. If the Met refuses requests from this page, load records instead: pick the diagnostics cache folder (<code>data/met/objects</code>) or a JSON-lines file from <code>analysis/fetch_api.py</code>.</p>
+  <div class="row">
+    <label>Department <input id="dept" type="number" value="13" style="width:5rem"></label>
+    <label>Limit <input id="limit" type="number" placeholder="all" style="width:6rem"></label>
+    <button class="act primary" id="start">Start</button>
+    <button class="act" id="pause">Pause</button>
+    <button class="act" id="stop">Stop</button>
+    <label>Max requests / second <input id="maxrate" type="number" value="4" min="0.5" max="70" step="0.5" style="width:5rem"></label>
+    <button class="act" id="refresh">Reload saved records</button>
+  </div>
+  <div class="row">
+    <label class="filebtn">Load cache folder<input id="loaddir" type="file" webkitdirectory multiple></label>
+    <label class="filebtn">Load record files<input id="loadfiles" type="file" multiple accept=".json,.jsonl,.ndjson,application/json"></label>
+    <span id="loadmsg" class="note"></span>
+  </div>
+  <div class="row"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
+  <dl class="kv" id="hstats"></dl>
+  <h3>Failed ids</h3>
+  <table id="failed"><thead><tr><th>objectID</th><th>Error</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="objects" hidden>
+  <div class="row">
+    <input id="q" type="text" placeholder="Search title, culture, medium, accession, id…" style="min-width:18rem">
+    <label>Missing field <select id="missing"><option value="">—</option></select></label>
+    <label><input id="imgonly" type="checkbox"> with image</label>
+  </div>
+  <div class="pager"><button class="act" id="prev">‹</button><span id="pinfo"></span><button class="act" id="next">›</button></div>
+  <div id="grid"></div>
+  <div id="detailwrap" hidden>
+    <div class="row" style="margin-top:1.5rem"><h2 id="dtitle" style="margin:0"></h2><button class="act" id="dlive">Compare with live API</button><button class="act" id="dclose">Close</button></div>
+    <p class="note" id="dsub"></p>
+    <div class="strip" id="dstrip"></div>
+    <div class="cols">
+      <div><h3>AAT lookups</h3><table id="daat"><tbody></tbody></table></div>
+      <div><h3>Staged</h3><dl class="kv" id="dnodes"></dl><div class="chips" id="dprops"></div></div>
+    </div>
+    <div id="detail">
+      <div><h3>API record (raw)</h3><pre id="draw"></pre></div>
+      <div><h3>Staging triples (Turtle)</h3><pre id="dttl"></pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="coverage" hidden>
+  <h2>Field coverage across the cache</h2>
+  <p class="note">Share of cached objects with each API field filled. Below, how many objects' culture, object name, classification and medium terms resolve to an AAT URI through <code>aat_mappings</code>, and the most frequent terms that don't — those are candidates for the mapping tables.</p>
+  <button class="act" id="covload">Compute</button>
+  <div id="covfields" class="kv" style="grid-template-columns:auto 1fr auto;max-width:60rem"></div>
+  <div id="covaat" class="cols"></div>
+</section>
+
+<section id="perseus" hidden>
+  <h2>Perseus accession matches</h2>
+  <p class="note">Compares Perseus objects whose institution is the Met (from the Perseus staging TTL) against accession numbers in the cache, with whitespace and case ignored, the same rule <code>met_entity_resolution.py</code> uses.</p>
+  <div class="row"><label class="filebtn">Choose perseus_objects.ttl<input id="ppath" type="file" accept=".ttl,text/turtle"></label><span id="pfile" class="note"></span><button class="act primary" id="pload">Check</button></div>
+  <dl class="kv" id="pstats"></dl>
+  <div class="cols">
+    <div><h3>Sample matches</h3><table id="pmatch"><tbody></tbody></table></div>
+    <div><h3>Unmatched Perseus accessions</h3><div class="chips" id="punm"></div></div>
+  </div>
+</section>
+<section id="live" hidden>
+  <h2>Live API against the harvester</h2>
+  <p class="note">Calls <code>collectionapi.metmuseum.org/…/objects/{id}</code> directly, from your browser, with no cache, then compares that response with what the harvester holds for the same id: the cached JSON, the <code>MetObject</code> view, and the staged Turtle. Works for any id, cached or not.</p>
+  <div class="row"><label>Object id <input id="liveid" type="number" style="width:8rem"></label><button class="act primary" id="livego">Fetch and compare</button><span id="livestatus"></span></div>
+  <div id="liveout" hidden>
+    <div class="cols">
+      <div><h3>Cache vs live API</h3><p class="note" id="livecache"></p><table id="livediff"><thead><tr><th>Field</th><th>Live API</th><th>Cached</th></tr></thead><tbody></tbody></table></div>
+      <div><h3>Live API vs model</h3><p class="note" id="livemodelnote"></p><table id="livemodel"><thead><tr><th>Field</th><th>API</th><th>Model</th></tr></thead><tbody></tbody></table></div>
+      <div><h3>Model vs staging</h3><p class="note" id="liveunstagednote"></p><div class="chips" id="liveunstaged"></div></div>
+    </div>
+    <div id="detail" style="margin-top:1rem">
+      <div><h3>Live API response</h3><pre id="liveraw"></pre></div>
+      <div><h3>Staged from it</h3><pre id="livettl"></pre></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* Browser back end for the diagnostics page on GitHub Pages.
+ *
+ * Answers the same /api/* requests as diagnostics/server.py, computed in the browser:
+ * a port of met_harvester/models.py (validation and dump), met_harvester/staging.py (staging triples
+ * and Turtle), met_harvester/aat.py (lookup, tables injected at build time) and the object, coverage,
+ * live-comparison and Perseus checks in server.py. Records are kept in IndexedDB, shared with live.html.
+ * diagnostics/build_static.py injects this file into a copy of diagnostics/index.html.
+ */
+const STATIC = (() => {
+  const API = ((typeof location !== 'undefined' && new URLSearchParams(location.search).get('api')) || 'https://collectionapi.metmuseum.org/public/collection/v1').replace(/\/$/, '');
+  const AAT = {"cultures":{"greek":"300386130","roman":"300220890","etruscan":"300389007","egyptian":"300020251","mesopotamian":"300019278","phoenician":"300020174","cypriot":"300020207","chinese":"300018322","japanese":"300018295","korean":"300387317","indian":"300018863","persian":"300020305","tibetan":"300018175","italian":"300111198","french":"300111188","german":"300111192","dutch":"300020929","flemish":"300111158","spanish":"300111215","british":"300111159","english":"300111159","american":"300107956","native american":"300107957","mesoamerican":"300017825","andean":"300016480","african":"300411894"},"materials":{"marble":"300011443","limestone":"300011286","granite":"300011224","sandstone":"300011452","basalt":"300011158","alabaster":"300011130","bronze":"300010957","copper":"300011020","gold":"300011021","silver":"300011029","iron":"300011002","lead":"300011025","tin":"300011018","terracotta":"300010669","clay":"300010439","ceramic":"300010657","porcelain":"300010662","faience":"300010698","earthenware":"300140803","stoneware":"300140807","wood":"300011914","ivory":"300011857","bone":"300011798","shell":"300011829","leather":"300011845","parchment":"300011851","paper":"300014109","textile":"300014063","silk":"300243428","wool":"300243430","cotton":"300243429","linen":"300014069","glass":"300010797","oil paint":"300015050","tempera":"300015062","watercolor":"300015045","ink":"300015012","pigment":"300010957"},"object_types":{"vessel":"300193015","vase":"300132254","jar":"300045611","bowl":"300203596","cup":"300043202","kylix":"300198842","amphora":"300148696","krater":"300198855","hydria":"300198903","oinochoe":"300199042","lekythos":"300198850","pyxis":"300198929","sculpture":"300047090","statue":"300047600","relief":"300047230","bust":"300047625","statuette":"300189808","figurine":"300189808","painting":"300033618","portrait":"300015637","landscape":"300015636","still life":"300015638","furniture":"300037680","jewelry":"300209286","textile":"300014063","coin":"300037222","medal":"300046025","drawing":"300033973","print":"300041273","manuscript":"300028569","book":"300028051","column":"300001571","capital":"300001662","frieze":"300009426","sarcophagus":"300005947"},"classifications":{"vessels":"300193015","sculpture":"300047090","paintings":"300033618","drawings":"300033973","prints":"300041273","photographs":"300046300","decorative arts":"300054168","furniture":"300037680","textiles":"300014063","jewelry":"300209286","arms and armor":"300036754","musical instruments":"300041620","coins":"300037222","medals":"300046025","manuscripts":"300028569","books":"300028051"}};
+  const XSD = 'http://www.w3.org/2001/XMLSchema#', RDFT = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
+  const STG = 'https://aa.perseus.org/staging#', EXS = 'https://aa.perseus.org/staging/';
+  const present = v => !(v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length));
+
+  // ------------------------------------------------------------------ AAT lookup (aat.py get_aat_uri)
+  function aatUri(term, category) {
+    if (!term) return null;
+    const t = term.toLowerCase().trim(), d = AAT[category];
+    if (Object.prototype.hasOwnProperty.call(d, t)) return 'http://vocab.getty.edu/aat/' + d[t];
+    for (const k in d) if (k.includes(t) || t.includes(k)) return 'http://vocab.getty.edu/aat/' + d[k];
+    return null;
+  }
+
+  // ------------------------------------------------------------------ model (models.py MetObject)
+  class ValidationError extends Error {}
+  const OBJ_FIELDS = [['objectID', 'int!'], ['isHighlight', 'bool'], ['isPublicDomain', 'bool'], ['isTimelineWork', 'bool'], ['accessionNumber', 'str'], ['accessionYear', 'int'],
+    ['primaryImage', 'str'], ['primaryImageSmall', 'str'], ['additionalImages', 'images'], ['constituents', 'constituents'],
+    ['department', 'str'], ['objectName', 'str'], ['title', 'str'], ['culture', 'str'], ['period', 'str'], ['dynasty', 'str'], ['reign', 'str'], ['portfolio', 'str'],
+    ['artistRole', 'str'], ['artistPrefix', 'str'], ['artistDisplayName', 'str'], ['artistDisplayBio', 'str'], ['artistSuffix', 'str'], ['artistAlphaSort', 'str'], ['artistNationality', 'str'],
+    ['artistBeginDate', 'str'], ['artistEndDate', 'str'], ['artistGender', 'str'], ['artistWikidata_URL', 'str'], ['artistULAN_URL', 'str'],
+    ['objectDate', 'str'], ['objectBeginDate', 'int'], ['objectEndDate', 'int'], ['medium', 'str'], ['dimensions', 'str'], ['dimensionsParsed', 'any'], ['measurements', 'measurements'], ['creditLine', 'str'],
+    ['geographyType', 'str'], ['city', 'str'], ['state', 'str'], ['county', 'str'], ['country', 'str'], ['region', 'str'], ['subregion', 'str'], ['locale', 'str'], ['locus', 'str'], ['excavation', 'str'], ['river', 'str'],
+    ['classification', 'str'], ['rightsAndReproduction', 'str'], ['linkResource', 'str'], ['metadataDate', 'str'], ['repository', 'str'], ['objectURL', 'str'], ['tags', 'tags'], ['objectWikidata_URL', 'str'], ['GalleryNumber', 'str']];
+  const MODEL_FIELDS = OBJ_FIELDS.map(f => f[0]);
+  const blank = v => (typeof v === 'string' && !v.trim()) ? null : v;
+  function asInt(v, k) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    if (typeof v === 'number') { if (Number.isInteger(v)) return v; throw new ValidationError(`${k}: Input should be a valid integer`) }
+    if (typeof v === 'string' && /^\s*[-+]?\d+(_\d+)*\s*$/.test(v)) return parseInt(v.replace(/_/g, ''), 10);
+    throw new ValidationError(`${k}: Input should be a valid integer`);
+  }
+  function asStr(v, k) { if (v === null || v === undefined) return null; if (typeof v === 'string') return v; throw new ValidationError(`${k}: Input should be a valid string`) }
+  function asBool(v, k, has) {
+    if (!has) return false;
+    if (typeof v === 'boolean') return v;
+    if (v === 0 || v === 1) return v === 1;
+    if (typeof v === 'string') { const s = v.trim().toLowerCase(); if (['true', 't', 'yes', 'y', 'on', '1'].includes(s)) return true; if (['false', 'f', 'no', 'n', 'off', '0'].includes(s)) return false }
+    throw new ValidationError(`${k}: Input should be a valid boolean`);
+  }
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+  function sub(v, k, spec, blanks) {
+    if (!obj(v)) throw new ValidationError(`${k}: Input should be a valid dictionary`);
+    const o = {};
+    for (const [f, t] of spec) { let x = v[f]; if (blanks) x = blank(x); o[f] = t === 'int' ? asInt(x, f) : t === 'dict' ? (x === null || x === undefined ? null : obj(x) ? x : (() => { throw new ValidationError(`${f}: Input should be a valid dictionary`) })()) : asStr(x, f) }
+    return o;
+  }
+  const C_SPEC = [['constituentID', 'int'], ['role', 'str'], ['name', 'str'], ['constituentULAN_URL', 'str'], ['constituentWikidata_URL', 'str'], ['gender', 'str']];
+  const T_SPEC = [['term', 'str'], ['AAT_URL', 'str'], ['Wikidata_URL', 'str']];
+  const M_SPEC = [['elementName', 'str'], ['elementDescription', 'str'], ['elementMeasurements', 'dict']];
+  function validate(raw) { // MetObject.model_validate(raw) -> model_dump()
+    if (!obj(raw)) throw new ValidationError('Input should be a valid dictionary');
+    const m = {};
+    for (const [k, t] of OBJ_FIELDS) {
+      const has = Object.prototype.hasOwnProperty.call(raw, k);
+      let v = has ? raw[k] : undefined;
+      if (t === 'images') { v = has ? v : []; v = blank(v); if (v === null) throw new ValidationError(`${k}: Input should be a valid list`); m[k] = (Array.isArray(v) ? v : []).filter(u => typeof u === 'string' && u.trim()); if (!Array.isArray(v) && v) throw new ValidationError(`${k}: Input should be a valid list`); continue }
+      v = blank(v);
+      if (t === 'int!') { if (v === null || v === undefined) throw new ValidationError(`${k}: Field required`); m[k] = asInt(v, k); continue }
+      if (t === 'bool') { m[k] = asBool(v, k, has && v !== undefined); continue }
+      if (t === 'int') { m[k] = asInt(v, k); continue }
+      if (t === 'str') { m[k] = asStr(v, k); continue }
+      if (t === 'any') { m[k] = v === undefined ? null : v; continue }
+      if (v === null || v === undefined) { m[k] = null; continue }
+      if (!Array.isArray(v)) throw new ValidationError(`${k}: Input should be a valid list`);
+      const items = v.filter(x => x);
+      m[k] = items.map(x => t === 'constituents' ? sub(x, k, C_SPEC, true) : t === 'tags' ? sub(x, k, T_SPEC, true) : sub(x, k, M_SPEC, false));
+    }
+    return m;
+  }
+
+  // ------------------------------------------------------------------ staging (staging.py met_object_to_staging)
+  const iri = v => ({ t: 'iri', v }), lit = (v, dt, lang) => ({ t: 'lit', v: String(v), dt: dt || null, lang: lang || null });
+  const plain = v => typeof v === 'boolean' ? lit(v ? 'true' : 'false', XSD + 'boolean') : typeof v === 'number' ? (Number.isInteger(v) ? lit(v, XSD + 'integer') : lit(pyFloat(v), XSD + 'double')) : lit(v);
+  const pyFloat = x => { let s = String(x); if (/e/.test(s)) { const [a, b] = s.split('e'); s = a + 'e' + (b[0] === '-' ? '-' : '+') + b.replace(/^[-+]/, '').padStart(2, '0') } return s.includes('.') || s.includes('e') ? s : s + '.0' };
+  const enLit = text => [...text].every(c => c.charCodeAt(0) < 128) ? lit(text, null, 'en') : lit(text);
+  function stage(o, source = 'met') {
+    const T = [], seen = new Set();
+    const key = (s, p, x) => s + '\u0001' + p + '\u0001' + x.t + '\u0001' + x.v + '\u0001' + (x.dt || '') + '\u0001' + (x.lang || '');
+    const add = (s, p, x) => { const k = key(s, p, x); if (!seen.has(k)) { seen.add(k); T.push([s, p, x]) } };
+    const has = (s, p, x) => seen.has(key(s, p, x));
+    const s = EXS + `o/${source}:${o.objectID}`;
+    add(s, RDFT, iri(STG + 'Object')); add(s, STG + 'source', lit(source)); add(s, STG + 'objectid', lit(o.objectID, XSD + 'integer'));
+    add(s, STG + 'isHighlight', plain(o.isHighlight)); add(s, STG + 'isPublicDomain', plain(o.isPublicDomain)); add(s, STG + 'isTimelineWork', plain(o.isTimelineWork));
+    for (const [v, p] of [[o.accessionNumber, 'objectnumber'], [o.department, 'department'], [o.repository, 'repository'], [o.GalleryNumber, 'galleryNumber'], [o.rightsAndReproduction, 'rightsStatement'], [o.creditLine, 'creditline'], [o.dimensions, 'dimensions'], [o.objectDate, 'dated'], [o.classification, 'classification']]) if (v) add(s, STG + p, lit(v));
+    if (o.accessionYear !== null) add(s, STG + 'accessionyear', lit(o.accessionYear, XSD + 'integer'));
+    if (o.metadataDate) add(s, STG + 'metadataDate', lit(o.metadataDate, XSD + 'dateTime'));
+    for (const [v, p] of [[o.objectURL, 'catalogPage'], [o.linkResource, 'linkResource'], [o.objectWikidata_URL, 'wikidataId']]) if (v) add(s, STG + p, iri(v));
+    for (const [v, p] of [[o.title, 'title'], [o.culture, 'culture'], [o.period, 'periodLabel'], [o.dynasty, 'dynasty'], [o.reign, 'reign'], [o.portfolio, 'portfolio'], [o.medium, 'material']]) if (v) add(s, STG + p, enLit(v));
+    const aat = (p, term, cat) => { const u = aatUri(term, cat); if (u) add(s, STG + p, iri(u)) };
+    if (o.culture) aat('cultureAAT', o.culture.split(',')[0], 'cultures');
+    for (const [label, cat] of [[o.objectName, 'object_types'], [o.classification, 'classifications']]) if (label) { add(s, STG + 'typeLabel', enLit(label)); aat('aatType', label, cat) }
+    if (o.medium) aat('materialAAT', o.medium, 'materials');
+    if (o.objectBeginDate !== null) add(s, STG + 'datebegin', lit(o.objectBeginDate, XSD + 'integer'));
+    if (o.objectEndDate !== null) add(s, STG + 'dateend', lit(o.objectEndDate, XSD + 'integer'));
+    if (o.geographyType) add(s, STG + 'geographyType', lit(o.geographyType));
+    const levels = [[o.locus, 'locus'], [o.locale, 'locale'], [o.subregion, 'subregion'], [o.region, 'region'], [o.city, 'city'], [o.county, 'county'], [o.state, 'state'], [o.country, 'country']];
+    for (const [v, p] of levels) if (v) add(s, STG + p, enLit(v));
+    const place = levels.filter(([v]) => v).map(([v]) => v).join(', ');
+    if (place) add(s, STG + 'placeLabel', enLit(place));
+    if (o.excavation) add(s, STG + 'excavation', lit(o.excavation));
+    if (o.river) add(s, STG + 'river', enLit(o.river));
+    let elements = (o.measurements || []).map(m => [m.elementName, m.elementDescription, m.elementMeasurements || {}]);
+    if (!elements.length) elements = (Array.isArray(o.dimensionsParsed) ? o.dimensionsParsed : []).filter(obj).map(d => [d.element ?? null, null, { [String(d.dimensionType ?? 'None')]: d.dimension }]);
+    let n = 0;
+    for (const [el, desc, vals] of elements) for (const [mt, v] of Object.entries(vals)) {
+      if (typeof v !== 'number') continue; // isinstance(value, (int, float)); JSON true/false are booleans in JS
+      const node = EXS + `measurement/${source}:${o.objectID}/${n++}`;
+      add(s, STG + 'hasMeasurement', iri(node)); add(node, STG + 'measurementType', lit(mt));
+      add(node, STG + 'measurementValue', lit(decimalLex(v), XSD + 'decimal'));
+      add(node, STG + 'measurementUnit', lit(String(mt).toLowerCase().startsWith('weight') ? 'kg' : 'cm'));
+      if (el) add(node, STG + 'measurementElement', lit(el)); if (desc) add(node, STG + 'measurementDescription', lit(desc));
+    }
+    if (o.primaryImage) add(s, STG + 'primaryImage', iri(o.primaryImage));
+    if (o.primaryImageSmall) add(s, STG + 'primaryImageSmall', iri(o.primaryImageSmall));
+    [o.primaryImage, ...o.additionalImages].filter(u => u).forEach((url, i) => {
+      const img = EXS + `image/${source}:${o.objectID}/${i}`;
+      add(s, STG + 'hasImage', iri(img)); add(img, STG + 'baseImageURL', iri(url)); add(img, STG + 'displayOrder', lit(i, XSD + 'integer'));
+      if (o.rightsAndReproduction) add(img, STG + 'copyright', lit(o.rightsAndReproduction));
+    });
+    for (const tag of o.tags || []) { if (tag.term) add(s, STG + 'subject', enLit(tag.term)); if (tag.AAT_URL) add(s, STG + 'subjectAAT', iri(tag.AAT_URL)); if (tag.Wikidata_URL) add(s, STG + 'subjectWikidata', iri(tag.Wikidata_URL)) }
+    let primary = null;
+    for (const c of o.constituents || []) {
+      if (c.constituentID === null) continue;
+      const person = EXS + `person/${source}:${c.constituentID}`;
+      add(s, STG + 'hasPerson', iri(person)); add(person, RDFT, iri(STG + 'Person')); add(person, STG + 'personid', lit(c.constituentID, XSD + 'integer'));
+      for (const [v, p] of [[c.name, 'personName'], [c.role, 'personRole'], [c.gender, 'personGender']]) if (v) add(person, STG + p, lit(v));
+      for (const [v, p] of [[c.constituentULAN_URL, 'ulanId'], [c.constituentWikidata_URL, 'wikidataId']]) if (v) add(person, STG + p, iri(v));
+      if (primary === null && (c.name === o.artistDisplayName || o.artistDisplayName === null)) primary = person;
+    }
+    if (o.artistDisplayName && primary === null) {
+      primary = EXS + `person/${source}:${o.objectID}-artist`;
+      add(s, STG + 'hasPerson', iri(primary)); add(primary, RDFT, iri(STG + 'Person')); add(primary, STG + 'personName', lit(o.artistDisplayName));
+    }
+    if (primary !== null) {
+      for (const [v, p] of [[o.artistDisplayName, 'personDisplayName'], [o.artistRole, 'personRole'], [o.artistPrefix, 'personPrefix'], [o.artistSuffix, 'personSuffix'], [o.artistDisplayBio, 'personDisplayBio'], [o.artistAlphaSort, 'personAlphaSort'], [o.artistNationality, 'personCulture'], [o.artistGender, 'personGender']])
+        if (v && !has(primary, STG + p, lit(v))) add(primary, STG + p, lit(v));
+      for (const [v, p] of [[o.artistBeginDate, 'personDateBegin'], [o.artistEndDate, 'personDateEnd']]) if (v && /^\d+$/.test(v.replace(/^-+/, ''))) add(primary, STG + p, lit(parseInt(v, 10), XSD + 'integer'));
+      for (const [v, p] of [[o.artistULAN_URL, 'ulanId'], [o.artistWikidata_URL, 'wikidataId']]) if (v) add(primary, STG + p, iri(v));
+    }
+    return { s, T };
+  }
+  const decimalLex = v => { if (Number.isInteger(v)) return String(v); const s = String(v); return /e/i.test(s) ? v.toFixed(20).replace(/0+$/, '') : s };
+
+  // ------------------------------------------------------------------ Turtle text (shaped like rdflib's, so text searches behave the same)
+  const PFX = [['exs', EXS], ['stg', STG], ['xsd', XSD]];
+  const qname = u => { for (const [p, ns] of PFX) if (u.startsWith(ns) && /^[A-Za-z_][\w\-.]*$|^[\w\-.]*$/.test(u.slice(ns.length)) && !/[\/:]/.test(u.slice(ns.length)) && !u.slice(ns.length).endsWith('.')) return p + ':' + u.slice(ns.length); return '<' + u + '>' };
+  function quote(v) {
+    if (v.includes('\n')) { let e = v.replace(/\\/g, '\\\\'); if (v.includes('"""')) e = e.replace(/"""/g, '\\"\\"\\"'); if (e.endsWith('"') && e[e.length - 2] !== '\\') e = e.slice(0, -1) + '\\"'; return '"""' + e.replace(/\r/g, '\\r') + '"""' }
+    return '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r/g, '\\r') + '"';
+  }
+  const BAD_IRI = /[<>" {}|\\^`]/; // rdflib's _is_valid_uri: such IRIs make Turtle serialization fail
+  function checkIri(u) { if (BAD_IRI.test(u)) throw new Error(`"${u}" does not look like a valid URI, I cannot serialize this as N3/Turtle. Perhaps you wanted to urlencode it?`); return u }
+  function term(x) {
+    if (x.t === 'iri') return qname(checkIri(x.v));
+    if (x.dt === XSD + 'integer' && /^[-+]?\d+$/.test(x.v)) return x.v;
+    if (x.dt === XSD + 'boolean') return x.v;
+    if (x.dt === XSD + 'decimal' && /^[-+]?\d*\.\d+$/.test(x.v)) return x.v;
+    return quote(x.v) + (x.lang ? '@' + x.lang : x.dt ? '^^' + qname(x.dt) : '');
+  }
+  function turtle(T) {
+    const bySub = new Map(); T.forEach(([s, p, o]) => { if (!bySub.has(s)) bySub.set(s, new Map()); const m = bySub.get(s); if (!m.has(p)) m.set(p, []); m.get(p).push(o) });
+    let out = PFX.map(([p, ns]) => `@prefix ${p}: <${ns}> .`).join('\n') + '\n\n';
+    for (const [s, preds] of [...bySub].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
+      const ps = [...preds].sort((a, b) => a[0] === RDFT ? -1 : b[0] === RDFT ? 1 : (qname(a[0]) < qname(b[0]) ? -1 : 1));
+      out += qname(checkIri(s)) + ' ' + ps.map(([p, os]) => (p === RDFT ? 'a' : qname(p)) + ' ' + os.map(term).join(',\n        ')).join(' ;\n    ') + ' .\n\n';
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ server.py checks, ported
+  function objectDetail(raw) {
+    const o = validate(raw), { s, T } = stage(o), ttl = turtle(T);
+    const preds = [...new Set(T.filter(t => t[0] === s).map(t => t[1].split('#').pop()))].sort();
+    const aat = [];
+    for (const [f, cat] of [['culture', 'cultures'], ['objectName', 'object_types'], ['classification', 'classifications'], ['medium', 'materials']]) {
+      const v = o[f]; if (v) { const t = f === 'culture' ? v.split(',')[0].trim() : v; aat.push({ field: f, term: t, uri: aatUri(t, cat) }) }
+    }
+    const cnt = p => T.filter(t => t[0] === s && t[1] === STG + p).length;
+    return { raw, fields: Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, present(v)])), turtle: ttl, triples: T.length, staged_properties: preds, aat,
+      nodes: { images: cnt('hasImage'), measurements: cnt('hasMeasurement'), persons: cnt('hasPerson'), subjects: cnt('subject') } };
+  }
+  function pyEq(a, b) {
+    if (a === b) return true;
+    const num = x => typeof x === 'number' || typeof x === 'boolean';
+    if (num(a) && num(b)) return Number(a) === Number(b);
+    if (a === null || b === null || a === undefined || b === undefined) return (a ?? null) === (b ?? null);
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => pyEq(x, b[i]));
+    if (obj(a) && obj(b)) { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => k in b && pyEq(a[k], b[k])) }
+    return false;
+  }
+  const BLANK = v => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length) || (obj(v) && !Object.keys(v).length);
+  function equivalent(a, b) {
+    if (pyEq(a, b)) return true;
+    if (typeof a === 'string' && typeof b === 'number' && Number.isInteger(b)) return a.trim() === String(b);
+    if (Array.isArray(a) && Array.isArray(b)) { const a2 = a.filter(x => x !== '' && x !== null), b2 = b.filter(x => x !== '' && x !== null); return a2.length === b2.length && a2.every((x, i) => equivalent(x, b2[i])) }
+    if (obj(a) && obj(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => (BLANK(a[k]) && BLANK(b[k])) || equivalent(a[k] ?? null, b[k] ?? null));
+    return false;
+  }
+  function valueInTurtle(v, ttl) {
+    if (typeof v === 'boolean') return true;
+    if (typeof v === 'number') return ttl.includes(Number.isInteger(v) ? String(v) : pyFloat(v));
+    if (typeof v === 'string') { if (/^\d{4}-\d{2}-\d{2}T/.test(v)) return ttl.includes(v.slice(0, 10)); return ttl.includes([...v.replace(/"/g, '\\"')].slice(0, 40).join('')) }
+    if (Array.isArray(v)) return v.length ? v.some(x => valueInTurtle(x, ttl)) : true;
+    if (obj(v)) { const xs = Object.values(v); return xs.length ? xs.some(x => valueInTurtle(x, ttl)) : true }
+    return true;
+  }
+  function liveCompare(api, cached, status) {
+    const out = { status, api, cached: cached || null };
+    if (cached) { const keys = [...new Set([...Object.keys(api), ...Object.keys(cached)])].sort(); out.cache_diff = keys.filter(k => !pyEq(api[k] ?? null, cached[k] ?? null)).map(k => ({ field: k, api: api[k] ?? null, cached: cached[k] ?? null })); out.cache_metadataDate = cached.metadataDate ?? null }
+    out.api_metadataDate = api.metadataDate ?? null;
+    const dumped = validate(api);
+    out.model_unknown_keys = Object.keys(api).filter(k => !MODEL_FIELDS.includes(k)).sort();
+    out.model_changed = MODEL_FIELDS.filter(k => !BLANK(api[k]) && !pyEq(dumped[k], api[k]) && !equivalent(api[k], dumped[k])).map(k => ({ field: k, api: api[k] ?? null, model: dumped[k] }));
+    const { T } = stage(dumped), ttl = turtle(T);
+    out.turtle = ttl; out.triples = T.length;
+    out.unstaged = Object.entries(dumped).filter(([k, v]) => present(v) && !valueInTurtle(v, ttl)).map(([k]) => k);
+    return out;
+  }
+  function coverage(records) {
+    const F = [['culture', 'cultures'], ['objectName', 'object_types'], ['classification', 'classifications'], ['medium', 'materials']];
+    const fields = {}, terms = Object.fromEntries(F.map(([f]) => [f, new Map()]));
+    for (const r of records) { for (const [k, v] of Object.entries(r)) if (present(v)) fields[k] = (fields[k] || 0) + 1; for (const [f] of F) if (present(r[f])) { const t = f === 'culture' ? String(r[f]).split(',')[0].trim() : r[f]; terms[f].set(t, (terms[f].get(t) || 0) + 1) } }
+    const aat = {};
+    for (const [f, cat] of F) { const rows = [...terms[f]].sort((a, b) => b[1] - a[1]).map(([t, c]) => ({ term: t, count: c, uri: aatUri(t, cat) })); aat[f] = { distinct: rows.length, objects: rows.reduce((s, r) => s + r.count, 0), mapped_objects: rows.filter(r => r.uri).reduce((s, r) => s + r.count, 0), unmapped: rows.filter(r => !r.uri).slice(0, 40) } }
+    return { objects: records.length, fields: Object.fromEntries(Object.keys(fields).sort().map(k => [k, fields[k]])), aat };
+  }
+  async function perseus(records, file) {
+    if (!window.N3) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/n3-1.17.2.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('could not load the Turtle parser')); document.head.appendChild(sc) });
+    const quads = new N3.Parser().parse(await file.text()), inst = new Map(), acc = new Map();
+    for (const q of quads) { if (q.predicate.value === STG + 'institution') inst.set(q.subject.value, q.object.value); if (q.predicate.value === STG + 'accessionNumber' && !acc.has(q.subject.value)) acc.set(q.subject.value, q.object.value) }
+    const norm = a => a.replace(/\s+/g, '').toLowerCase(), P = new Map();
+    for (const [s, v] of inst) if (v.includes('Metropolitan') && acc.get(s)) P.set(norm(acc.get(s)), acc.get(s));
+    const met = new Map(records.filter(r => present(r.accessionNumber)).map(r => [norm(r.accessionNumber), r.objectID]));
+    const matched = [...P.keys()].filter(k => met.has(k));
+    return { perseus_met_objects: P.size, matched: matched.length, unmatched: [...P].filter(([k]) => !met.has(k)).map(([, v]) => v).sort(), sample: matched.slice(0, 20).map(k => ({ accession: P.get(k), objectID: met.get(k) })) };
+  }
+
+  // ------------------------------------------------------------------ records, kept in the browser (same store as live.html)
+  const records = new Map(); let db = null;
+  function openDb() { return new Promise(res => { try { const q = indexedDB.open('met-live-audit', 1); q.onupgradeneeded = () => q.result.createObjectStore('rec', { keyPath: 'objectID' }); q.onsuccess = () => { db = q.result; res() }; q.onerror = () => res() } catch (e) { res() } }) }
+  const store = m => db.transaction('rec', m).objectStore('rec');
+  function reload() { return new Promise(res => { if (!db) return res(records.size); const q = store('readonly').getAll(); q.onsuccess = () => { records.clear(); q.result.forEach(r => records.set(r.objectID, r)); res(records.size) }; q.onerror = () => res(records.size) }) }
+  const save = r => { records.set(r.objectID, r); if (db) try { store('readwrite').put(r) } catch (e) {} };
+  const ready = openDb().then(reload);
+  async function loadFiles(files) {
+    let added = 0, bad = 0;
+    const take = o => { if (obj(o) && o.objectID != null) { save(o); added++ } else bad++ };
+    for (const f of files) { const t = await f.text(); try { const j = JSON.parse(t); Array.isArray(j) ? j.forEach(take) : j.objectID != null ? take(j) : Array.isArray(j.records) ? j.records.forEach(take) : bad++ } catch (x) { t.split(/\r?\n/).filter(l => l.trim()).forEach(l => { try { take(JSON.parse(l)) } catch (y) { bad++ } }) } }
+    return { added, bad };
+  }
+
+  // ------------------------------------------------------------------ harvest, in the browser, pacing itself to what the Met accepts
+  const H = { running: false, paused: false, done: 0, total: 0, fetched: 0, cached: 0, failed: 0, skipped: [], started: null, department: null, error: null, rate: 4, maxRate: 4, coolUntil: 0, note: '' };
+  let stopFlag = false, variant = {};
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  class Refused extends Error {}
+  async function getJSON(path, tries = 2) {
+    let wait = 800;
+    for (let i = 0; i < tries; i++) {
+      let r; try { r = await fetch(API + path, variant) } catch (e) { if (i === tries - 1) throw new Refused('blocked or offline (' + e.message + ')'); await sleep(wait); wait *= 2; continue }
+      if (r.ok) return r.json(); if (r.status === 404) throw new Error('HTTP 404 (no such object)');
+      if ([403, 429, 500, 502, 503, 504].includes(r.status)) { if (i === tries - 1) throw new Refused('HTTP ' + r.status); await sleep(wait); wait *= 2; continue }
+      throw new Error('HTTP ' + r.status);
+    }
+  }
+  async function harvest(department, limit, maxRate) {
+    if (H.running) return false;
+    stopFlag = false; Object.assign(H, { running: true, paused: false, done: 0, total: 0, fetched: 0, cached: 0, failed: 0, skipped: [], started: Date.now() / 1000, department, error: null, rate: Math.min(4, maxRate), maxRate, coolUntil: 0, note: '' });
+    (async () => {
+      try {
+        let ids = (await getJSON(`/objects?departmentIds=${department}`, 4)).objectIDs || [];
+        if (limit) ids = ids.slice(0, limit); H.total = ids.length;
+        const todo = []; for (const id of ids) { if (records.has(id)) { H.cached++; H.done++ } else todo.push(id) }
+        if (todo.length) { // one object first, trying request variants; keep the first that works
+          const tries = [{}, { referrerPolicy: 'no-referrer' }, { referrerPolicy: 'no-referrer', cache: 'no-store' }]; let ok = false;
+          for (const v of tries) { try { const r = await fetch(`${API}/objects/${todo[0]}`, v); if (r.ok) { variant = v; ok = true; break } } catch (e) {} await sleep(1500) }
+          if (!ok) throw new Error('The Met answered the department list but refused requests for individual objects from this page. Wait a few minutes and try 1 request a second, or harvest with analysis/fetch_api.py and load the file.');
+        }
+        let next = performance.now(), i = 0, streak = 0, failStreak = 0, cool = 5000, fetchedAny = false; const retry = [], tries = new Map();
+        const take = () => retry.length ? retry.shift() : (i < todo.length ? todo[i++] : null);
+        const worker = async w => {
+          for (;;) {
+            if (stopFlag) return; while (H.paused && !stopFlag) await sleep(300);
+            if (w >= Math.max(1, Math.min(3, Math.floor(H.rate)))) { await sleep(400); if (i >= todo.length && !retry.length) return; continue }
+            const now = performance.now(); if (now < H.coolUntil) { await sleep(Math.min(1000, H.coolUntil - now)); continue }
+            const id = take(); if (id == null) return;
+            next = Math.max(next + 1000 / H.rate, now); if (next - now > 0) await sleep(next - now);
+            try {
+              const raw = await getJSON('/objects/' + id); validate(raw); save(raw); H.fetched++; H.done++; fetchedAny = true; failStreak = 0;
+              if (++streak >= 40 && H.rate < H.maxRate) { H.rate = Math.min(H.maxRate, H.rate * 1.25); streak = 0; cool = 5000 }
+            } catch (e) {
+              if (e instanceof Refused) {
+                streak = 0; failStreak++; H.rate = Math.max(.5, H.rate / 2); H.coolUntil = performance.now() + cool; cool = Math.min(120000, cool * 2); H.note = 'last refusal: ' + e.message;
+                if (!fetchedAny && failStreak >= 8) { stopFlag = true; H.error = `${failStreak} object requests in a row were refused (${e.message}). Harvest with analysis/fetch_api.py and load the file instead.`; return }
+                const n = (tries.get(id) || 0) + 1; tries.set(id, n); if (n <= 3) { retry.push(id); continue }
+              }
+              H.failed++; H.done++; if (H.skipped.length < 200) H.skipped.push({ objectID: id, error: String(e.message).slice(0, 200) });
+            }
+          }
+        };
+        await Promise.all([0, 1, 2].map(worker));
+      } catch (e) { H.error = e.message } finally { H.running = false }
+    })();
+    return true;
+  }
+
+  // ------------------------------------------------------------------ the /api/* router used by the page
+  const json = (d, status = 200) => ({ status, d });
+  async function route(path, opt = {}) {
+    await ready;
+    const u = new URL(path, location.href), q = Object.fromEntries(u.searchParams), p = u.pathname.replace(/^.*\/api\//, '/api/');
+    if (p === '/api/status') return json({ ...H, in_cache: records.size, cache_dir: 'this browser' });
+    if (p === '/api/objects') {
+      let recs = [...records.values()]; const text = (q.q || '').toLowerCase();
+      if (text) { const keys = ['title', 'objectName', 'culture', 'medium', 'accessionNumber', 'period', 'classification']; recs = recs.filter(r => keys.some(k => String(r[k] ?? '').toLowerCase().includes(text)) || text === String(r.objectID)) }
+      if (q.missing) recs = recs.filter(r => !present(r[q.missing]));
+      if (q.images === '1') recs = recs.filter(r => present(r.primaryImageSmall));
+      recs.sort((a, b) => a.objectID - b.objectID);
+      const off = +q.offset || 0, lim = +q.limit || 60;
+      return json({ total: recs.length, items: recs.slice(off, off + lim).map(r => Object.fromEntries(['objectID', 'title', 'objectName', 'culture', 'objectDate', 'accessionNumber', 'primaryImageSmall'].map(k => [k, r[k] ?? null]))) });
+    }
+    let m = p.match(/^\/api\/object\/(\d+)$/);
+    if (m) { const rec = records.get(+m[1]); if (!rec) return json({ error: 'not in cache' }, 404); try { return json(objectDetail(rec)) } catch (e) { return json({ error: 'staging failed: ' + e.message, raw: rec }, 500) } }
+    m = p.match(/^\/api\/live\/(\d+)$/);
+    if (m) {
+      const id = +m[1]; let r;
+      try { r = await fetch(`${API}/objects/${id}`, variant) } catch (e) { return json({ error: `could not reach the Met API from this page (${e.message}). The Met may refuse requests from other websites; the local server (python server.py) does not have this limit.` }, 502) }
+      if (r.status !== 200) return json({ status: r.status, api: null, cached: records.get(id) || null, error: `API returned HTTP ${r.status}` });
+      try { return json(liveCompare(await r.json(), records.get(id), r.status)) } catch (e) { return json({ error: e.message }, 500) }
+    }
+    if (p === '/api/coverage') return json(coverage([...records.values()]));
+    if (p === '/api/perseus') { const f = window.__perseusFile; if (!f) return json({ error: 'choose the Perseus staging file (perseus_objects.ttl) first' }, 404); try { return json(await perseus([...records.values()], f)) } catch (e) { return json({ error: e.message }, 500) } }
+    if (p === '/api/harvest') return json({ started: await harvest(+q.department || 13, q.limit ? +q.limit : null, Math.min(70, Math.max(.5, +window.__maxRate || 4))) });
+    if (p === '/api/pause') { H.paused = !H.paused; return json({ paused: H.paused }) }
+    if (p === '/api/stop') { stopFlag = true; return json({ stopping: true }) }
+    if (p === '/api/refresh') return json({ in_cache: await reload() });
+    return json({ error: 'unknown endpoint' }, 404);
+  }
+  const api = (p, opt) => route(p, opt).then(r => r.d);
+  return { api, loadFiles, reload, validate, stage, turtle, objectDetail, liveCompare, coverage, aatUri, perseus, records };
+})();
+
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = STATIC.api;
+const FIELDS = ("objectID isHighlight accessionNumber accessionYear isPublicDomain primaryImage primaryImageSmall additionalImages constituents department objectName title culture period dynasty reign portfolio artistRole artistPrefix artistDisplayName artistDisplayBio artistSuffix artistAlphaSort artistNationality artistBeginDate artistEndDate artistGender artistWikidata_URL artistULAN_URL objectDate objectBeginDate objectEndDate medium dimensions dimensionsParsed measurements creditLine geographyType city state county country region subregion locale locus excavation river classification rightsAndReproduction linkResource metadataDate repository objectURL tags objectWikidata_URL isTimelineWork GalleryNumber").split(" ");
+$("#missing").innerHTML += FIELDS.map(f => `<option>${f}</option>`).join("");
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== b.dataset.tab);
+  if (b.dataset.tab === "objects") loadObjects();
+});
+
+// ---- harvest -------------------------------------------------------------
+async function status() {
+  const s = await api("/api/status");
+  $("#cachecount").textContent = `${s.in_cache.toLocaleString()} records in ${s.cache_dir}`;
+  const pct = s.total ? s.done / s.total * 100 : 0;
+  $("#pbar").style.width = pct + "%";
+  $("#ptext").textContent = s.running ? `${s.paused ? "Paused" : "Running"} ${s.done.toLocaleString()} / ${s.total.toLocaleString()}` : s.total ? `Finished ${s.done.toLocaleString()} / ${s.total.toLocaleString()}` : "Idle";
+  const el = s.started ? (Date.now()/1000 - s.started) : 0;
+  $("#hstats").innerHTML = `<dt>Fetched from API</dt><dd>${s.fetched}</dd><dt>Read from cache</dt><dd>${s.cached}</dd><dt>Failed</dt><dd class="${s.failed ? "warn" : ""}">${s.failed}</dd><dt>Rate</dt><dd>${el ? (s.done/el).toFixed(1) : "–"} obj/s</dd>${s.error ? `<dt class="warn">Error</dt><dd class="warn">${esc(s.error)}</dd>` : ""}`;
+  $("#failed tbody").innerHTML = s.skipped.map(x => `<tr><td>${x.objectID}</td><td>${esc(x.error)}</td></tr>`).join("") || `<tr><td colspan=2 style="color:var(--ink-2)">none</td></tr>`;
+  $("#pause").textContent = s.paused ? "Resume" : "Pause";
+}
+$("#start").onclick = () => api(`/api/harvest?department=${$("#dept").value}&limit=${$("#limit").value}`, {method:"POST"}).then(status);
+$("#pause").onclick = () => api("/api/pause", {method:"POST"}).then(status);
+$("#stop").onclick = () => api("/api/stop", {method:"POST"}).then(status);
+$("#refresh").onclick = () => api("/api/refresh", {method:"POST"}).then(status);
+setInterval(status, 1500); status();
+
+// ---- objects -------------------------------------------------------------
+let offset = 0; const PAGE = 60;
+async function loadObjects() {
+  const p = new URLSearchParams({offset, limit: PAGE, q: $("#q").value, missing: $("#missing").value, images: $("#imgonly").checked ? 1 : ""});
+  const d = await api("/api/objects?" + p);
+  $("#pinfo").textContent = d.total ? `${offset + 1}–${Math.min(offset + PAGE, d.total)} of ${d.total.toLocaleString()}` : "no objects";
+  $("#grid").innerHTML = d.items.map(r => `<button class="tile" data-id="${r.objectID}" aria-label="${esc(r.title || r.objectID)}">
+    ${r.primaryImageSmall ? `<img src="${esc(r.primaryImageSmall)}" loading="lazy" alt="">` : `<div class="noimg">${esc(r.objectName || "no image")}<br>${esc(r.accessionNumber || "")}</div>`}
+    <div class="cap">${esc(r.title || r.objectName || "")}<br>${esc([r.culture, r.objectDate].filter(Boolean).join(", "))}</div></button>`).join("");
+}
+let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(() => { offset = 0; loadObjects(); }, 200); };
+$("#missing").onchange = $("#imgonly").onchange = () => { offset = 0; loadObjects(); };
+$("#prev").onclick = () => { offset = Math.max(0, offset - PAGE); loadObjects(); };
+$("#next").onclick = () => { offset += PAGE; loadObjects(); };
+$("#grid").onclick = e => { const b = e.target.closest(".tile"); if (b) openDetail(+b.dataset.id); };
+$("#dclose").onclick = () => $("#detailwrap").hidden = true;
+
+async function openDetail(id) {
+  const d = await api("/api/object/" + id);
+  const r = d.raw;
+  $("#detailwrap").hidden = false;
+  $("#dtitle").textContent = `${r.title || r.objectName || "Untitled"} · ${r.objectID}`;
+  $("#dlive").onclick = () => liveCompare(r.objectID);
+  $("#dsub").textContent = d.error || `${[r.culture, r.period, r.objectDate, r.accessionNumber].filter(Boolean).join(" · ")}`;
+  const filled = FIELDS.filter(f => d.fields?.[f]);
+  $("#dstrip").innerHTML = FIELDS.map(f => `<i class="${d.fields?.[f] ? "on" : ""}" title="${f}"></i>`).join("");
+  $("#daat tbody").innerHTML = (d.aat || []).map(a => `<tr><td>${a.field}</td><td>${esc(a.term)}</td><td>${a.uri ? `<a class="ok" href="${a.uri}" target="_blank" rel="noopener">${a.uri.split("/").pop()}</a>` : `<span class="warn">no mapping</span>`}</td></tr>`).join("") || "<tr><td style='color:var(--ink-2)'>—</td></tr>";
+  $("#dnodes").innerHTML = d.nodes ? `<dt>Triples</dt><dd>${d.triples}</dd><dt>Fields filled</dt><dd>${filled.length} / ${FIELDS.length}</dd><dt>Image nodes</dt><dd>${d.nodes.images}</dd><dt>Measurement nodes</dt><dd>${d.nodes.measurements}</dd><dt>Person nodes</dt><dd>${d.nodes.persons}</dd><dt>Subjects</dt><dd>${d.nodes.subjects}</dd>` : "";
+  const absent = FIELDS.filter(f => !d.fields?.[f]);
+  $("#dprops").innerHTML = (d.staged_properties || []).map(p => `<span>stg:${p}</span>`).join("") + absent.map(f => `<span class="miss" title="empty in the API record">${f}: empty</span>`).join("");
+  $("#draw").textContent = JSON.stringify(r, null, 2);
+  $("#dttl").textContent = d.turtle || "";
+  $("#detailwrap").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+// ---- coverage ------------------------------------------------------------
+$("#covload").onclick = async () => {
+  $("#covload").textContent = "Computing…";
+  const c = await api("/api/coverage");
+  $("#covload").textContent = "Compute";
+  const n = c.objects || 1;
+  const rows = FIELDS.map(f => [f, c.fields[f] || 0]).sort((a, b) => b[1] - a[1]);
+  $("#covfields").innerHTML = rows.map(([f, k]) => `<dt>${f}</dt><dd><div class="bar"><i style="width:${k/n*100}%"></i></div></dd><dd>${(k/n*100).toFixed(0)}%</dd>`).join("");
+  $("#covaat").innerHTML = Object.entries(c.aat).map(([f, a]) => `<div><h3>${f}</h3>
+    <p class="note">${a.mapped_objects.toLocaleString()} of ${a.objects.toLocaleString()} objects map to AAT (${a.objects ? (a.mapped_objects/a.objects*100).toFixed(0) : 0}%), ${a.distinct} distinct terms</p>
+    <table><thead><tr><th>Unmapped term</th><th>Objects</th></tr></thead><tbody>${a.unmapped.map(u => `<tr><td>${esc(u.term)}</td><td class="n">${u.count}</td></tr>`).join("") || "<tr><td colspan=2 style='color:var(--ink-2)'>all mapped</td></tr>"}</tbody></table></div>`).join("");
+};
+
+// ---- live API -------------------------------------------------------------
+const short = v => { const t = JSON.stringify(v); return t && t.length > 80 ? t.slice(0, 77) + "…" : (t ?? "—"); };
+async function liveCompare(id) {
+  if (!id) return;
+  $("#liveid").value = id;
+  document.querySelector('[data-tab="live"]').click();
+  $("#livestatus").textContent = "Fetching…"; $("#liveout").hidden = true;
+  const d = await api("/api/live/" + id);
+  if (d.error) { $("#livestatus").textContent = d.error; $("#livestatus").className = "warn"; return; }
+  $("#livestatus").textContent = `HTTP ${d.status}`; $("#livestatus").className = "ok"; $("#liveout").hidden = false;
+  if (d.cached) {
+    const n = d.cache_diff.length;
+    $("#livecache").textContent = n ? `${n} field${n === 1 ? "" : "s"} differ. Cache metadataDate ${d.cache_metadataDate || "—"}, live ${d.api_metadataDate || "—"}.` : `Identical to the cached record (metadataDate ${d.api_metadataDate || "—"}).`;
+    $("#livediff tbody").innerHTML = d.cache_diff.map(x => `<tr><td>${x.field}</td><td>${esc(short(x.api))}</td><td>${esc(short(x.cached))}</td></tr>`).join("");
+  } else {
+    $("#livecache").textContent = "Not in the cache; nothing to compare. Harvesting it would store this response.";
+    $("#livediff tbody").innerHTML = "";
+  }
+  const unk = d.model_unknown_keys, chg = d.model_changed;
+  $("#livemodelnote").innerHTML = (unk.length ? `<span class="warn">${unk.length} key${unk.length === 1 ? "" : "s"} the model has no field for: ${unk.map(esc).join(", ")}</span>` : "Every API key has a model field.") + (chg.length ? ` ${chg.length} value${chg.length === 1 ? "" : "s"} changed by validation.` : " No values changed by validation.");
+  $("#livemodel tbody").innerHTML = chg.map(x => `<tr><td>${x.field}</td><td>${esc(short(x.api))}</td><td>${esc(short(x.model))}</td></tr>`).join("");
+  $("#liveunstagednote").textContent = d.unstaged.length ? `${d.unstaged.length} filled field${d.unstaged.length === 1 ? "" : "s"} left no trace in the ${d.triples} triples:` : `All filled fields appear in the ${d.triples} staged triples.`;
+  $("#liveunstaged").innerHTML = d.unstaged.map(f => `<span class="miss">${f}</span>`).join("");
+  $("#liveraw").textContent = JSON.stringify(d.api, null, 2);
+  $("#livettl").textContent = d.turtle;
+}
+$("#livego").onclick = () => liveCompare(+$("#liveid").value);
+$("#liveid").onkeydown = e => { if (e.key === "Enter") liveCompare(+$("#liveid").value); };
+
+// ---- perseus -------------------------------------------------------------
+$("#pload").onclick = async () => {
+  const d = await api("/api/perseus?path=" + encodeURIComponent($("#ppath").value));
+  if (d.error) { $("#pstats").innerHTML = `<dt class="warn">Error</dt><dd class="warn">${esc(d.error)}</dd>`; return; }
+  $("#pstats").innerHTML = `<dt>Perseus objects held by the Met</dt><dd>${d.perseus_met_objects}</dd><dt>Matched in cache</dt><dd class="ok">${d.matched}</dd><dt>Unmatched</dt><dd class="${d.unmatched.length ? "warn" : ""}">${d.unmatched.length}</dd>`;
+  $("#pmatch tbody").innerHTML = d.sample.map(m => `<tr><td>${esc(m.accession)}</td><td><a href="https://www.metmuseum.org/art/collection/search/${m.objectID}" target="_blank" rel="noopener">${m.objectID}</a></td></tr>`).join("");
+  $("#punm").innerHTML = d.unmatched.map(a => `<span class="miss">${esc(a)}</span>`).join("") || "<span>none</span>";
+};
+
+// ---- browser-only controls ----------------------------------------------
+window.__maxRate = 4;
+$("#maxrate").oninput = () => window.__maxRate = +$("#maxrate").value || 4;
+const loadInto = async files => {
+  if (!files.length) return;
+  $("#loadmsg").textContent = `Reading ${files.length.toLocaleString()} files…`;
+  const r = await STATIC.loadFiles([...files].filter(f => /\.(json|jsonl|ndjson)$/i.test(f.name)));
+  $("#loadmsg").textContent = `Loaded ${r.added.toLocaleString()} records${r.bad ? `; skipped ${r.bad} entries that were not Met object records` : ""}.`;
+  status();
+};
+$("#loaddir").onchange = e => { loadInto(e.target.files); e.target.value = ""; };
+$("#loadfiles").onchange = e => { loadInto(e.target.files); e.target.value = ""; };
+$("#ppath").onchange = e => { window.__perseusFile = e.target.files[0]; $("#pfile").textContent = window.__perseusFile ? window.__perseusFile.name : ""; };
+</script>
+</body>
+</html>

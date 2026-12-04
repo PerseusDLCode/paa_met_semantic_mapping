@@ -3,7 +3,7 @@ Writes out/summary.json (aggregates) and out/objects.json (one row per object)."
 import collections, json, re, os
 import numpy as np
 import pandas as pd
-from common import load, attributions, split, norm  # also puts the repo root on sys.path
+from common import load, attributions, norm  # also puts the repo root on sys.path
 from met_harvester import aat  # verbatim copy of paa_graph_kb/vocabularies/aat_mappings.py
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
