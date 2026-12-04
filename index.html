@@ -119,10 +119,20 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
 .btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#fff!important}
 .frieze input,.frieze select{background:var(--panel)!important;border:1px solid var(--line)}
 @media(max-width:600px){.sitebar .sb-in{gap:6px 16px}.sitebar nav{gap:4px 14px}}
+
+nav.secnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)!important}
+nav.secnav .in{max-width:1240px;margin:auto;display:flex;gap:4px 24px;padding:0 max(5vw,16px)!important;overflow-x:auto;flex-wrap:nowrap}
+nav.secnav a.l{flex:none;color:var(--mute)!important;font-size:14px!important;padding:11px 0 9px!important;border-bottom:2px solid transparent!important;text-decoration:none}
+nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.l[aria-current]{color:var(--ink)!important;border-bottom-color:var(--clay)!important}
+nav.secnav a.totop{margin-left:auto}
+html{scroll-padding-top:56px}
 </style>
 </head>
 <body>
 <header class="sitebar"><div class="sb-in"><a class="sb-brand" href="index.html">Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site"><a href="index.html" aria-current="page">Overview</a><a href="docs/semantic-analysis.html">Semantic analysis</a><a href="docs/live.html">Live audit</a><a href="docs/diagnostics.html">Diagnostics</a><a href="docs/index.html">All tools</a></nav></div></header>
+<nav class="top secnav" aria-label="On this page"><div class="in">
+ <a class="l" href="#metadata">Metadata mapping</a><a class="l" href="#semantics">Semantic mapping</a><a class="l" href="#tools">Tools</a><a class="l" href="#method">Data &amp; method</a><a class="l totop" href="#top">↑ Top</a>
+</div></nav>
 <header class="hero" id="top"><div class="wrap">
  <h1>The Met's Greek and Roman Art, record by record and word by word</h1>
  <p class="lede">How the Perseus Art &amp; Archaeology graph maps the Metropolitan Museum's department 13, and what the department's own descriptions say about its <b id="hN"></b> objects. The figures below come from running the project's record model and staging code on every object.</p>
