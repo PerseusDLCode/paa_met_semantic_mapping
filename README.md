@@ -6,18 +6,22 @@ says. Runs on its own: no dependency on `paa_graph_kb`.
 
 ## The site
 
-Everything in `docs/` is a static site for GitHub Pages:
+The repository is a static website for GitHub Pages. Its front page, [`index.html`](index.html), presents the
+department in two parts: **metadata mapping** (how each Met record becomes staging triples and AAT links, for all
+33,629 objects) and **semantic mapping** (what the descriptive fields say about the objects: the anatomy of titles,
+agreement between fields, glosses, shape families, culture against period, which subjects appear together, and a map
+of the department's own vocabulary). The tools are in `docs/`:
 
 | Page | What it answers |
 |---|---|
-| [`index.html`](docs/index.html) | Landing page for the tools below |
+| [`docs/index.html`](docs/index.html) | Index of the tools below |
 | [`diagnostics.html`](docs/diagnostics.html) | What does the harvester store, and what does staging make of each record? |
 | [`semantic-analysis.html`](docs/semantic-analysis.html) | What do the department's metadata fields actually say? (all 33,629 objects, Met Open Access CSV of 30 November 2026) |
 | [`semantic-analysis.html#semantic-map`](docs/semantic-analysis.html) | Semantic map of any description field |
 | [`live.html`](docs/live.html) | The same analysis on today's API records, with images, measurements and geography |
 
-To publish: Settings → Pages → Build and deployment → Deploy from a branch → `main`, folder `/docs`.
-The site is then at `https://<owner>.github.io/<repo>/`.
+To publish: Settings → Pages → Build and deployment → Deploy from a branch → `main`, folder `/ (root)`.
+The site is then at `https://<owner>.github.io/<repo>/`, with the tools under `docs/`.
 
 **Harvester diagnostics.** Harvest a department, browse the records, open one to see the raw API record next to the
 Turtle it stages to, the AAT lookups for culture, object name, classification and medium, and its image, measurement,
@@ -75,7 +79,8 @@ diagnostics/     the diagnostics server and page, and the browser version's back
   index.html           the diagnostics page, served by server.py
   static_backend.js    browser port of server.py, the model, staging and the AAT lookup
   build_static.py      builds docs/diagnostics.html from index.html + static_backend.js
-analysis/        scripts behind the semantic analysis, and the API harvest script
+analysis/        scripts behind the front page and the semantic analysis, and the API harvest script
+index.html       the website's front page (built by analysis/build_site.py)
 docs/            the GitHub Pages site (objects.json is the semantic analysis's object list;
                  vendor/ holds N3.js for reading Turtle in the browser)
 ```
@@ -132,6 +137,16 @@ python analysis/survey.py       # analysis/out/survey.json
 
 The JSON files replace the data embedded in `docs/semantic-analysis.html` (the `id="S"` and survey blocks) and
 `docs/objects.json`.
+
+## Regenerating the front page
+
+```bash
+pip install -r analysis/requirements.txt
+export MET_CSV=/path/to/MetObjects.csv
+python analysis/analyze.py       # summary used by the front page
+python analysis/site_data.py     # metadata mapping and semantic mapping data (runs staging on every record)
+python analysis/build_site.py    # writes index.html from analysis/site_template.html
+```
 
 ## Known issues
 

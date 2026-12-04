@@ -538,7 +538,7 @@ const SM = (() => {
   function download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000) }
   function init(c) {
     cfg = c; cv = $('smCanvas'); ctx = cv.getContext('2d');
-    $('smField').innerHTML = FIELDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join(''); $('smField').value = 'name';
+    $('smField').innerHTML = FIELDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join(''); $('smField').value = FIELDS.some(f => f[0] === P.get('field')) ? P.get('field') : 'name';
     $('smBuild').onclick = build; $('smSearch').onclick = search; $('smQ').addEventListener('keydown', e => { if (e.key === 'Enter') search() });
     ['smLand', 'smRegions', 'smColor'].forEach(id => $(id).addEventListener('change', draw));
     $('smFit').onclick = () => { focusRegion = -1; hits = []; if (M) legend(); fit() };
