@@ -29,7 +29,8 @@ def swap(html: str, old: str, new: str) -> str:
     return html.replace(old, new, 1)
 
 
-def main() -> None:
+def build() -> str:
+    """The text of docs/diagnostics.html, built from the current sources."""
     html = (HERE / "index.html").read_text(encoding="utf-8")
     tables = {"cultures": aat.CULTURES, "materials": aat.MATERIALS, "object_types": aat.OBJECT_TYPES,
               "classifications": aat.CLASSIFICATIONS}
@@ -80,8 +81,11 @@ $("#loadfiles").onchange = e => { loadInto(e.target.files); e.target.value = "";
 $("#ppath").onchange = e => { window.__perseusFile = e.target.files[0]; $("#pfile").textContent = window.__perseusFile ? window.__perseusFile.name : ""; };
 </script>
 </body>""")
-    html = swap(html, "<script>\nconst $ = s =>", "<script>\n" + backend + "\n</script>\n<script>\nconst $ = s =>")
-    OUT.write_text(html, encoding="utf-8")
+    return swap(html, "<script>\nconst $ = s =>", "<script>\n" + backend + "\n</script>\n<script>\nconst $ = s =>")
+
+
+def main() -> None:
+    OUT.write_text(build(), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024:.0f} KB)")
 
 
