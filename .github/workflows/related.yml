@@ -57,7 +57,7 @@ jobs:
           restore-keys: related-images-
       - name: Fingerprint the images on both sides (first run is long; later runs fetch only new images)
         continue-on-error: true
-        timeout-minutes: 220
+        timeout-minutes: 125
         run: python analysis/related_images.py
       - name: Save the image fingerprint cache
         if: always()

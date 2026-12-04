@@ -116,7 +116,7 @@ def main() -> None:
                 CACHE.parent.mkdir(parents=True, exist_ok=True)
                 ks = sorted(cache)
                 np.savez(CACHE, url=np.array(ks), phash=np.array([cache[k][0] for k in ks], dtype=np.int64), clip=np.stack([cache[k][1] for k in ks]))
-            if time.time() - t0 > 3.3 * 3600:
+            if time.time() - t0 > 1.8 * 3600:
                 print("  time budget reached; the rest is fetched next run", flush=True)
                 break
 

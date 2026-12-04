@@ -274,7 +274,7 @@ def save_ocr(rec: dict, text: str) -> None:
     rec["ocr"] = True
 
 
-def ia_ocr(recs: list[dict], cap: int = 4000, budget_s: float = 2.5 * 3600) -> None:
+def ia_ocr(recs: list[dict], cap: int = 4000, budget_s: float = 60 * 60) -> None:
     """The OCR text (<identifier>_djvu.txt) of Internet Archive text items: digitized catalogues, Bulletins, sale
     catalogues. Cached between runs; capped in number, size (6 MB) and time."""
     from concurrent.futures import ThreadPoolExecutor
