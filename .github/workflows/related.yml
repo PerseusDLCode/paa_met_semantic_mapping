@@ -1,5 +1,6 @@
 # Finds candidate related records for department 13's objects in The Met's CONTENTdm digital collections, the
-# Internet Archive and the Met's journals on JSTOR (metadata via Crossref), and publishes them for docs/related.html.
+# Internet Archive and the Met's journals on JSTOR (metadata via Crossref), compares pictures where both sides have
+# them, and publishes the candidates for docs/related.html.
 # Runs monthly, by hand (Actions -> Related records -> Run workflow), and when its scripts change.
 name: Related records
 on:
@@ -8,11 +9,14 @@ on:
       limit:
         description: "Stop each source after about this many records (0 = all)"
         default: "0"
+  workflow_run:  # after a harvest, when the Met images are in the snapshot
+    workflows: ["Harvest Met records"]
+    types: [completed]
   schedule:
     - cron: "41 9 6 * *"
   push:
     branches: [main]
-    paths: [".github/workflows/related.yml", "analysis/related_sources.py", "analysis/related_match.py"]
+    paths: [".github/workflows/related.yml", "analysis/related_sources.py", "analysis/related_match.py", "analysis/related_images.py"]
 permissions:
   contents: write
 concurrency:
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   related:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,9 +34,25 @@ jobs:
       - name: Install (CPU-only PyTorch keeps this small)
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install sentence-transformers numpy requests
+          pip install sentence-transformers numpy requests pillow imagehash
       - name: Harvest CONTENTdm, Internet Archive and JSTOR (Crossref) records
         run: python analysis/related_sources.py --limit "${{ inputs.limit || '0' }}"
+      - name: Restore the image fingerprint cache
+        uses: actions/cache/restore@v4
+        with:
+          path: analysis/out/imgcache
+          key: related-images-${{ github.run_id }}
+          restore-keys: related-images-
+      - name: Fingerprint the images on both sides (first run is long; later runs fetch only new images)
+        continue-on-error: true
+        timeout-minutes: 220
+        run: python analysis/related_images.py
+      - name: Save the image fingerprint cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: analysis/out/imgcache
+          key: related-images-${{ github.run_id }}
       - name: Match them to the department's objects
         run: python analysis/related_match.py
       - name: Commit if the candidates changed

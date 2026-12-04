@@ -6,7 +6,7 @@
          hosts; JSTOR has no open search API, so their metadata comes from Crossref and each links to JSTOR
 
 Writes analysis/out/related/<source>.jsonl, one record per line:
-  {"source", "id", "title", "text", "date", "url", "collection"}
+  {"source", "id", "title", "text", "date", "url", "collection", "image" (pictures only)}
 
     python analysis/related_sources.py              # all sources
     python analysis/related_sources.py --only ia --limit 200
@@ -66,43 +66,117 @@ def clean(v) -> str:
 
 # ---------------------------------------------------------------- CONTENTdm
 CDM = "https://libmma.contentdm.oclc.org"
+BROWSER = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+           "Accept": "application/json, text/xml, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
+
+
+PICTURE = re.compile(r"photograph|image|picture|negative|lantern slide|glass plate|print|jpe?g|jp2|png|tiff?", re.I)
+
+
+def cdm_rec(alias: str, ptr, title: str, text: str, date: str, coll: str, kind: str = "") -> dict:
+    """kind: the record's type, format or file type; pictures get a thumbnail for image matching."""
+    r = {"source": "cdm", "id": f"{alias}/{ptr}", "title": title or "(untitled)", "text": text, "date": date,
+         "url": f"{CDM}/digital/collection/{alias}/id/{ptr}", "collection": coll}
+    if PICTURE.search(kind or ""):
+        r["image"] = f"{CDM}/digital/api/singleitem/collection/{alias}/id/{ptr}/thumbnail"
+    return r
+
+
+def cdm_probe() -> str:
+    """CONTENTdm sites differ in which public interface they leave open; try each and log the answers."""
+    tries = [("webservices", CDM + "/digital/bl/dmwebservices/index.php?q=dmGetCollectionList/json"),
+             ("site-api", CDM + "/digital/api/search/searchterm/greek/maxRecords/5"),
+             ("oai", CDM + "/oai/oai.php?verb=Identify")]
+    for name, url in tries:
+        for hdr in (UA, BROWSER):
+            try:
+                r = S.get(url, headers=hdr, timeout=60)
+                print(f"    probe {name} ({'browser' if hdr is BROWSER else 'plain'} agent): HTTP {r.status_code}, {r.headers.get('content-type', '')}, {r.text[:120]!r}", flush=True)
+                if r.ok and ("json" in r.headers.get("content-type", "") or "<OAI-PMH" in r.text):
+                    S.headers.update(hdr)
+                    return name
+            except requests.RequestException as e:
+                print(f"    probe {name}: {e}", flush=True)
+    return ""
 
 
 def cdm(limit: int) -> list[dict]:
-    ws = CDM + "/digital/bl/dmwebservices/index.php?q="
-    colls = get(ws + "dmGetCollectionList/json").json()
-    names = {c["secondary_alias"] if "secondary_alias" in c else c["alias"].strip("/"): c.get("name", "") for c in colls}
-    print(f"  CONTENTdm: {len(colls)} collections: " + "; ".join(f"{a} ({n})" for a, n in list(names.items())[:40]))
-    fields = "title!descri!subjec!date!creato!identi!relati!covera!type!format!source"
+    way = cdm_probe()
+    if not way:
+        raise RuntimeError("every CONTENTdm interface refused this client (see the probes above)")
+    print(f"  CONTENTdm: using {way}", flush=True)
     recs: dict[str, dict] = {}
-    for term in TERMS:
-        start, got = 1, 0
-        q = urllib.parse.quote(f"CISOSEARCHALL^{term}^all^and", safe="^")
-        while True:
-            url = ws + f"dmQuery/all/{q}/{fields}/nosort/1024/{start}/1/0/0/0/0/0/json"
-            try:
-                j = get(url).json()
-            except Exception as e:
-                print(f"    {term}: {e}", file=sys.stderr)
+    if way == "webservices":
+        ws = CDM + "/digital/bl/dmwebservices/index.php?q="
+        names = {c["alias"].strip("/"): c.get("name", "") for c in get(ws + "dmGetCollectionList/json").json()}
+        fields = "title!descri!subjec!date!creato!identi!relati!covera!type!format!source"
+        for term in TERMS:
+            start, q = 1, urllib.parse.quote(f"CISOSEARCHALL^{term}^all^and", safe="^")
+            while True:
+                try:
+                    j = get(ws + f"dmQuery/all/{q}/{fields}/nosort/1024/{start}/1/0/0/0/0/0/json").json()
+                except Exception as e:
+                    print(f"    {term}: {e}", file=sys.stderr); break
+                rows = j.get("records") or []
+                for r in rows:
+                    alias = str(r.get("collection", "")).strip("/")
+                    text = ". ".join(x for x in (clean(r.get(f)) for f in ("title", "descri", "subjec", "covera", "creato", "relati", "source", "identi")) if x)
+                    recs.setdefault(f"{alias}/{r.get('pointer')}", cdm_rec(alias, r.get("pointer"), clean(r.get("title")), text, clean(r.get("date")), names.get(alias, alias), " ".join(clean(r.get(f)) for f in ("type", "format", "filetype"))))
+                start += 1024
+                if not rows or start > int((j.get("pager") or {}).get("total") or 0):
+                    break
+            print(f"    {term!r}: {len(recs)} distinct so far", flush=True)
+            if limit and len(recs) >= limit:
                 break
-            rows = j.get("records") or []
-            for r in rows:
-                alias = str(r.get("collection", "")).strip("/")
-                key = f"{alias}/{r.get('pointer')}"
-                if key in recs:
+    elif way == "site-api":
+        for term in TERMS:
+            page = 1
+            while True:
+                try:
+                    j = get(CDM + f"/digital/api/search/searchterm/{urllib.parse.quote(term)}/maxRecords/100/page/{page}").json()
+                except Exception as e:
+                    print(f"    {term}: {e}", file=sys.stderr); break
+                items = j.get("items") or []
+                for it in items:
+                    m = re.search(r"/collection/([^/]+)/id/(\d+)", it.get("itemLink", ""))
+                    if not m:
+                        continue
+                    vals = [clean(f.get("value")) for f in it.get("metadataFields") or [] if isinstance(f, dict)]
+                    title = clean(it.get("title")) or (vals[0] if vals else "")
+                    recs.setdefault(f"{m.group(1)}/{m.group(2)}", cdm_rec(m.group(1), m.group(2), title, ". ".join(v for v in [title] + vals if v), "", clean(it.get("collectionName") or m.group(1)), clean(it.get("filetype")) + " " + " ".join(vals)))
+                tot = int(j.get("totalResults") or 0)
+                page += 1
+                if not items or (page - 1) * 100 >= min(tot, 5000):
+                    break
+            print(f"    {term!r}: {len(recs)} distinct so far", flush=True)
+            if limit and len(recs) >= limit:
+                break
+    else:  # OAI-PMH: every record in Dublin Core, kept when it mentions a Greek or Roman term
+        import xml.etree.ElementTree as ET
+        ns = {"o": "http://www.openarchives.org/OAI/2.0/", "dc": "http://purl.org/dc/elements/1.1/"}
+        pat = re.compile(r"\b(" + "|".join(re.escape(t) for t in TERMS) + r")\b", re.I)
+        params, seen = {"verb": "ListRecords", "metadataPrefix": "oai_dc"}, 0
+        while params:
+            root = ET.fromstring(get(CDM + "/oai/oai.php", params).content)
+            for rec in root.iterfind(".//o:record", ns):
+                seen += 1
+                ident = rec.findtext("o:header/o:identifier", "", ns)  # oai:libmma.contentdm.oclc.org:p15324coll10/123
+                m = re.search(r":([^:/]+)/(\d+)$", ident)
+                md = rec.find(".//o:metadata", ns)
+                if not m or md is None:
                     continue
-                text = ". ".join(x for x in (clean(r.get(f)) for f in ("title", "descri", "subjec", "covera", "creato", "relati", "source", "identi")) if x)
-                recs[key] = {"source": "cdm", "id": key, "title": clean(r.get("title")) or "(untitled)", "text": text,
-                             "date": clean(r.get("date")), "url": f"{CDM}/digital/collection/{alias}/id/{r.get('pointer')}",
-                             "collection": names.get(alias, alias)}
-            got += len(rows)
-            total = int((j.get("pager") or {}).get("total") or 0)
-            start += 1024
-            if not rows or start > total or (limit and len(recs) >= limit):
+                val = lambda k: "; ".join(clean(e.text) for e in md.iter("{%s}%s" % (ns["dc"], k)) if e.text)
+                title = val("title")
+                text = ". ".join(x for x in (title, val("description"), val("subject"), val("coverage"), val("creator"), val("relation"), val("source")) if x)
+                if pat.search(text):
+                    recs.setdefault(f"{m.group(1)}/{m.group(2)}", cdm_rec(m.group(1), m.group(2), title, text[:3000], val("date"), rec.findtext("o:header/o:setSpec", "", ns), val("type") + " " + val("format")))
+            tok = root.findtext(".//o:resumptionToken", "", ns)
+            params = {"verb": "ListRecords", "resumptionToken": tok} if tok else None
+            if seen % 10000 < 200:
+                print(f"    OAI: {seen} records read, {len(recs)} kept", flush=True)
+            if limit and len(recs) >= limit:
                 break
-        print(f"    {term!r}: {got} hits, {len(recs)} distinct so far", flush=True)
-        if limit and len(recs) >= limit:
-            break
+    print(f"  CONTENTdm: {len(recs)} records", flush=True)
     return list(recs.values())
 
 
@@ -129,6 +203,8 @@ def ia(limit: int) -> list[dict]:
             coll = it.get("collection")
             recs[i] = {"source": "ia", "id": i, "title": clean(it.get("title")) or i, "text": text, "date": clean(it.get("date"))[:10],
                        "url": f"https://archive.org/details/{i}", "collection": clean(coll if isinstance(coll, str) else (coll or [""])[0])}
+            if it.get("mediatype") == "image":
+                recs[i]["image"] = f"https://archive.org/services/img/{i}"
         print(f"  Internet Archive: {len(recs)} of {j.get('total')} items", flush=True)
         cursor = j.get("cursor")
         if not cursor or (limit and len(recs) >= limit):

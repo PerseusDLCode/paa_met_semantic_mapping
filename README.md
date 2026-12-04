@@ -66,7 +66,10 @@ Crossref, since JSTOR has no open search API). The GitHub Action [`related.yml`]
 harvests them with `analysis/related_sources.py` and matches them with `analysis/related_match.py`, using three kinds
 of evidence: the record cites the object's accession number (exact), the descriptions are close in meaning
 (all-MiniLM-L6-v2, as in the semantic map), and they share rare names (painters, sites, collectors). Descriptions
-shared by more than 25 objects count only with an accession match. Candidates are not confirmed links.
+shared by more than 25 objects count only with an accession match. Where both sides have a picture,
+`analysis/related_images.py` adds image evidence: a perceptual hash finds the same photograph and CLIP image
+embeddings measure likeness, which also finds candidates the texts miss. The Internet Archive's copies of the Met's
+own records (identifiers ending in the Met object ID) are linked as the same object. Candidates are not confirmed links.
 
 ## Running it locally
 
