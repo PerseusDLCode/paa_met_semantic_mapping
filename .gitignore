@@ -7,7 +7,7 @@ venv/
 *.egg-info/
 
 # Harvested data and local outputs
-data/
+/data/
 analysis/MetObjects.csv
 analysis/out/
 

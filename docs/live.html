@@ -180,6 +180,7 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
    <button type="button" id="start">Start</button><button type="button" id="pause" class="ghost" disabled>Pause</button><button type="button" id="stop" class="ghost" disabled>Stop</button>
   </div>
   <div class="controls">
+   <button type="button" id="loadSnap">Load published snapshot</button>
    <button type="button" id="testApi" class="ghost">Test connection</button>
    <label class="filebtn ghost">Or load records from files<input type="file" id="files" multiple accept=".json,.jsonl,.ndjson,application/json"></label>
    <span class="note" style="align-self:center">API records as JSON (one per file, as the diagnostics tool caches them), a JSON array, or JSON lines from <code>analysis/fetch_api.py</code>.</span>
@@ -187,6 +188,7 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
   <div class="progress"><i id="bar"></i></div>
   <div class="diag" id="diag" hidden></div>
   <div class="stat"><span>Saved records in this browser: <b id="savedN">…</b></span></div>
+  <p class="note" id="snapInfo"></p>
   <div class="stat" id="stat"><span>Ready.</span></div>
   <div class="meander" aria-hidden="true"></div>
   <div class="stackbar" id="hero" role="img" aria-label="Object-type lookup outcome"></div>
@@ -258,6 +260,7 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
  <div class="card"><h3>Export</h3><p>Results summary as JSON, one row per object as CSV, or every raw record as JSON lines (the same content the diagnostics tool caches).</p><div class="filters"><button type="button" id="dlSum">Summary JSON</button><button type="button" id="dlCsv">Objects CSV</button><button type="button" id="dlRaw">Raw records</button><button type="button" id="clearDb">Clear saved records</button></div><p class="note" id="dlNote"></p></div></div></section>
 <p class="note" style="margin-top:36px">Lookups use the AAT tables of paa_graph_kb's <code>vocabularies/aat_mappings.py</code> (copied verbatim, MIT). The Met Collection API is public and needs no key; keep the pace at or under the Met's stated limit of 80 requests a second.</p>
 </main>
+<script src="snapshot.js"></script>
 <script src="semantic-map.js"></script>
 <script>
 /* Field survey: compute (for live API records) and render (shared). */
@@ -342,6 +345,7 @@ function openDb(){return new Promise(res=>{try{const q=indexedDB.open(DB,1);q.on
 const tx=m=>db.transaction('rec',m).objectStore('rec');
 const dbAll=()=>new Promise(res=>{if(!db)return res([]);const q=tx('readonly').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])});
 const dbPut=r=>{if(db)try{tx('readwrite').put(r)}catch(e){}};
+const dbPutMany=rs=>{if(!db)return;try{const st=tx('readwrite');for(const r of rs)st.put(r)}catch(e){}};
 const dbCount=()=>new Promise(res=>{if(!db)return res(0);const q=tx('readonly').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)});
 // ---------- state
 const R=new Map(),D=new Map(),ERR=[];let run=null,listTotal=0,targetN=0;
@@ -410,7 +414,7 @@ function explain(e){const d=$('diag'),framed=(()=>{try{return window.top!==windo
  causes.push('<b>The Met\'s server refused a request coming from this web page.</b> Browsers only let a page read another site\'s data when that site allows it, and the Met\'s API may not allow it, or its bot protection may block it. Your browser\'s console (F12) shows a message naming "CORS" if this is the cause.');
  causes.push('<b>A network filter</b> (a firewall, VPN or content blocker) is blocking <code>collectionapi.metmuseum.org</code>.');
  d.innerHTML=`<b>The request failed before any data came back</b> <span class="note">(${esc(e&&e.message||e)})</span>. Likely causes, most likely first:<ul>${causes.map(c=>`<li>${c}</li>`).join('')}</ul>
- <p style="margin-top:8px">The analysis does not need this page to fetch anything. Harvest the records with <code>python analysis/fetch_api.py</code> from the repo (a script is not subject to the browser's cross-site rules), or point it at the diagnostics tool's cache, then use <b>Or load records from files</b>.${local?'':' Press <b>Test connection</b> to see which request fails.'}</p>`;d.hidden=false}
+ <p style="margin-top:8px"><b>Press Load published snapshot</b> to analyse the whole department as harvested for this site by a scheduled GitHub Action; no request to the Met is needed.</p><p style="margin-top:8px">The analysis does not need this page to fetch anything. Harvest the records with <code>python analysis/fetch_api.py</code> from the repo (a script is not subject to the browser's cross-site rules), or point it at the diagnostics tool's cache, then use <b>Or load records from files</b>.${local?'':' Press <b>Test connection</b> to see which request fails.'}</p>`;d.hidden=false}
 $('testApi').onclick=async()=>{const d=$('diag');d.hidden=false;d.innerHTML='Testing…';const out=[];
  const probe=async(label,url)=>{const t=performance.now();try{const r=await fetch(url,{cache:'no-store'});let ok=r.ok,n='';if(ok){const j=await r.json();n=j.objectID?`object ${j.objectID}: ${j.title||''}`:`${fmt((j.objectIDs||[]).length)} IDs`}out.push(`<li>${label}: <b>${ok?'OK':'HTTP '+r.status}</b> in ${Math.round(performance.now()-t)} ms ${esc(n)}</li>`)}catch(e){out.push(`<li>${label}: <b>failed</b>: ${esc(e.message)}</li>`)}};
  await probe('One object (/objects/247173)',API+'/objects/247173');await probe('Department list (/objects?departmentIds=13)',API+'/objects?departmentIds=13');
@@ -552,7 +556,15 @@ const show=()=>{const h=(location.hash||'#overview').slice(1),id=T.some(t=>t[0]=
 const svGo=()=>{if(!R.size){$('svList').innerHTML='<div class="empty">Start a run to survey the fields.</div>';return}SV.render($('svList'),SV.compute([...R.values()]),$('svQ'))};$('svQ').addEventListener('input',svGo);$('svMode').addEventListener('change',svGo);SM.init({emptyText:'No records yet: start a run first, or load saved records.',getRecords:async()=>[...R.values()].map(r=>({id:r.objectID,title:r.title,name:r.objectName,medium:r.medium,culture:r.culture,period:r.period,date:r.objectDate,cls:r.classification,tags:(r.tags||[]).map(t=>t&&t.term).filter(Boolean),prefix:r.artistPrefix,artist:r.artistDisplayName})),
  onBrowse:t=>{$('q').value=t;location.hash='#browse';setTimeout(()=>{page=0;applyF()},60)}});
 addEventListener('hashchange',show);show();
-(async()=>{await openDb();const saved=await dbAll();saved.forEach(r=>{R.set(r.objectID,r);D.set(r.objectID,derive(r))});$('savedN').textContent=fmt(saved.length);if(saved.length)analyse();
+const loadSnap=async auto=>{const m=await MetSnapshot.info(13);
+ if(!m){$('snapInfo').textContent='No published snapshot yet: it appears after the Harvest Met records GitHub Action has run.';if(!auto)setStat('No published snapshot yet.');return}
+ $('snapInfo').textContent=`Published snapshot: ${fmt(m.records)} records of department 13, harvested ${m.harvested} by the site's GitHub Action.`;
+ if(auto&&R.size)return;$('loadSnap').disabled=true;
+ try{await MetSnapshot.load(13,rs=>{for(const r of rs){R.set(r.objectID,r);D.set(r.objectID,derive(r))}dbPutMany(rs)},(d,t)=>setStat(`Loading the published snapshot: ${fmt(d)} of ${fmt(t)} records…`));
+  $('diag').hidden=true;$('savedN').textContent=fmt(R.size);analyse();setStat(`Loaded the published snapshot: ${fmt(m.records)} records, harvested ${m.harvested}. ${fmt(R.size)} records in this browser.`)}
+ catch(e){setStat('Could not load the snapshot: '+e.message)}finally{$('loadSnap').disabled=false}};
+$('loadSnap').onclick=()=>loadSnap(false);
+(async()=>{await openDb();const saved=await dbAll();saved.forEach(r=>{R.set(r.objectID,r);D.set(r.objectID,derive(r))});$('savedN').textContent=fmt(saved.length);if(saved.length)analyse();loadSnap(true);
  if(API!=='https://collectionapi.metmuseum.org/public/collection/v1')setStat('Using API at '+API);})();
 }
 </script>

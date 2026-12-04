@@ -48,6 +48,15 @@ instead. The map's code is shared by both pages in `docs/semantic-map.js`.
 records between visits (shared with the diagnostics page). If the Met refuses requests made from other websites,
 **Test connection** shows which request fails, and records can be loaded from files instead (see below).
 
+## Published records (no browser harvest needed)
+
+The Met's API refuses requests made by web pages on other sites, so the browser pages cannot harvest reliably. The
+GitHub Action [`harvest.yml`](.github/workflows/harvest.yml) harvests department 13 with `analysis/fetch_api.py`
+(monthly, by hand from the Actions tab, and whenever the workflow file changes), keeps its per-object cache between
+runs so an interrupted harvest resumes, and publishes the records with the site in `docs/data/dept13/` (gzipped
+parts and `manifest.json`, written by `analysis/publish_snapshot.py`). The live audit and the diagnostics page load
+this snapshot by themselves when the browser has no records yet, or with **Load published snapshot**.
+
 ## Running it locally
 
 The reference diagnostics server reads the harvester's cache on disk and has none of the browser's limits.

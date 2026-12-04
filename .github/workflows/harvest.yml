@@ -1,0 +1,77 @@
+# Harvests Met department 13 from the Collection API and publishes the records with the website
+# (docs/data/dept13/), because the Met refuses requests made by web pages on other sites.
+# Runs monthly, by hand (Actions -> Harvest Met records -> Run workflow), and when this file changes.
+# The per-object cache is kept between runs, so a run that stops early resumes where it left off.
+name: Harvest Met records
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Stop after this many objects (0 = all)"
+        default: "0"
+  schedule:
+    - cron: "17 7 3 * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/harvest.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: harvest
+  cancel-in-progress: false
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pydantic
+      - name: Restore the per-object cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/met/objects
+          key: met-objects-${{ github.run_id }}
+          restore-keys: met-objects-
+      - name: Harvest (about 2-3 hours for the whole department)
+        id: harvest
+        continue-on-error: true
+        timeout-minutes: 320
+        run: python analysis/fetch_api.py --department 13 --rate 4 --limit "${{ inputs.limit || '0' }}"
+      - name: Save the per-object cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/met/objects
+          key: met-objects-${{ github.run_id }}
+      - name: Rebuild the JSON-lines file from the cache if the harvest stopped early
+        if: steps.harvest.outcome != 'success'
+        run: |
+          mkdir -p analysis/out
+          python - <<'PY'
+          import json, pathlib
+          out = pathlib.Path("analysis/out/met_dept13.jsonl")
+          files = sorted(pathlib.Path("data/met/objects").glob("*.json"))
+          with out.open("w", encoding="utf-8") as f:
+              for p in files:
+                  try:
+                      r = json.loads(p.read_text(encoding="utf-8"))
+                  except Exception:
+                      continue
+                  if isinstance(r, dict) and r.get("objectID") is not None and r.get("department") == "Greek and Roman Art":
+                      f.write(json.dumps(r, ensure_ascii=False) + "\n")
+          print("records from cache:", sum(1 for _ in out.open(encoding="utf-8")))
+          PY
+      - name: Publish with the website
+        run: python analysis/publish_snapshot.py --department 13
+      - name: Commit if the records changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/dept13
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Publish Met department 13 records ($(jq .records docs/data/dept13/manifest.json) objects)"
+          git pull --rebase origin main
+          git push

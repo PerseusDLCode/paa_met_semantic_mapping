@@ -253,6 +253,7 @@ const STATIC = (() => {
   const store = m => db.transaction('rec', m).objectStore('rec');
   function reload() { return new Promise(res => { if (!db) return res(records.size); const q = store('readonly').getAll(); q.onsuccess = () => { records.clear(); q.result.forEach(r => records.set(r.objectID, r)); res(records.size) }; q.onerror = () => res(records.size) }) }
   const save = r => { records.set(r.objectID, r); if (db) try { store('readwrite').put(r) } catch (e) {} };
+  function saveMany(arr) { let st = null; if (db) try { st = store('readwrite') } catch (e) {} for (const r of arr) { if (!obj(r) || r.objectID == null) continue; records.set(r.objectID, r); if (st) try { st.put(r) } catch (e) {} } return records.size }
   const ready = openDb().then(reload);
   async function loadFiles(files) {
     let added = 0, bad = 0;
@@ -303,7 +304,7 @@ const STATIC = (() => {
             } catch (e) {
               if (e instanceof Refused) {
                 streak = 0; failStreak++; H.rate = Math.max(.5, H.rate / 2); H.coolUntil = performance.now() + cool; cool = Math.min(120000, cool * 2); H.note = 'last refusal: ' + e.message;
-                if (!fetchedAny && failStreak >= 8) { stopFlag = true; H.error = `${failStreak} object requests in a row were refused (${e.message}). Harvest with analysis/fetch_api.py and load the file instead.`; return }
+                if (!fetchedAny && failStreak >= 8) { stopFlag = true; H.error = `${failStreak} object requests in a row were refused (${e.message}). Press "Load published snapshot" instead.`; return }
                 const n = (tries.get(id) || 0) + 1; tries.set(id, n); if (n <= 3) { retry.push(id); continue }
               }
               H.failed++; H.done++; if (H.skipped.length < 200) H.skipped.push({ objectID: id, error: String(e.message).slice(0, 200) });
@@ -311,7 +312,7 @@ const STATIC = (() => {
           }
         };
         await Promise.all([0, 1, 2].map(worker));
-      } catch (e) { H.error = e.message } finally { H.running = false }
+      } catch (e) { H.error = e.message + (e instanceof Refused || /refused/i.test(e.message) ? ' The Met does not accept requests from this page: press "Load published snapshot" to use the records harvested for the site.' : '') } finally { H.running = false }
     })();
     return true;
   }
@@ -349,5 +350,5 @@ const STATIC = (() => {
     return json({ error: 'unknown endpoint' }, 404);
   }
   const api = (p, opt) => route(p, opt).then(r => r.d);
-  return { api, loadFiles, reload, validate, stage, turtle, objectDetail, liveCompare, coverage, aatUri, perseus, records };
+  return { api, loadFiles, saveMany, ready, reload, validate, stage, turtle, objectDetail, liveCompare, coverage, aatUri, perseus, records };
 })();

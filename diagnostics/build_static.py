@@ -55,12 +55,14 @@ def build() -> str:
                 'checks are a JavaScript port of the repo\'s Python code. For the reference behaviour, run '
                 '<code>python diagnostics/server.py</code> locally.</p>\n')
     html = swap(html, """<p class="note">Uses the repo's <code>MetClient</code> with its JSON cache, so records already fetched are read from disk and only new ids hit the API. Start with a small limit to see what comes back.</p>""",
-                """<p class="note">Fetches records from the Met Collection API in your browser, pacing itself to what the Met accepts, and keeps them in this browser, so records already fetched are not requested again. Start with a small limit to see what comes back. If the Met refuses requests from this page, load records instead: pick the diagnostics cache folder (<code>data/met/objects</code>) or a JSON-lines file from <code>analysis/fetch_api.py</code>.</p>""")
+                """<p class="note">Fetches records from the Met Collection API in your browser, pacing itself to what the Met accepts, and keeps them in this browser, so records already fetched are not requested again. Start with a small limit to see what comes back. The Met refuses requests from most web pages, so the site also publishes the whole department, harvested by a scheduled GitHub Action: <b>Load published snapshot</b> loads it (it loads by itself when this browser has no records yet). You can also load the diagnostics cache folder (<code>data/met/objects</code>) or a JSON-lines file from <code>analysis/fetch_api.py</code>.</p>
+<p class="note" id="snapinfo"></p>""")
     html = swap(html, """    <button class="act" id="refresh">Re-index cache</button>""",
                 """    <label>Max requests / second <input id="maxrate" type="number" value="4" min="0.5" max="70" step="0.5" style="width:5rem"></label>
     <button class="act" id="refresh">Reload saved records</button>
   </div>
   <div class="row">
+    <button class="act primary" id="loadsnap">Load published snapshot</button>
     <label class="filebtn">Load cache folder<input id="loaddir" type="file" webkitdirectory multiple></label>
     <label class="filebtn">Load record files<input id="loadfiles" type="file" multiple accept=".json,.jsonl,.ndjson,application/json"></label>
     <span id="loadmsg" class="note"></span>""")
@@ -81,10 +83,24 @@ const loadInto = async files => {
 };
 $("#loaddir").onchange = e => { loadInto(e.target.files); e.target.value = ""; };
 $("#loadfiles").onchange = e => { loadInto(e.target.files); e.target.value = ""; };
+const loadSnap = async auto => {
+  const m = await MetSnapshot.info(13);
+  if (!m) { $("#snapinfo").textContent = "No published snapshot yet: it appears after the Harvest Met records GitHub Action has run."; return; }
+  $("#snapinfo").textContent = `Published snapshot: ${m.records.toLocaleString()} records, harvested ${m.harvested}.`;
+  if (auto && STATIC.records.size) return;
+  $("#loadsnap").disabled = true;
+  try {
+    await MetSnapshot.load(13, recs => STATIC.saveMany(recs), (d, t) => { $("#loadmsg").textContent = `Loading the published snapshot: ${d.toLocaleString()} of ${t.toLocaleString()} records…`; });
+    $("#loadmsg").textContent = `Loaded the published snapshot: ${m.records.toLocaleString()} records (harvested ${m.harvested}).`;
+  } catch (e) { $("#loadmsg").textContent = "Could not load the snapshot: " + e.message; }
+  finally { $("#loadsnap").disabled = false; status(); }
+};
+$("#loadsnap").onclick = () => loadSnap(false);
+STATIC.ready.then(() => loadSnap(true));
 $("#ppath").onchange = e => { window.__perseusFile = e.target.files[0]; $("#pfile").textContent = window.__perseusFile ? window.__perseusFile.name : ""; };
 </script>
 </body>""")
-    return swap(html, "<script>\nconst $ = s =>", "<script>\n" + backend + "\n</script>\n<script>\nconst $ = s =>")
+    return swap(html, "<script>\nconst $ = s =>", '<script src="snapshot.js"></script>\n<script>\n' + backend + "\n</script>\n<script>\nconst $ = s =>")
 
 
 def main() -> None:
