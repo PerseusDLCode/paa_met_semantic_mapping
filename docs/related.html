@@ -11,10 +11,10 @@
    PICTURE: the three tools as panels in the band, each saying what question it answers.
    COLOUR and TYPE: black glaze, terracotta, ochre; Marcellus headings, Plex body, as on the tool pages.
    LAYOUT: black band with title and the three panels; below it, how the pieces fit and how to run them locally. */
-:root{color-scheme:light;
---bg:light-dark(#fbf8f1,#000000);--panel:light-dark(#ffffff,#0c0b0a);--ink:light-dark(#3b3b3b,#ece6da);--mute:light-dark(#655d55,#a39888);--head:light-dark(#675647,#e3bd90);
---line:light-dark(#e6dfd0,#2a2622);--clay:light-dark(#1f6b5b,#44b39a);--ochre:light-dark(#ac7845,#d9a86c);--right:light-dark(#35261e,#ece6da);
---soft:light-dark(#f3eee3,#15130f);--none:light-dark(#e6e0d4,#2f2a24);
+:root{color-scheme:dark;
+--bg:light-dark(#fbf8f1,#262626);--panel:light-dark(#ffffff,#2f2f2f);--ink:light-dark(#3b3b3b,#ecebe8);--mute:light-dark(#655d55,#b8b2aa);--head:light-dark(#675647,#e3bd90);
+--line:light-dark(#e6dfd0,#454340);--clay:light-dark(#1f6b5b,#4fc1a6);--ochre:light-dark(#ac7845,#e0b072);--right:light-dark(#35261e,#ecebe8);
+--soft:light-dark(#f3eee3,#363533);--none:light-dark(#e6e0d4,#4b4946);
 --glaze:var(--bg);--glazeInk:var(--ink);--bone:var(--ink);--terra:var(--clay);
 --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -71,7 +71,7 @@ nav .scroll a{border-bottom-width:2px}nav .scroll a[aria-current]{border-color:v
 .tool .q{color:var(--ink)!important;font-weight:500}
 .tool h3{font-family:var(--serif)!important;font-weight:400;font-size:21px}
 button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.banner,pre{border-radius:2px!important}
-.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#fff!important}
+.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#10201c!important}
 .frieze input,.frieze select{background:var(--panel)!important;border:1px solid var(--line)}
 @media(max-width:600px){.sitebar .sb-in{gap:6px 16px}.sitebar nav{gap:4px 14px}}
 
@@ -82,7 +82,7 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
 .rmain{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 40px;display:flex;flex-direction:column;gap:16px}
 .rhow{display:flex;flex-direction:column;gap:10px}.rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}.rcols p{font-size:15px;max-width:none}
 .rbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.rbar input[type=search]{flex:1 1 320px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
-.rseg{display:flex}.rseg button{padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer;font:inherit}.rseg button+button{border-left:0}.rseg button[aria-pressed=true]{background:var(--clay);color:#fff;border-color:var(--clay)}
+.rseg{display:flex}.rseg button{padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer;font:inherit}.rseg button+button{border-left:0}.rseg button[aria-pressed=true]{background:var(--clay);color:#10201c;border-color:var(--clay)}
 .rfil{font-size:14px;color:var(--mute)}.rlab{display:inline-flex;align-items:center;gap:8px}
 .rchip{display:inline-flex;align-items:center;gap:7px;margin-right:6px;padding:5px 11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;font-size:13.5px}.rchip[aria-pressed=false]{opacity:.45}.rchip i,.rdot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:0}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
@@ -96,9 +96,17 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
 .rdetail h3{font:400 24px/1.2 var(--serif)!important;color:var(--head)}.rlinks{display:flex;gap:16px;flex-wrap:wrap;font-size:14.5px}
 .rh4{margin:12px 0 2px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;color:var(--ink)}
 .rcand{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:4px}.rcand a{font-weight:500}.rcand .rm{font-size:13px;color:var(--mute)}
-.rwhy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}.rev{padding:1px 8px;background:var(--soft);color:var(--ink)}.rev.acc{background:var(--clay);color:#fff}.rev.nm{font-style:italic}
-.rsnip{font-size:13.5px;color:var(--mute);max-width:none}.rcand.wimg{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start}.rthumb{width:72px;height:72px;object-fit:cover;background:var(--soft)}.rhero{max-width:100%;max-height:260px;object-fit:contain;align-self:flex-start;background:var(--soft)}.rev.img{background:var(--ochre);color:#fff}.rempty{padding:22px;color:var(--mute)}
+.rwhy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}.rev{padding:1px 8px;background:var(--soft);color:var(--ink)}.rev.acc{background:var(--clay);color:#10201c;font-weight:600}.rev.nm{font-style:italic}
+.rsnip{font-size:13.5px;color:var(--mute);max-width:none}.rcand.wimg{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start}.rthumb{width:72px;height:72px;object-fit:cover;background:var(--soft)}.rhero{max-width:100%;max-height:260px;object-fit:contain;align-self:flex-start;background:var(--soft)}.rev.img{background:var(--ochre);color:#2a1d0c}.rempty{padding:22px;color:var(--mute)}
 .rfoot{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}.rfoot p{max-width:none}
+.rk{font:600 15px var(--sans)!important;color:var(--ink)!important;margin-top:6px}
+.ritem{grid-template-columns:1fr auto;grid-template-areas:"t s" "m s"}.ritem .rs{grid-area:s}
+.rconf{font-size:13px;color:var(--mute)}.rconf b{color:var(--ink);font-weight:600}
+.rcand{display:block!important}.rcand.wimg{display:flex!important;gap:12px;align-items:flex-start}.rcand.wimg>.rthumb{flex:none}.rcand>div{flex:1}.rcand>div{min-width:0;width:100%}.rcand a{display:inline-block;margin-top:2px}.rparts span{white-space:nowrap}.rpass{max-width:none}
+.rtop{margin-bottom:2px}.rparts{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:12.5px;color:var(--mute);margin:4px 0}.rp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.rlbl{width:100%;font-size:12px}
+.rna{color:var(--mute)}.rparts .rscore{width:46px;margin-right:2px}
+.rpass{margin:6px 0 2px;padding:8px 12px;border-left:3px solid var(--clay);background:var(--soft);font-size:13.5px;line-height:1.5;color:var(--ink)}.rsmall{font-size:13px}
+
 @media(max-width:900px){.rgrid{grid-template-columns:1fr}.rdetail{position:static;max-height:none}}
 </style>
 </head>
@@ -107,19 +115,25 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
 <header class="band">
  <div class="wrap">
   <h1>Related records in The Met's libraries, the Internet Archive and JSTOR</h1>
-  <p class="lede">Candidate records that may document the department's objects: digitized catalogues, photographs and archives in The Met's Watson Library collections on CONTENTdm, Met records and publications on the Internet Archive, and articles in the Met's journals on JSTOR. Each candidate says why it was found, and none is confirmed: check before linking.</p>
+  <p class="lede">Records that document or may document the department's objects: digitized catalogues, photographs and archives in The Met's Watson Library collections on CONTENTdm, Met records and publications on the Internet Archive, and articles in the Met's journals on JSTOR. Exact matches (the Met object ID or accession number is cited) come first; every other candidate carries a confidence score built from metadata, full text and image evidence. Check scored candidates before linking.</p>
   <div class="rfigs" id="figs"></div>
  </div>
 </header>
 <main class="rmain">
  <section class="rhow"><h2>How candidates are found</h2>
+  <h3 class="rk">1. Exact matches, listed first</h3>
   <div class="rcols">
-   <p><b>Same object.</b> The Internet Archive holds copies of The Met's own object records and images; their identifiers end in the Met object ID, so they are matched exactly.</p>
-   <p><b>Accession cited.</b> The external record quotes the object's Met accession number, such as 74.51.838. This is the strongest evidence, and it is matched exactly.</p>
-   <p><b>Close in meaning.</b> The object's description (title, object name, culture, period, date, medium, maker and subject tags) and the record's title, description and subjects are close in meaning, judged by the same language model as the semantic map (MiniLM).</p>
-   <p><b>Shared names.</b> Both use rare words, such as a painter, site, collector or mythological figure, that appear on few of the department's objects.</p>
-   <p><b>Images.</b> When both have a picture (the Met's image of the object; a CONTENTdm photograph or an Internet Archive image), a perceptual hash finds the same photograph, and CLIP image embeddings measure how alike they look. A very close picture makes a candidate even when the texts say little.</p>
+   <p><b>Object ID.</b> The record is a copy of the object's own Met record: the Internet Archive's Met gallery items end their identifiers with the Met object ID.</p>
+   <p><b>Accession number in the metadata.</b> The record's title, description or subjects quote the object's accession number, such as 74.51.838.</p>
+   <p><b>Accession number in the full text.</b> The OCR text of a digitized catalogue, Bulletin or sale catalogue quotes it; the passage is shown so you can check it.</p>
   </div>
+  <h3 class="rk">2. Everything else: a confidence score from the evidence the pair has</h3>
+  <div class="rcols">
+   <p><b>Metadata</b> (weight 0.5). How close the two descriptions are in meaning (MiniLM, as in the semantic map), plus rare names they share: painters, sites, collectors, mythological figures.</p>
+   <p><b>Full text</b> (weight 0.2). The best passage of the record's OCR text for this object: its rare names and title in one place.</p>
+   <p><b>Image</b> (weight 0.3). When both have a picture: 1 for the same photograph (perceptual hash), otherwise how alike they look (CLIP). A very close picture makes a candidate even when the texts say little.</p>
+  </div>
+  <p class="note">Confidence is the weighted mean of the parts that can be measured; a record without full text or without a picture is scored on what it has, not marked down for what it lacks.</p>
   <p class="note" id="method"></p>
  </section>
  <div class="rbar">
@@ -128,8 +142,8 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
  </div>
  <div class="rbar rfil">
   <span class="rlab">Sources</span><span id="srcs"></span>
-  <label class="rlab">Minimum score <input id="min" type="range" min="0.5" max="1" step="0.01" value="0.6"> <b id="minv">0.60</b></label>
-  <label class="rlab"><input id="acconly" type="checkbox"> Exact evidence only</label>
+  <label class="rlab">Minimum confidence <input id="min" type="range" min="0.45" max="1" step="0.01" value="0.55"> <b id="minv">0.55</b></label>
+  <label class="rlab"><input id="acconly" type="checkbox"> Exact matches only</label>
  </div>
  <div class="rgrid">
   <div><div class="rpager"><span class="note" id="count"></span><span><button type="button" id="prev">Previous</button> <button type="button" id="next">Next</button></span></div><div class="rlist" id="list"></div></div>
@@ -141,7 +155,9 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
-const SRC={cdm:{name:'The Met on CONTENTdm',short:'CONTENTdm',col:'var(--clay)'},ia:{name:'Internet Archive',short:'Internet Archive',col:'var(--ochre)'},jstor:{name:'JSTOR (Met journals)',short:'JSTOR',col:'#675647'}};
+const SRC={cdm:{name:'The Met on CONTENTdm',short:'CONTENTdm',col:'var(--clay)'},ia:{name:'Internet Archive',short:'Internet Archive',col:'var(--ochre)'},jstor:{name:'JSTOR (Met journals)',short:'JSTOR',col:'#b89580'}};
+const EXACT={1:'Exact: object ID',2:'Exact: accession in metadata',3:'Exact: accession in full text'};
+// link row: [objectID, external, confidence, exact, metadata, fullText, image, photoHashDistance, names, passage]
 let D=null,M=null,view='obj',page=0,sel=null;const on=new Set(Object.keys(SRC));
 async function gz(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);const b=new Uint8Array(await r.arrayBuffer());
  if(b[0]!==0x1f||b[1]!==0x8b)return JSON.parse(new TextDecoder().decode(b));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
@@ -150,41 +166,47 @@ async function load(){
  if(!M){$('figs').innerHTML='';$('list').innerHTML='<div class="rempty">No candidates published yet. They appear after the <b>Related records</b> GitHub Action has run (Actions tab of the repository).</div>';$('count').textContent='';return}
  $('list').innerHTML='<div class="rempty">Loading candidates…</div>';
  D=await gz('data/related/related.json.gz');
+ if(D.links.length&&D.links[0].length<10){$('list').innerHTML='<div class="rempty">The published candidates are from an older build; they are rebuilt by the next run of the Related records Action.</div>';return}
  D.byObj=new Map();D.byExt=new Map();
  D.links.forEach(l=>{(D.byObj.get(l[0])||D.byObj.set(l[0],[]).get(l[0])).push(l);(D.byExt.get(l[1])||D.byExt.set(l[1],[]).get(l[1])).push(l)});
- const h=M.harvested||{};
- $('figs').innerHTML=[[fmt(M.objects_with_candidates),'Met objects with at least one candidate'],[fmt(M.links),'candidate links'],[fmt(M.accession_links),'cite the object\'s accession number'],[fmt(M.copy_links||0),'are the Met\'s own record of the object on the Internet Archive'],[fmt(M.image_links||0),'compared by image'+(M.same_photo_links?`, ${fmt(M.same_photo_links)} the same photograph`:'')],
-  ...Object.keys(SRC).map(s=>[fmt((M.external_with_candidates||{})[s]||0),`${SRC[s].short} records matched, of ${fmt(h[s]||0)} harvested`])].map(([b,t])=>`<div><b>${b}</b><span>${esc(t)}</span></div>`).join('');
- $('method').textContent=`Built ${M.built} with ${M.model.split('/').pop()}. Shown: links scoring at least ${M.thresholds.min_score}; descriptions shared by more than ${M.thresholds.generic_over} objects count only when the accession is cited.`;
+ const h=M.harvested||{},x=M.exact||{};
+ $('figs').innerHTML=[[fmt(M.objects_with_exact||0),'Met objects with an exact match'],[fmt(x['object ID']||0),'exact by object ID'],[fmt((x['accession in metadata']||0)+(x['accession in full text']||0)),`exact by accession number (${fmt(x['accession in full text']||0)} in full text)`],
+  [fmt(M.scored||0),'scored candidates'],[fmt(M.with_image_evidence||0),'compared by image'+(M.same_photograph?`, ${fmt(M.same_photograph)} the same photograph`:'')],
+  ...Object.keys(SRC).map(s=>[fmt((M.external_with_candidates||{})[s]||0),`${SRC[s].short} records linked, of ${fmt(h[s]||0)} harvested`])].map(([b,t])=>`<div><b>${b}</b><span>${esc(t)}</span></div>`).join('');
+ $('method').textContent=`Built ${M.built} with ${M.model.split('/').pop()}; ${fmt(M.with_full_text||0)} records read in full text, ${fmt(M.with_picture||0)} with a picture. Scored candidates below confidence ${M.thresholds.min_confidence} are not kept; descriptions shared by more than ${M.thresholds.generic_over} objects count only through an exact match or a picture.`;
  $('srcs').innerHTML=Object.entries(SRC).map(([k,s])=>`<button type="button" class="rchip" data-s="${k}" aria-pressed="true"><i style="background:${s.col}"></i>${s.short}</button>`).join('');
  render();
 }
-const keep=l=>on.has(D.external[l[1]].source)&&l[2]>=+$('min').value&&(!$('acconly').checked||l[5]);
-function rows(){const q=$('q').value.trim().toLowerCase();
- if(view==='obj'){const out=[];for(const [id,ls] of D.byObj){const k=ls.filter(keep);if(!k.length)continue;const o=D.objects[id]||['','',''];
-   if(q&&!(o[0].toLowerCase().includes(q)||o[1].toLowerCase().includes(q)||o[2].toLowerCase().includes(q)||k.some(l=>D.external[l[1]].title.toLowerCase().includes(q))))continue;
-   out.push({id,ls:k,best:Math.max(...k.map(l=>l[2]))})}return out.sort((a,b)=>b.best-a.best||b.ls.length-a.ls.length)}
- const out=[];for(const [ei,ls] of D.byExt){const k=ls.filter(keep);if(!k.length)continue;const e=D.external[ei];
-  if(q&&!(e.title.toLowerCase().includes(q)||e.text.toLowerCase().includes(q)||k.some(l=>(D.objects[l[0]]||['',''])[1].toLowerCase().includes(q)||(D.objects[l[0]]||[''])[0].toLowerCase().includes(q))))continue;
-  out.push({id:ei,ls:k,best:Math.max(...k.map(l=>l[2]))})}return out.sort((a,b)=>b.best-a.best||b.ls.length-a.ls.length)}
-const bar=s=>`<span class="rscore" title="score ${s.toFixed(2)}"><i style="width:${Math.round(Math.max(0,(s-.5)/.5)*100)}%"></i></span><span class="mono">${s.toFixed(2)}</span>`;
-const why=l=>[l[7]!=null&&l[7]<=8?'<span class="rev acc">same photograph</span>':'',l[5]===3?'<span class="rev img">found by image</span>':'',l[6]!=null?`<span class="rev img">image ${l[6].toFixed(2)}</span>`:'',l[5]===2?'<span class="rev acc">same object: the Met\'s own record</span>':l[5]===1?'<span class="rev acc">accession cited</span>':'',(l[5]===3&&l[3]<.4)?'':`<span class="rev">meaning ${l[3].toFixed(2)}</span>`,...(l[4]||[]).slice(0,4).map(w=>`<span class="rev nm">${esc(w)}</span>`)].join('');
-function render(){if(!D)return;const R=rows(),N=25,pages=Math.max(1,Math.ceil(R.length/N));page=Math.min(page,pages-1);
- $('count').textContent=`${fmt(R.length)} ${view==='obj'?'objects':'records'} · page ${page+1} of ${pages}`;$('prev').disabled=page===0;$('next').disabled=page>=pages-1;
+const keep=l=>on.has(D.external[l[1]].source)&&(l[3]?true:!$('acconly').checked&&l[2]>=+$('min').value);
+const rank=ls=>{const ex=ls.filter(l=>l[3]).length;return [ex,Math.max(...ls.map(l=>l[3]?0:l[2]),0)]};
+function rows(){const q=$('q').value.trim().toLowerCase(),out=[];
+ const src=view==='obj'?D.byObj:D.byExt;
+ for(const [id,ls] of src){const k=ls.filter(keep);if(!k.length)continue;
+  if(q){const hay=view==='obj'?[...(D.objects[id]||[]).slice(0,3),...k.map(l=>D.external[l[1]].title)]:[D.external[id].title,D.external[id].text,...k.map(l=>(D.objects[l[0]]||[]).slice(0,2).join(' '))];if(!hay.join(' ').toLowerCase().includes(q))continue}
+  const [ex,best]=rank(k);out.push({id,ls:k,ex,best})}
+ return out.sort((a,b)=>(b.ex>0)-(a.ex>0)||b.ex-a.ex||b.best-a.best)}
+const pct=v=>v==null?'<span class="rna">—</span>':`<span class="rscore"><i style="width:${Math.round(v*100)}%"></i></span><span class="mono">${v.toFixed(2)}</span>`;
+const badge=l=>l[3]?`<span class="rev acc">${EXACT[l[3]]}</span>`:`<span class="rconf">confidence <b class="mono">${l[2].toFixed(2)}</b></span>`;
+const parts=l=>`<div class="rparts">${l[3]?'<span class="rlbl">Supporting evidence</span>':''}<span class="rp">Metadata ${pct(l[4])}</span><span class="rp">Full text ${pct(l[5])}</span><span class="rp">Image ${pct(l[6])}</span>${l[7]!=null&&l[7]<=8?'<span class="rev acc">same photograph</span>':''}</div>`+(l[8]&&l[8].length?`<div class="rwhy">${l[8].slice(0,5).map(w=>`<span class="rev nm">${esc(w)}</span>`).join('')}</div>`:'');
+const passage=(l,e,o)=>l[9]?`<blockquote class="rpass">${esc(l[9])}</blockquote>${e.source==='ia'&&l[3]===3&&o?`<a class="rsmall" href="${esc(e.url)}?q=${encodeURIComponent('"'+o[0]+'"')}" target="_blank" rel="noopener">Find it in the book ↗</a>`:''}`:'';
+function summary(ls){const ex=ls.filter(l=>l[3]);return ex.length?`<span class="rev acc">${ex.length} exact</span>`:`<span class="rconf">best <b class="mono">${Math.max(...ls.map(l=>l[2])).toFixed(2)}</b></span>`}
+function render(){if(!D||!D.byObj)return;const R=rows(),N=25,pages=Math.max(1,Math.ceil(R.length/N));page=Math.min(page,pages-1);
+ $('count').textContent=`${fmt(R.length)} ${view==='obj'?'objects':'records'} · ${fmt(R.filter(r=>r.ex).length)} with exact matches · page ${page+1} of ${pages}`;$('prev').disabled=page===0;$('next').disabled=page>=pages-1;
  $('list').innerHTML=R.slice(page*N,page*N+N).map(r=>{if(view==='obj'){const o=D.objects[r.id]||['',''];const srcs=[...new Set(r.ls.map(l=>D.external[l[1]].source))];
-   return `<button type="button" class="ritem${sel===r.id?' on':''}" data-id="${r.id}"><span class="rt">${esc(o[1])}</span><span class="rm"><span class="mono">${esc(o[0])}</span> · ${r.ls.length} candidate${r.ls.length>1?'s':''} ${srcs.map(s=>`<i class="rdot" style="background:${SRC[s].col}" title="${SRC[s].short}"></i>`).join('')}${r.ls.some(l=>l[5]===1)?' <span class="rev acc">accession</span>':''}${r.ls.some(l=>l[5]===2)?' <span class="rev">IA copy</span>':''}</span>${bar(r.best)}</button>`}
-  const e=D.external[r.id];return `<button type="button" class="ritem${sel===r.id?' on':''}" data-id="${r.id}"><span class="rt">${esc(e.title)}</span><span class="rm"><i class="rdot" style="background:${SRC[e.source].col}"></i> ${SRC[e.source].short}${e.date?' · '+esc(e.date):''} · ${r.ls.length} object${r.ls.length>1?'s':''}</span>${bar(r.best)}</button>`}).join('')||'<div class="rempty">Nothing matches these filters.</div>'}
+   return `<button type="button" class="ritem${sel===r.id?' on':''}" data-id="${r.id}"><span class="rt">${esc(o[1])}</span><span class="rm"><span class="mono">${esc(o[0])}</span> · ${r.ls.length} record${r.ls.length>1?'s':''} ${srcs.map(s=>`<i class="rdot" style="background:${SRC[s].col}" title="${SRC[s].short}"></i>`).join('')}</span><span class="rs">${summary(r.ls)}</span></button>`}
+  const e=D.external[r.id];return `<button type="button" class="ritem${sel===r.id?' on':''}" data-id="${r.id}"><span class="rt">${esc(e.title)}</span><span class="rm"><i class="rdot" style="background:${SRC[e.source].col}"></i> ${SRC[e.source].short}${e.date?' · '+esc(e.date):''} · ${r.ls.length} object${r.ls.length>1?'s':''}${e.ocr?' · full text':''}</span><span class="rs">${summary(r.ls)}</span></button>`}).join('')||'<div class="rempty">Nothing matches these filters.</div>'}
+const order=ls=>ls.sort((a,b)=>(b[3]>0)-(a[3]>0)||a[3]-b[3]||b[2]-a[2]);
 function detail(id){sel=id;render();const d=$('detail');
- if(view==='obj'){const o=D.objects[id]||['','',''],ls=(D.byObj.get(id)||[]).filter(keep).sort((a,b)=>b[2]-a[2]);
+ if(view==='obj'){const o=D.objects[id]||['','','',''],ls=order((D.byObj.get(id)||[]).filter(keep));
   const js=`https://www.jstor.org/action/doBasicSearch?Query=${encodeURIComponent(`"${o[1]}" "Metropolitan Museum"${o[0]?` "${o[0]}"`:''}`)}`;
   d.innerHTML=`${o[3]?`<img class="rhero" src="${esc(o[3])}" alt="${esc(o[1])}" onerror="this.remove()">`:''}<p class="note mono">${esc(o[0])}</p><h3>${esc(o[1])}</h3><p class="note">${esc(o[2])}</p>
    <p class="rlinks"><a href="https://www.metmuseum.org/art/collection/search/${id}" target="_blank" rel="noopener">Open on metmuseum.org ↗</a><a href="${js}" target="_blank" rel="noopener">Search JSTOR for it ↗</a></p>
    ${Object.keys(SRC).map(s=>{const g=ls.filter(l=>D.external[l[1]].source===s);if(!g.length)return'';return `<h4 class="rh4"><i class="rdot" style="background:${SRC[s].col}"></i>${SRC[s].name} <span class="note">${g.length}</span></h4>`+g.map(l=>{const e=D.external[l[1]];
-    return `<div class="rcand${e.image?' wimg':''}">${e.image?`<img class="rthumb" src="${esc(e.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="rm">${esc(e.collection||'')}${e.date?' · '+esc(e.date):''}</div><div class="rwhy">${bar(l[2])}${why(l)}</div><p class="rsnip">${esc(e.text.slice(0,260))}${e.text.length>260?'…':''}</p></div></div>`}).join('')}).join('')}`}
- else{const e=D.external[id],ls=(D.byExt.get(id)||[]).filter(keep).sort((a,b)=>b[2]-a[2]);
-  d.innerHTML=`${e.image?`<img class="rhero" src="${esc(e.image)}" alt="" onerror="this.remove()">`:''}<p class="note"><i class="rdot" style="background:${SRC[e.source].col}"></i> ${SRC[e.source].name}${e.collection?' · '+esc(e.collection):''}${e.date?' · '+esc(e.date):''}</p><h3>${esc(e.title)}</h3><p class="rsnip">${esc(e.text)}</p>
-   <p class="rlinks"><a href="${esc(e.url)}" target="_blank" rel="noopener">Open the record ↗</a></p><h4 class="rh4">Candidate Met objects <span class="note">${ls.length}</span></h4>`+
-   ls.map(l=>{const o=D.objects[l[0]]||['','',''];return `<div class="rcand${o[3]?' wimg':''}">${o[3]?`<img class="rthumb" src="${esc(o[3])}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><a href="https://www.metmuseum.org/art/collection/search/${l[0]}" target="_blank" rel="noopener">${esc(o[1])}</a><div class="rm mono">${esc(o[0])}</div><div class="rwhy">${bar(l[2])}${why(l)}</div><p class="rsnip">${esc(o[2])}</p></div></div>`}).join('')}
+    return `<div class="rcand${e.image?' wimg':''}">${e.image?`<img class="rthumb" src="${esc(e.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><div class="rtop">${badge(l)}</div><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="rm">${esc(e.collection||'')}${e.date?' · '+esc(e.date):''}</div>${parts(l)}${passage(l,e,o)}</div></div>`}).join('')}).join('')}`}
+ else{const e=D.external[id],ls=order((D.byExt.get(id)||[]).filter(keep));
+  d.innerHTML=`${e.image?`<img class="rhero" src="${esc(e.image)}" alt="" onerror="this.remove()">`:''}<p class="note"><i class="rdot" style="background:${SRC[e.source].col}"></i> ${SRC[e.source].name}${e.collection?' · '+esc(e.collection):''}${e.date?' · '+esc(e.date):''}${e.ocr?' · full text read':''}</p><h3>${esc(e.title)}</h3><p class="rsnip">${esc(e.text)}</p>
+   <p class="rlinks"><a href="${esc(e.url)}" target="_blank" rel="noopener">Open the record ↗</a></p><h4 class="rh4">Met objects <span class="note">${ls.length}</span></h4>`+
+   ls.map(l=>{const o=D.objects[l[0]]||['','','',''];return `<div class="rcand${o[3]?' wimg':''}">${o[3]?`<img class="rthumb" src="${esc(o[3])}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><div class="rtop">${badge(l)}</div><a href="https://www.metmuseum.org/art/collection/search/${l[0]}" target="_blank" rel="noopener">${esc(o[1])}</a><div class="rm mono">${esc(o[0])}</div>${parts(l)}${passage(l,e,o)}</div></div>`}).join('')}
  if(matchMedia('(max-width:900px)').matches)d.scrollIntoView({behavior:'smooth',block:'start'})}
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)detail(+b.dataset.id)});
 document.querySelector('.rseg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;page=0;sel=null;document.querySelectorAll('.rseg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('detail').innerHTML='<p class="note">Pick an object or a record to see its candidates and the evidence for each.</p>';render()});

@@ -63,9 +63,13 @@ this snapshot by themselves when the browser has no records yet, or with **Load 
 Watson Library Digital Collections on CONTENTdm (`libmma.contentdm.oclc.org`), Met items on the Internet Archive, and
 articles of the *Metropolitan Museum Journal* and *The Metropolitan Museum of Art Bulletin* on JSTOR (read through
 Crossref, since JSTOR has no open search API). The GitHub Action [`related.yml`](.github/workflows/related.yml)
-harvests them with `analysis/related_sources.py` and matches them with `analysis/related_match.py`, using three kinds
-of evidence: the record cites the object's accession number (exact), the descriptions are close in meaning
-(all-MiniLM-L6-v2, as in the semantic map), and they share rare names (painters, sites, collectors). Descriptions
+harvests them with `analysis/related_sources.py`, with the OCR full text of the Internet Archive's text items (and
+of CONTENTdm records where its open interface gives it), and matches them with `analysis/related_match.py`.
+**Exact matches come first**: the record is the object's own Met record (object ID), or it cites the object's
+accession number in its metadata or in its full text (shown with the passage). **Every other candidate gets a
+confidence**: the weighted mean of the evidence the pair has, metadata 0.5 (closeness in meaning with
+all-MiniLM-L6-v2, as in the semantic map, plus shared rare names such as painters, sites and collectors), full text
+0.2 (the best OCR passage for the object) and image 0.3 (below); a part that cannot be measured is left out. Descriptions
 shared by more than 25 objects count only with an accession match. Where both sides have a picture,
 `analysis/related_images.py` adds image evidence: a perceptual hash finds the same photograph and CLIP image
 embeddings measure likeness, which also finds candidates the texts miss. The Internet Archive's copies of the Met's

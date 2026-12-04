@@ -25,7 +25,7 @@ concurrency:
 jobs:
   related:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,8 +35,20 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install sentence-transformers numpy requests pillow imagehash
-      - name: Harvest CONTENTdm, Internet Archive and JSTOR (Crossref) records
+      - name: Restore the full-text cache
+        uses: actions/cache/restore@v4
+        with:
+          path: analysis/out/related/ocr
+          key: related-ocr-${{ github.run_id }}
+          restore-keys: related-ocr-
+      - name: Harvest CONTENTdm, Internet Archive and JSTOR (Crossref) records, with full text where open
         run: python analysis/related_sources.py --limit "${{ inputs.limit || '0' }}"
+      - name: Save the full-text cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: analysis/out/related/ocr
+          key: related-ocr-${{ github.run_id }}
       - name: Restore the image fingerprint cache
         uses: actions/cache/restore@v4
         with:

@@ -6,7 +6,8 @@
          hosts; JSTOR has no open search API, so their metadata comes from Crossref and each links to JSTOR
 
 Writes analysis/out/related/<source>.jsonl, one record per line:
-  {"source", "id", "title", "text", "date", "url", "collection", "image" (pictures only)}
+  {"source", "id", "title", "text", "date", "url", "collection", "image" (pictures only), "ocr" (has full text)}
+and the full text (OCR) of records that have it in analysis/out/related/ocr/<source>/<id>.txt.gz
 
     python analysis/related_sources.py              # all sources
     python analysis/related_sources.py --only ia --limit 200
@@ -109,7 +110,7 @@ def cdm(limit: int) -> list[dict]:
     if way == "webservices":
         ws = CDM + "/digital/bl/dmwebservices/index.php?q="
         names = {c["alias"].strip("/"): c.get("name", "") for c in get(ws + "dmGetCollectionList/json").json()}
-        fields = "title!descri!subjec!date!creato!identi!relati!covera!type!format!source"
+        fields = "title!descri!subjec!date!creato!identi!relati!covera!type!format!source!full"
         for term in TERMS:
             start, q = 1, urllib.parse.quote(f"CISOSEARCHALL^{term}^all^and", safe="^")
             while True:
@@ -121,7 +122,9 @@ def cdm(limit: int) -> list[dict]:
                 for r in rows:
                     alias = str(r.get("collection", "")).strip("/")
                     text = ". ".join(x for x in (clean(r.get(f)) for f in ("title", "descri", "subjec", "covera", "creato", "relati", "source", "identi")) if x)
-                    recs.setdefault(f"{alias}/{r.get('pointer')}", cdm_rec(alias, r.get("pointer"), clean(r.get("title")), text, clean(r.get("date")), names.get(alias, alias), " ".join(clean(r.get(f)) for f in ("type", "format", "filetype"))))
+                    rec = recs.setdefault(f"{alias}/{r.get('pointer')}", cdm_rec(alias, r.get("pointer"), clean(r.get("title")), text, clean(r.get("date")), names.get(alias, alias), " ".join(clean(r.get(f)) for f in ("type", "format", "filetype"))))
+                    if clean(r.get("full")):
+                        save_ocr(rec, clean(r.get("full")))
                 start += 1024
                 if not rows or start > int((j.get("pager") or {}).get("total") or 0):
                     break
@@ -155,8 +158,11 @@ def cdm(limit: int) -> list[dict]:
         import xml.etree.ElementTree as ET
         ns = {"o": "http://www.openarchives.org/OAI/2.0/", "dc": "http://purl.org/dc/elements/1.1/"}
         pat = re.compile(r"\b(" + "|".join(re.escape(t) for t in TERMS) + r")\b", re.I)
-        params, seen = {"verb": "ListRecords", "metadataPrefix": "oai_dc"}, 0
+        params, seen, t0 = {"verb": "ListRecords", "metadataPrefix": "oai_dc"}, 0, time.time()
         while params:
+            if time.time() - t0 > 100 * 60:
+                print("    OAI: time budget reached (100 min); the rest is read next run", flush=True)
+                break
             root = ET.fromstring(get(CDM + "/oai/oai.php", params).content)
             for rec in root.iterfind(".//o:record", ns):
                 seen += 1
@@ -172,8 +178,8 @@ def cdm(limit: int) -> list[dict]:
                     recs.setdefault(f"{m.group(1)}/{m.group(2)}", cdm_rec(m.group(1), m.group(2), title, text[:3000], val("date"), rec.findtext("o:header/o:setSpec", "", ns), val("type") + " " + val("format")))
             tok = root.findtext(".//o:resumptionToken", "", ns)
             params = {"verb": "ListRecords", "resumptionToken": tok} if tok else None
-            if seen % 10000 < 200:
-                print(f"    OAI: {seen} records read, {len(recs)} kept", flush=True)
+            if seen % 5000 < 200:
+                print(f"    OAI: {seen} records read, {len(recs)} kept, {time.time() - t0:.0f} s", flush=True)
             if limit and len(recs) >= limit:
                 break
     print(f"  CONTENTdm: {len(recs)} records", flush=True)
@@ -203,6 +209,7 @@ def ia(limit: int) -> list[dict]:
             coll = it.get("collection")
             recs[i] = {"source": "ia", "id": i, "title": clean(it.get("title")) or i, "text": text, "date": clean(it.get("date"))[:10],
                        "url": f"https://archive.org/details/{i}", "collection": clean(coll if isinstance(coll, str) else (coll or [""])[0])}
+            recs[i]["kind"] = clean(it.get("mediatype"))
             if it.get("mediatype") == "image":
                 recs[i]["image"] = f"https://archive.org/services/img/{i}"
         print(f"  Internet Archive: {len(recs)} of {j.get('total')} items", flush=True)
@@ -251,6 +258,62 @@ def jstor(limit: int) -> list[dict]:
     return list(recs.values())
 
 
+# ---------------------------------------------------------------- full text (OCR)
+OCR = OUT / "ocr"
+
+
+def ocr_path(rec: dict) -> Path:
+    return OCR / rec["source"] / (re.sub(r"[^\w.-]+", "_", rec["id"])[:150] + ".txt.gz")
+
+
+def save_ocr(rec: dict, text: str) -> None:
+    import gzip
+    p = ocr_path(rec)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(gzip.compress(text.encode("utf-8"), mtime=0))
+    rec["ocr"] = True
+
+
+def ia_ocr(recs: list[dict], cap: int = 4000, budget_s: float = 2.5 * 3600) -> None:
+    """The OCR text (<identifier>_djvu.txt) of Internet Archive text items: digitized catalogues, Bulletins, sale
+    catalogues. Cached between runs; capped in number, size (6 MB) and time."""
+    from concurrent.futures import ThreadPoolExecutor
+    texts = [r for r in recs if r.get("kind") == "texts"][:cap]
+    for r in texts:
+        if ocr_path(r).exists():
+            r["ocr"] = True
+    todo = [r for r in texts if not r.get("ocr")]
+    print(f"  Internet Archive full text: {len(texts)} text items, {len(texts) - len(todo)} cached, {len(todo)} to fetch", flush=True)
+    t0 = time.time()
+
+    def one(r):
+        if time.time() - t0 > budget_s:
+            return None
+        try:
+            files = S.get(f"https://archive.org/metadata/{r['id']}/files", timeout=60).json().get("result", [])
+            name = next((f["name"] for f in files if f.get("name", "").endswith("_djvu.txt")), None)
+            if not name:
+                return False
+            with S.get(f"https://archive.org/download/{urllib.parse.quote(r['id'])}/{urllib.parse.quote(name)}", timeout=120, stream=True) as resp:
+                resp.raise_for_status()
+                buf = b""
+                for chunk in resp.iter_content(1 << 16):
+                    buf += chunk
+                    if len(buf) > 6_000_000:
+                        break
+            save_ocr(r, buf.decode("utf-8", "replace"))
+            return True
+        except Exception:
+            return False
+
+    got = 0
+    with ThreadPoolExecutor(4) as pool:
+        for k, ok in enumerate(pool.map(one, todo), 1):
+            got += bool(ok)
+            if k % 200 == 0 or k == len(todo):
+                print(f"    {k}/{len(todo)} tried, {got} with full text, {time.time() - t0:.0f} s", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--only", choices=["cdm", "ia", "jstor"], action="append")
@@ -264,6 +327,8 @@ def main() -> None:
         print(f"{name}:", flush=True)
         try:
             recs = fn(a.limit)
+            if name == "ia":
+                ia_ocr(recs)
         except Exception as e:
             print(f"  {name} failed: {e}", file=sys.stderr)
             continue
