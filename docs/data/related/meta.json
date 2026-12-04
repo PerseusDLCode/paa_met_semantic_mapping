@@ -1,0 +1,20 @@
+{
+ "built": "2026-12-04",
+ "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "harvested": {
+  "ia": 14012,
+  "jstor": 5038
+ },
+ "external_with_candidates": {
+  "ia": 9210,
+  "jstor": 234
+ },
+ "links": 56847,
+ "objects_with_candidates": 11986,
+ "accession_links": 193,
+ "thresholds": {
+  "min_meaning": 0.52,
+  "min_score": 0.56,
+  "generic_over": 25
+ }
+}
