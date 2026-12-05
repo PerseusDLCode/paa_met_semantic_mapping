@@ -1,0 +1,38 @@
+{
+ "department": 13,
+ "records": 22979,
+ "listed": null,
+ "harvested": "2026-12-05",
+ "parts": [
+  {
+   "file": "part-000.jsonl.gz",
+   "records": 4000,
+   "bytes": 287329
+  },
+  {
+   "file": "part-001.jsonl.gz",
+   "records": 4000,
+   "bytes": 342208
+  },
+  {
+   "file": "part-002.jsonl.gz",
+   "records": 4000,
+   "bytes": 379223
+  },
+  {
+   "file": "part-003.jsonl.gz",
+   "records": 4000,
+   "bytes": 413416
+  },
+  {
+   "file": "part-004.jsonl.gz",
+   "records": 4000,
+   "bytes": 214271
+  },
+  {
+   "file": "part-005.jsonl.gz",
+   "records": 2979,
+   "bytes": 97772
+  }
+ ]
+}
