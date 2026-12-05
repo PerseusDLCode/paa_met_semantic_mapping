@@ -7,28 +7,28 @@
   "image": 0.3
  },
  "harvested": {
-  "cdm": 1029,
+  "cdm": 1048,
   "ia": 14012,
   "jstor": 5038
  },
- "with_full_text": 538,
+ "with_full_text": 542,
  "with_picture": 13417,
  "external_with_candidates": {
-  "cdm": 301,
-  "ia": 11482,
-  "jstor": 616
+  "cdm": 303,
+  "ia": 12183,
+  "jstor": 603
  },
- "links": 22061,
- "objects_with_candidates": 11975,
+ "links": 25749,
+ "objects_with_candidates": 12195,
  "exact": {
   "object ID": 9990,
   "accession in metadata": 951,
   "accession in full text": 561
  },
  "objects_with_exact": 10251,
- "scored": 10559,
- "with_image_evidence": 0,
- "same_photograph": 0,
+ "scored": 14247,
+ "with_image_evidence": 8608,
+ "same_photograph": 8,
  "thresholds": {
   "min_meaning": 0.52,
   "min_confidence": 0.45,
