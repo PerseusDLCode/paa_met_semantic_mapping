@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05",
+ "built": "2026-12-06",
  "model": "sentence-transformers/all-MiniLM-L6-v2",
  "weights": {
   "meta": 0.5,
@@ -7,27 +7,27 @@
   "image": 0.3
  },
  "harvested": {
-  "cdm": 1048,
+  "cdm": 1319,
   "ia": 14012,
   "jstor": 5038
  },
  "with_full_text": 542,
  "with_picture": 13417,
  "external_with_candidates": {
-  "cdm": 303,
-  "ia": 12183,
-  "jstor": 603
+  "cdm": 358,
+  "ia": 12180,
+  "jstor": 604
  },
- "links": 25749,
- "objects_with_candidates": 12195,
+ "links": 25895,
+ "objects_with_candidates": 12211,
  "exact": {
   "object ID": 9990,
   "accession in metadata": 951,
   "accession in full text": 561
  },
  "objects_with_exact": 10251,
- "scored": 14247,
- "with_image_evidence": 8608,
+ "scored": 14393,
+ "with_image_evidence": 8605,
  "same_photograph": 8,
  "thresholds": {
   "min_meaning": 0.52,
