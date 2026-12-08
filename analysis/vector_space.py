@@ -183,7 +183,8 @@ def main() -> None:
     # ---- map of the proposed space
     import umap
     xy = umap.UMAP(n_neighbors=15, min_dist=0.05, metric="cosine", random_state=13).fit_transform(full)
-    xy = (xy - xy.min(0)) / (xy.max(0) - xy.min(0))
+    lo, hi = np.percentile(xy, 1, axis=0), np.percentile(xy, 99, axis=0)  # outliers would squeeze the clusters
+    xy = np.clip((xy - lo) / (hi - lo), -0.03, 1.03)
     pts = [[round(float(x), 4), round(float(y), 4), r["objectID"], r.get("title") or "", r.get("classification") or "", r.get("culture") or "", r.get("period") or ""]
            for (x, y), r in zip(xy, recs)]
     OUT.mkdir(parents=True, exist_ok=True)
