@@ -207,7 +207,7 @@ html{scroll-padding-top:56px}
   <a class="tool" href="docs/diagnostics.html"><h3>Harvester diagnostics</h3><p>Harvest, browse records, see each object's staging triples and AAT lookups, compare with the live API, coverage, Perseus matches.</p><span class="go">Open →</span></a>
   <a class="tool" href="docs/fields.html"><h3>Field survey</h3><p>Coverage of every API field, documentation topology, and the descriptive fields that are candidates for semantic mapping.</p><span class="go">Open →</span></a>
   <a class="tool" href="docs/vector-space.html"><h3>Vector space</h3><p>A faceted embedding of the department, tested by hiding a field and asking the space to recover it, with a map of every object.</p><span class="go">Open →</span></a>
-  <a class="tool" href="https://github.com/giuliataurino/met-dept13-related-records"><h3>Related records ↗</h3><p>The companion repository: matches to Perseus, The Met on CONTENTdm, the Internet Archive and JSTOR, by information type.</p><span class="go">Open →</span></a>
+  <a class="tool" href="https://github.com/giuliataurino/paa_met_cross-collection_discovery"><h3>Related records ↗</h3><p>The companion repository: matches to Perseus, The Met on CONTENTdm, the Internet Archive and JSTOR, by information type.</p><span class="go">Open →</span></a>
   <a class="tool" href="docs/semantic-analysis.html"><h3>Metadata audit</h3><p>Object types, materials, culture, dates, makers and subjects for all objects, a survey of every field, and a browser over every object.</p><span class="go">Open →</span></a>
   <a class="tool" href="docs/semantic-analysis.html#semantic-map"><h3>Semantic map</h3><p>Every value of a description field placed by meaning, with regions, search and nearest neighbours.</p><span class="go">Open →</span></a>
   <a class="tool" href="docs/live.html"><h3>Live audit</h3><p>The same analysis on today's API records, with images, measurements and geography.</p><span class="go">Open →</span></a>
@@ -218,7 +218,7 @@ html{scroll-padding-top:56px}
  <h3 style="color:var(--ink)">Data &amp; method</h3>
  <p id="src"></p>
  <p>Metadata mapping runs <code>met_harvester/models.py</code> and <code>met_harvester/staging.py</code> (copies of paa_graph_kb's) on each record converted from the CSV; the CSV has no image URLs, structured measurements or geography for this department, so those parts of the graph are not counted here. Title roles come from a rule-based parser; the vocabulary map places words by positive pointwise mutual information over the words of each object's title, object name, medium and tags, reduced with SVD and laid out with t-SNE; subject links use PMI over objects and a force-directed layout. Script: <code>analysis/site_data.py</code>; page: <code>analysis/build_site.py</code>.</p>
- <p>Repository: <a href="https://github.com/giuliataurino/met-harvester-diagnostics-department13">giuliataurino/met-harvester-diagnostics-department13</a>. The Met's data is CC0.</p>
+ <p>Repository: <a href="https://github.com/giuliataurino/paa_met_semantic_mapping">giuliataurino/paa_met_semantic_mapping</a>. The Met's data is CC0.</p>
 </div></footer>
 <script type="application/json" id="D">__DATA__</script>
 <script>

@@ -1,5 +1,5 @@
 [project]
-name = "met-dept13-diagnostics"
+name = "paa_met_semantic_mapping"
 version = "0.2.0"
 description = "Diagnostics, field survey, semantic analysis and a vector space for the Met's Greek and Roman Art department (dept. 13), companion to paa_graph_kb"
 requires-python = ">=3.11"

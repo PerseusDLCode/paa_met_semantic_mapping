@@ -5,7 +5,7 @@ Understand what the Metropolitan Museum's Collection API says about the Greek an
 objects), how the `paa_graph_kb` Met harvester maps it into the staging graph (`https://aa.perseus.org/staging#`),
 which descriptive fields can carry meaning into semantic mapping, and how the department should be embedded.
 This repository is the survey and design half; the matching half lives in the companion repository
-[`met-dept13-related-records`](https://github.com/giuliataurino/met-dept13-related-records), which branches from it.
+[`paa_met_cross-collection_discovery`](https://github.com/giuliataurino/paa_met_cross-collection_discovery), which branches from it.
 
 ---
 

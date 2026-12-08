@@ -5,7 +5,7 @@ Tools for checking the paa_graph_kb Met harvester against what the Met Collectio
 vector space to embed it. Runs on its own: no dependency on `paa_graph_kb`, whose layout it follows
 (`PROJECT_CONTEXT.md`, `CLAUDE.md`, `Makefile`, `pyproject.toml` for PDM, notes in [`docs/notes/`](docs/notes/INDEX.md)).
 
-**Companion repository:** [met-dept13-related-records](https://github.com/giuliataurino/met-dept13-related-records)
+**Companion repository:** [paa_met_cross-collection_discovery](https://github.com/giuliataurino/paa_met_cross-collection_discovery)
 branches from this one and adds the matching: exact matches by object ID and accession number and confidence-scored
 candidates in Perseus (Scaife), The Met on CONTENTdm, the Internet Archive and JSTOR, by information type.
 
@@ -83,8 +83,8 @@ them locally.
 The reference diagnostics server reads the harvester's cache on disk and has none of the browser's limits.
 
 ```bash
-git clone https://github.com/giuliataurino/met-harvester-diagnostics-department13.git
-cd met-harvester-diagnostics-department13
+git clone https://github.com/giuliataurino/paa_met_semantic_mapping.git
+cd paa_met_semantic_mapping
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r diagnostics/requirements.txt
 python diagnostics/server.py --cache data/met/objects      # open http://localhost:8765
