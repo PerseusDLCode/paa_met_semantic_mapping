@@ -76,13 +76,19 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
 </style>
 </head>
 <body>
-<header class="sitebar"><div class="sb-in"><a class="sb-brand" href="../index.html">Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site"><a href="../index.html">Overview</a><a href="semantic-analysis.html">Semantic analysis</a><a href="live.html">Live audit</a><a href="diagnostics.html">Diagnostics</a><a href="related.html">Related records</a><a href="index.html" aria-current="page">All tools</a></nav></div></header>
+<header class="sitebar"><div class="sb-in"><a class="sb-brand" href="../index.html">Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site"><a href="../index.html">Overview</a><a href="fields.html">Fields</a><a href="semantic-analysis.html">Semantic analysis</a><a href="vector-space.html">Vector space</a><a href="diagnostics.html">Diagnostics</a><a href="live.html">Live audit</a><a href="index.html" aria-current="page">All tools</a></nav></div></header>
 <header class="band">
  <div class="wrap">
   <h1>Met Greek and Roman Art: harvest and metadata tools</h1>
   <p class="lede">Tools for the Perseus Art &amp; Archaeology graph's work on the Met's department 13: what its metadata says, what the API returns now, and what the harvester and staging mapping make of it.</p>
   <div class="meander" aria-hidden="true"></div>
   <nav class="tools" aria-label="Tools">
+   <a class="tool" href="fields.html"><span class="tag">API snapshot · all fields</span><h3>Field survey</h3>
+    <span class="q">Which fields describe the objects, and which are candidates for semantic mapping?</span>
+    <p>Coverage of every API field, how documentation is distributed across the descriptive fields (filled together, depth, common profiles, by classification and acquisition decade), and a role for each field: core, supporting, structured, exact, link or image.</p><span class="go">Open →</span></a>
+   <a class="tool" href="vector-space.html"><span class="tag">Proposal · tested</span><h3>Vector space</h3>
+    <span class="q">How should the department's objects be embedded?</span>
+    <p>A faceted space (what, subject, material, culture, period, maker, time), compared with one sentence per object and across two models, with counterfactual tests that hide a field and ask the space to recover it, and a map of the whole department.</p><span class="go">Open →</span></a>
    <a class="tool" href="semantic-analysis.html"><span class="tag">Snapshot · 33,629 objects</span><h3>Semantic analysis</h3>
     <span class="q">What do the department's metadata fields actually say?</span>
     <p>Object types and materials against the project's AAT tables, attribution levels, culture levels, dates and periods, subject links, a survey of every field, a semantic map, and a browser over every object. From the Met's Open Access CSV of 30 November 2026.</p><span class="go">Open →</span></a>
@@ -92,9 +98,6 @@ button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.ban
    <a class="tool" href="live.html"><span class="tag">Live · Met Collection API</span><h3>Live audit</h3>
     <span class="q">Does today's API data say the same, including images, measurements and geography?</span>
     <p>Fetches the department from the API in your browser, keeps records between visits, and runs the same analysis plus checks only the API allows. Can also load records harvested by a script.</p><span class="go">Open →</span></a>
-   <a class="tool" href="related.html"><span class="tag">CONTENTdm · Internet Archive · JSTOR</span><h3>Related records</h3>
-    <span class="q">Which library, archive and journal records may document each object?</span>
-    <p>Candidate records in The Met's Watson Library collections on CONTENTdm, Met items on the Internet Archive and articles in the Met's journals on JSTOR, found by accession numbers they cite, by closeness in meaning and by shared rare names. Every candidate shows its evidence.</p><span class="go">Open →</span></a>
    <a class="tool" href="diagnostics.html"><span class="tag">Harvester · staging</span><h3>Harvester diagnostics</h3>
     <span class="q">What does the harvester store, and what does staging make of each record?</span>
     <p>Harvest, browse records, see each object's staging triples and AAT lookups, compare a cached record with the live API, field coverage, and Perseus accession matches. Runs in the browser.</p><span class="go">Open →</span></a>

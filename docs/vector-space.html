@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vector space: Met Greek and Roman Art</title>
+<meta name="description" content="A faceted vector space for the Met's Greek and Roman Art department, with tests and a map.">
+<style>
+/* VOICE: a short, plain index to three working tools.
+   IDEA: the shoulder band of a red-figure vase: a black field, a terracotta meander, three figures standing in it.
+   PICTURE: the three tools as panels in the band, each saying what question it answers.
+   COLOUR and TYPE: black glaze, terracotta, ochre; Marcellus headings, Plex body, as on the tool pages.
+   LAYOUT: black band with title and the three panels; below it, how the pieces fit and how to run them locally. */
+:root{color-scheme:dark;
+--bg:light-dark(#fbf8f1,#262626);--panel:light-dark(#ffffff,#2f2f2f);--ink:light-dark(#3b3b3b,#ecebe8);--mute:light-dark(#655d55,#b8b2aa);--head:light-dark(#675647,#e3bd90);
+--line:light-dark(#e6dfd0,#454340);--clay:light-dark(#1f6b5b,#4fc1a6);--ochre:light-dark(#ac7845,#e0b072);--right:light-dark(#35261e,#ecebe8);
+--soft:light-dark(#f3eee3,#363533);--none:light-dark(#e6e0d4,#4b4946);
+--glaze:var(--bg);--glazeInk:var(--ink);--bone:var(--ink);--terra:var(--clay);
+--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--sans);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:24px}
+p{margin:0;max-width:68ch}a{color:var(--clay)}code{font-family:var(--mono);font-size:.88em}
+.band{background:var(--glaze);color:var(--ink);padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:auto;display:flex;flex-direction:column;gap:22px}
+.band p{color:var(--mute)}.lede{font-size:18px}
+.meander{height:14px;background:repeating-linear-gradient(90deg,var(--terra) 0 2px,transparent 2px 14px),linear-gradient(var(--terra),var(--terra)) bottom/100% 2px no-repeat,linear-gradient(var(--terra),var(--terra)) top/100% 2px no-repeat;opacity:.8}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.tool{display:flex;flex-direction:column;gap:12px;padding:22px 22px 20px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.tool:hover,.tool:focus-visible{border-color:var(--terra);transform:translateY(-2px)}.tool:focus-visible{outline:2px solid var(--terra);outline-offset:3px}
+.tool .q{color:var(--clay);font-size:15px}.tool p{color:var(--mute);font-size:15px}.tool .go{margin-top:auto;color:var(--terra);font-weight:600}
+.tool .tag{align-self:flex-start;font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}
+main{max-width:1180px;margin:auto;padding:clamp(28px,4vw,52px) max(5vw,16px) 64px;display:flex;flex-direction:column;gap:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.cols section{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+pre{margin:4px 0 0;background:var(--soft);padding:12px 14px;border-radius:6px;overflow-x:auto;font:13.5px/1.5 var(--mono)}
+.note{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}.tool:hover{transform:none}}
+
+/* ---- minimal layer: shared by every page of the site ---- */
+body{font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+h1,h2{font-family:var(--serif)!important;color:var(--head);font-weight:400;letter-spacing:-.01em;line-height:1.15}
+h3{font-family:var(--sans)!important;font-weight:600;letter-spacing:0;line-height:1.3;font-size:15.5px}
+h1{font-size:clamp(30px,3.6vw,42px)}h2{font-size:clamp(22px,2.4vw,28px)}
+.kicker{color:var(--clay)!important;text-transform:uppercase;letter-spacing:.08em;font-size:12px!important;font-weight:600}
+code,.mono,pre,kbd{font-family:var(--mono)}
+a{color:var(--clay);text-underline-offset:2px;text-decoration-thickness:1px}
+.meander{display:none!important}
+header.hero,header.band,header.frieze{background:var(--bg)!important;color:var(--ink);border-bottom:1px solid var(--line)}
+header.hero p,header.band p,header.frieze p,header.frieze .note{color:var(--ink)}
+.lede{font-size:17.5px!important;line-height:1.6}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.sitebar{border-bottom:1px solid var(--line);background:var(--bg);font-family:var(--sans)}
+.sitebar .sb-in{max-width:1240px;margin:auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;padding:12px max(5vw,16px)}
+.sitebar .sb-brand{color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:17px;margin-right:auto}
+.sitebar .sb-brand::before{content:"";display:inline-block;width:10px;height:10px;background:var(--clay);margin-right:9px;vertical-align:1px}
+.sitebar .sb-brand span{color:var(--mute);font-weight:400}
+.sitebar nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.sitebar nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:4px 0;border-bottom:1px solid transparent}
+.sitebar nav a:hover{color:var(--ink)}.sitebar nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+header.sitebar{display:block!important;padding:0!important;position:static!important;gap:0!important;border-bottom:1px solid var(--line)!important}
+.sitebar nav{position:static!important;border:0!important;background:none!important;z-index:auto!important}
+.sitebar nav a{min-height:0!important;padding:4px 0!important;font-weight:400!important;border-bottom:1px solid transparent!important}
+.sitebar nav a[aria-current=page]{border-bottom:2px solid var(--clay)!important;color:var(--ink)!important}
+nav .scroll a{border-bottom-width:2px}nav .scroll a[aria-current]{border-color:var(--clay)}
+.figs b,.st b{color:var(--ink)!important;font-family:var(--serif)!important;font-weight:400!important}.st.warn b{color:var(--clay)!important}
+.tool .q{color:var(--ink)!important;font-weight:500}
+.tool h3{font-family:var(--serif)!important;font-weight:400;font-size:21px}
+button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.banner,pre{border-radius:2px!important}
+.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#10201c!important}
+.frieze input,.frieze select{background:var(--panel)!important;border:1px solid var(--line)}
+@media(max-width:600px){.sitebar .sb-in{gap:6px 16px}.sitebar nav{gap:4px 14px}}
+
+/* survey and vector pages */
+.band{padding-left:0!important;padding-right:0!important}.band .wrap{max-width:1240px;box-sizing:border-box;padding:0 max(5vw,16px)}.fmain{box-sizing:border-box}.rfigs{max-width:none}
+.rfigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:8px}
+.rfigs div{background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:2px}.rfigs b{font:400 30px/1.1 var(--serif);color:var(--head)}.rfigs span{font-size:13.5px;color:var(--mute)}
+.fmain{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 40px;display:flex;flex-direction:column;gap:44px}
+.fmain section{display:flex;flex-direction:column;gap:14px}.fmain section>p{max-width:860px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}.fcols p{font-size:15px;max-width:none}
+.fcands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.fcand,.fcard{border:1px solid var(--line);background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fcand h3,.fcard h3{font:600 15.5px var(--sans)!important;color:var(--ink)!important;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.frow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(60px,1fr) auto;gap:4px 12px;align-items:center;font-size:14px}.frow>.note{grid-column:1/-1;margin-top:-2px;font-size:12.5px}
+.fbar{display:inline-block;height:7px;background:var(--none);min-width:60px;width:100%;max-width:220px;vertical-align:middle}.fbar i{display:block;height:100%;background:var(--clay)}.fbar.top i{background:var(--ochre)}
+.fnote{border-left:3px solid var(--ochre);background:var(--soft);padding:12px 16px;font-size:15px;max-width:860px}
+.ftab{width:100%;border-collapse:collapse;font-size:14px}.ftab th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line)}.ftab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.ftab .r{text-align:right}.ftab td .fbar{width:90px}
+.ftab td.note{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cov{display:flex;flex-direction:column;gap:14px}#cov .fcard{overflow-x:auto}
+.frole{font-size:12px;padding:2px 8px;background:var(--soft);white-space:nowrap}.frole.core{background:var(--clay);color:#10201c}.frole.supporting{background:var(--ochre);color:#2a1d0c}.frole.structured,.frole.exact,.frole.link,.frole.image{border:1px solid var(--line)}.frole.exclude,.frole.sparse{color:var(--mute)}
+.fgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:14px}
+.fheat{overflow-x:auto}.fheat table{border-collapse:collapse;font-size:11.5px}.fheat th{font-weight:500;text-align:right;padding:2px 6px;white-space:nowrap;color:var(--ink)}.fheat th.fv{height:110px;vertical-align:bottom;padding:0}.fheat th.fv span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 0}
+.fheat td{width:26px;height:24px;text-align:center;color:var(--ink);font-family:var(--mono);font-size:10.5px;border:1px solid var(--bg)}
+.fhist{display:flex;align-items:flex-end;gap:4px;height:150px;padding-bottom:18px}.fhist div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}.fhist i{display:block;width:100%;background:var(--clay)}.fhist span{position:absolute;bottom:-18px;font-size:11.5px;color:var(--mute)}
+.fprof{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}.fprof code{font-size:11.5px;background:var(--soft);padding:1px 5px;margin:0 2px 2px 0;display:inline-block}
+.vtab{max-width:980px}.vab{grid-template-columns:minmax(220px,1fr) minmax(80px,1.4fr) auto}
+.vmapwrap{position:relative;height:min(76vh,720px);border:1px solid var(--line)}#vmap{width:100%;height:100%;display:block;background:#1b1b1b;cursor:grab}
+.vtip{position:absolute;max-width:240px;background:var(--ink);color:var(--bg);padding:7px 10px;font-size:13px;display:flex;flex-direction:column;gap:2px;pointer-events:none}.vtip span{opacity:.8;font-size:12px}
+.vleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.vleg i{display:inline-block;width:9px;height:9px;margin-right:6px}
+.rfoot{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}.rfoot p{max-width:none}
+html{scroll-padding-top:56px}
+nav.secnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)!important}
+nav.secnav .in{max-width:1240px;margin:auto;display:flex;gap:4px 24px;padding:0 max(5vw,16px)!important;overflow-x:auto;flex-wrap:nowrap}
+nav.secnav a.l{flex:none;color:var(--mute)!important;font-size:14px!important;padding:11px 0 9px!important;border-bottom:2px solid transparent!important;text-decoration:none}
+nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:auto}
+</style>
+</head>
+<body id="top">
+<header class="sitebar"><div class="sb-in"><a class="sb-brand" href="../index.html">Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site"><a href="../index.html">Overview</a><a href="fields.html">Fields</a><a href="semantic-analysis.html">Semantic analysis</a><a href="vector-space.html" aria-current="page">Vector space</a><a href="diagnostics.html">Diagnostics</a><a href="live.html">Live audit</a><a href="index.html">All tools</a></nav></div></header>
+<header class="band"><div class="wrap">
+ <h1>A vector space for the department</h1>
+ <p class="lede">A proposal for embedding the department's objects so that nearness means "alike in what, subject, material, culture, date and maker", tested on the department itself. Each facet is embedded on its own and joined at the end, so every part of the space can be explained and reweighted.</p>
+ <div class="rfigs" id="figs"></div>
+</div></header>
+<nav class="top secnav" aria-label="On this page"><div class="in"><a class="l" href="#proposal">Proposal</a><a class="l" href="#tests">Tests</a><a class="l" href="#facets">What each facet adds</a><a class="l" href="#map">Map</a><a class="l" href="#next">Next steps</a><a class="l totop" href="#top">↑ Top</a></div></nav>
+<main class="fmain">
+ <section id="proposal"><p class="kicker">Part 1</p><h2>Proposal: a faceted space</h2>
+  <p>The <a href="fields.html">field survey</a> picks the descriptive fields; each becomes a facet with its own encoder. An object's vector is the concatenation of its facet vectors, each normalised and scaled by the square root of its weight, so the cosine of two objects is the weighted mean of their facet similarities. A facet an object lacks is zero: it neither helps nor hurts.</p>
+  <table class="ftab vtab"><thead><tr><th>Facet</th><th>Fields</th><th>Encoder</th><th class="r">Weight</th><th>Coverage</th></tr></thead><tbody id="ftable"></tbody></table>
+  <div class="fcols">
+   <p><b>Why facets, not one sentence.</b> One sentence per object lets frequent words (terracotta, fragment) dominate, and it cannot be explained: you cannot tell whether two objects are close for their shape, their subject or their date. Facets keep each kind of likeness separate, can be reweighted for a task (iconography versus fabric), and embed only a few thousand distinct values, not every record.</p>
+   <p><b>Time as numbers.</b> Dates are encoded as a bank of Gaussian bumps from 7000 BCE to 700 CE, finer after the Bronze Age, so a vase of 480–470 BCE is close to one of "first quarter of the 5th century" and far from a Cypriot figure of 600 BCE, which words alone get wrong.</p>
+   <p><b>Kept outside the space.</b> Identifiers (object ID, accession number) are for exact matching; authority links (ULAN, Wikidata, AAT) are graph edges; images get their own CLIP space, joined at object level; credit line and accession year describe acquisition, not the object.</p>
+  </div>
+ </section>
+ <section id="tests"><p class="kicker">Part 2</p><h2>Tests on the department</h2>
+  <p>Each test hides one facet and asks the space to recover it from the others: the label most common among an object's 10 nearest neighbours should be its own classification, culture or period, and its neighbours should share its maker. This is a counterfactual test: what the space would know about an object if that field had never been recorded.</p>
+  <div id="results"><p class="note">The tests run in the repository's <b>Vector space</b> GitHub Action; results appear here after its first run.</p></div>
+ </section>
+ <section id="facets"><p class="kicker">Part 3</p><h2>What each facet adds</h2>
+  <p>Remove one facet and see how many of an object's 10 nearest neighbours change (among objects that have that facet). A large change means the facet shapes the space; a small one means the other facets already say the same thing.</p>
+  <div id="ablation"></div>
+ </section>
+ <section id="map"><p class="kicker">Part 4</p><h2>The department in the proposed space</h2>
+  <p class="note">A 2D projection (UMAP) of every object, coloured by classification. Hover a point for the object; click to open it on metmuseum.org. Scroll to zoom, drag to pan.</p>
+  <div class="vmapwrap"><canvas id="vmap"></canvas><div class="vtip" id="vtip" hidden></div></div>
+  <div class="vleg" id="vleg"></div>
+ </section>
+ <section id="next"><p class="kicker">Part 5</p><h2>Next steps</h2>
+  <div class="fcols">
+   <p><b>Images.</b> Add a CLIP facet from the department's 19,400 images. The related-records repository already fingerprints them; joining the image space at object level lets "looks alike" and "described alike" be weighed together.</p>
+   <p><b>Vocabulary.</b> Replace free-text culture, medium and object name with their Getty AAT concepts where the staging graph links them, and embed the concept with its broader terms, so that "kylix" sits near "drinking vessels" even when no other kylix is near.</p>
+   <p><b>Domain model.</b> Fine-tune the text encoder on pairs the department already confirms (same maker, joined fragments, same lot), and compare it with the general models tested here.</p>
+  </div>
+ </section>
+</main>
+<footer class="rfoot"><p>Built by <code>analysis/vector_space.py</code> in the <b>Vector space</b> GitHub Action, from the published API snapshot, into <code>docs/data/vectors/</code>. <span id="when"></span></p></footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US'),pc=v=>(100*v).toFixed(0)+'%';
+const FACETS=[['what','object name + classification','sentence embedding'],['subject','title\'s own words + subject tags','sentence embedding'],['material','medium','sentence embedding'],['culture','culture','sentence embedding'],['period','period + object date in words','sentence embedding'],['maker','attribution prefix + maker','sentence embedding'],['time','begin and end years','64 Gaussian bumps, −7000..700']];
+const W0={what:.22,subject:.2,material:.14,culture:.14,period:.1,maker:.08,time:.12};
+function table(E){const w=(E&&E.weights)||W0,c=(E&&E.facet_coverage)||{};$('ftable').innerHTML=FACETS.map(([f,src,enc])=>`<tr><td><b>${f}</b></td><td>${src}</td><td class="note">${enc}</td><td class="r mono">${w[f].toFixed(2)}</td><td>${c[f]!=null?`<span class="fbar"><i style="width:${100*c[f]}%"></i></span> <span class="mono">${pc(c[f])}</span>`:(f==='time'?'<span class="mono">all</span>':'')}</td></tr>`).join('')}
+table(null);
+fetch('data/vectors/evaluation.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(E=>{
+ table(E);$('when').textContent=`${fmt(E.objects)} objects, harvested ${E.harvested}; ${fmt(E.queries_per_test)} query objects per test.`;
+ const R=E.results,best=k=>Math.max(...R.map(r=>r[k]));
+ $('figs').innerHTML=[[fmt(E.objects),'objects in the space'],[Object.keys(E.weights).length,'facets'],[pc(R[1].classification),'classification recovered from the other facets'],[pc(R[1].culture),'culture recovered'],[pc(R[1].period),'period recovered']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+ const L={classification:'Classification',culture:'Culture',period:'Period',maker:'Same maker in top 10'};
+ $('results').innerHTML=`<table class="ftab"><thead><tr><th>Space</th>${Object.keys(L).map(k=>`<th>${L[k]}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.space)}</td>${Object.keys(L).map(k=>`<td><span class="fbar${r[k]===best(k)?' top':''}"><i style="width:${100*r[k]}%"></i></span> <span class="mono">${pc(r[k])}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">Each test removes the tested field from the vectors (from the sentence, for the one-sentence baseline). Models: ${E.models.map(m=>m.split('/').pop()).join(', ')}.</p>`;
+ const A=E.ablation,ma=Math.max(...A.map(a=>a.neighbours_changed));
+ $('ablation').innerHTML=A.map(a=>`<div class="frow vab"><span><b>${a.facet}</b> <span class="note">weight ${a.weight} · ${fmt(a.objects_with_facet)} objects</span></span><span class="fbar"><i style="width:${100*a.neighbours_changed/ma}%"></i></span><span class="mono">${pc(a.neighbours_changed)} of neighbours change</span></div>`).join('');
+ return fetch('data/vectors/map.json.gz',{cache:'no-cache'})}).then(async r=>{if(!r||!r.ok)return;const b=new Uint8Array(await r.arrayBuffer());
+ const P=JSON.parse(b[0]===0x1f?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(b));drawMap(P)}).catch(()=>{});
+const PAL=['#4fc1a6','#e0b072','#b89580','#9a9c5e','#7fa79a','#d97b52','#c9a0dc','#8fb3e8','#e8d48f','#a3c585','#e39fa6','#9ad0d6'];
+function drawMap(P){const cv=$('vmap'),ctx=cv.getContext('2d'),tip=$('vtip');const cls=[...new Set(P.map(p=>p[4]))].map(c=>[c,P.filter(p=>p[4]===c).length]).sort((a,b)=>b[1]-a[1]);
+ const col={};cls.forEach(([c],i)=>col[c]=i<PAL.length?PAL[i]:'#777');
+ $('vleg').innerHTML=cls.slice(0,14).map(([c,n])=>`<span><i style="background:${col[c]}"></i>${esc(c||'(none)')} <span class="note">${fmt(n)}</span></span>`).join('');
+ let W,H,v={s:1,x:0,y:0},hov=-1;const X=p=>(24+p[0]*(W-48))*v.s+v.x,Y=p=>(24+(1-p[1])*(H-48))*v.s+v.y;
+ function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+ function draw(){ctx.fillStyle=getComputedStyle(cv).backgroundColor;ctx.fillRect(0,0,W,H);const r=Math.min(4,1.1*Math.sqrt(v.s));ctx.globalAlpha=.75;
+  for(const p of P){ctx.fillStyle=col[p[4]];ctx.fillRect(X(p)-r/2,Y(p)-r/2,r,r)}ctx.globalAlpha=1;
+  if(hov>=0){const p=P[hov];ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X(p),Y(p),5,0,7);ctx.stroke()}}
+ function near(mx,my){let b=-1,bd=64;for(let i=0;i<P.length;i++){const d=(X(P[i])-mx)**2+(Y(P[i])-my)**2;if(d<bd){bd=d;b=i}}return b}
+ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=Math.exp(-e.deltaY*.0015),ns=Math.min(40,Math.max(1,v.s*f));v.x=mx-(mx-v.x)*ns/v.s;v.y=my-(my-v.y)*ns/v.s;v.s=ns;draw()},{passive:false});
+ let drag=null;cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:v.x,vy:v.y,m:0}});
+ cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();if(drag&&(e.buttons&1)){drag.m=1;v.x=drag.vx+e.clientX-drag.x;v.y=drag.vy+e.clientY-drag.y;draw();return}
+  const h=near(e.clientX-r.left,e.clientY-r.top);if(h!==hov){hov=h;draw()}if(h<0){tip.hidden=true;return}const p=P[h];
+  tip.innerHTML=`<b>${esc(p[3])}</b><span>${esc([p[4],p[5],p[6]].filter(Boolean).join(' · '))}</span>`;tip.hidden=false;tip.style.left=Math.min(W-240,e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top+14)+'px'});
+ cv.addEventListener('pointerup',e=>{if(drag&&!drag.m&&hov>=0)window.open('https://www.metmuseum.org/art/collection/search/'+P[hov][2],'_blank','noopener');drag=null});
+ cv.addEventListener('pointerleave',()=>{hov=-1;tip.hidden=true;draw()});new ResizeObserver(size).observe(cv)}
+</script>
+
+</body>
+</html>

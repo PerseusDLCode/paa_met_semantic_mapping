@@ -1,0 +1,43 @@
+# Surveys the API fields and builds and tests the department's vector space (analysis/field_survey.py,
+# analysis/vector_space.py), publishing docs/data/fields and docs/data/vectors for docs/fields.html and
+# docs/vector-space.html. Runs after each harvest, by hand, and when its scripts change.
+name: Vector space
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Harvest Met records"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [".github/workflows/vector-space.yml", "analysis/vector_space.py", "analysis/field_survey.py"]
+permissions:
+  contents: write
+concurrency:
+  group: vector-space
+  cancel-in-progress: false
+jobs:
+  vectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (CPU-only PyTorch keeps this small)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers numpy umap-learn
+      - name: Field survey
+        run: python analysis/field_survey.py
+      - name: Build and test the vector space
+        run: python analysis/vector_space.py --sample 3000
+      - name: Commit if the results changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/fields docs/data/vectors
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Field survey and vector space: $(jq .objects docs/data/vectors/evaluation.json) objects"
+          git pull --rebase origin main
+          git push

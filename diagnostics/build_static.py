@@ -47,9 +47,9 @@ def build() -> str:
     html = swap(html, '<body>\n',
                 '<body>\n<header class="sitebar"><div class="sb-in"><a class="sb-brand" href="../index.html">'
                 'Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site">'
-                '<a href="../index.html">Overview</a><a href="semantic-analysis.html">Semantic analysis</a>'
-                '<a href="live.html">Live audit</a><a href="diagnostics.html" aria-current="page">Diagnostics</a><a href="related.html">Related records</a>'
-                '<a href="index.html">All tools</a></nav></div></header>\n')
+                '<a href="../index.html">Overview</a><a href="fields.html">Fields</a><a href="semantic-analysis.html">Semantic analysis</a>'
+                '<a href="vector-space.html">Vector space</a><a href="diagnostics.html" aria-current="page">Diagnostics</a>'
+                '<a href="live.html">Live audit</a><a href="index.html">All tools</a></nav></div></header>\n')
     html = swap(html, "<main>\n", '<main>\n<p class="banner">This copy runs entirely in your browser: records are fetched '
                 'from the Met and kept in this browser (shared with the live audit page), and staging, AAT lookups and '
                 'checks are a JavaScript port of the repo\'s Python code. For the reference behaviour, run '

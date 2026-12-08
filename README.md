@@ -1,8 +1,13 @@
 # Met harvester diagnostics: department 13
 
-Tools for checking the paa_graph_kb Met harvester against what the
-Met Collection API returns for Greek and Roman Art (department 13), and for studying what that department's metadata
-says. Runs on its own: no dependency on `paa_graph_kb`.
+Tools for checking the paa_graph_kb Met harvester against what the Met Collection API returns for Greek and Roman Art
+(department 13), surveying which fields document the department, studying what its metadata says, and proposing a
+vector space to embed it. Runs on its own: no dependency on `paa_graph_kb`, whose layout it follows
+(`PROJECT_CONTEXT.md`, `CLAUDE.md`, `Makefile`, `pyproject.toml` for PDM, notes in [`docs/notes/`](docs/notes/INDEX.md)).
+
+**Companion repository:** [met-dept13-related-records](https://github.com/giuliataurino/met-dept13-related-records)
+branches from this one and adds the matching: exact matches by object ID and accession number and confidence-scored
+candidates in Perseus (Scaife), The Met on CONTENTdm, the Internet Archive and JSTOR, by information type.
 
 ## The site
 
@@ -15,6 +20,8 @@ of the department's own vocabulary). The tools are in `docs/`:
 | Page | What it answers |
 |---|---|
 | [`docs/index.html`](docs/index.html) | Index of the tools below |
+| [`fields.html`](docs/fields.html) | Which fields describe the objects? Coverage, documentation topology, candidate fields for semantic mapping |
+| [`vector-space.html`](docs/vector-space.html) | How should the department be embedded? A faceted vector space, tested, with a map |
 | [`diagnostics.html`](docs/diagnostics.html) | What does the harvester store, and what does staging make of each record? |
 | [`semantic-analysis.html`](docs/semantic-analysis.html) | What do the department's metadata fields actually say? (all 33,629 objects, Met Open Access CSV of 30 November 2026) |
 | [`semantic-analysis.html#semantic-map`](docs/semantic-analysis.html) | Semantic map of any description field |
@@ -57,23 +64,19 @@ runs so an interrupted harvest resumes, and publishes the records with the site 
 parts and `manifest.json`, written by `analysis/publish_snapshot.py`). The live audit and the diagnostics page load
 this snapshot by themselves when the browser has no records yet, or with **Load published snapshot**.
 
-## Related records (CONTENTdm, Internet Archive, JSTOR)
+## Field survey and vector space
 
-[`docs/related.html`](docs/related.html) lists candidate records that may document each object: The Met's Thomas J.
-Watson Library Digital Collections on CONTENTdm (`libmma.contentdm.oclc.org`), Met items on the Internet Archive, and
-articles of the *Metropolitan Museum Journal* and *The Metropolitan Museum of Art Bulletin* on JSTOR (read through
-Crossref, since JSTOR has no open search API). The GitHub Action [`related.yml`](.github/workflows/related.yml)
-harvests them with `analysis/related_sources.py`, with the OCR full text of the Internet Archive's text items (and
-of CONTENTdm records where its open interface gives it), and matches them with `analysis/related_match.py`.
-**Exact matches come first**: the record is the object's own Met record (object ID), or it cites the object's
-accession number in its metadata or in its full text (shown with the passage). **Every other candidate gets a
-confidence**: the weighted mean of the evidence the pair has, metadata 0.5 (closeness in meaning with
-all-MiniLM-L6-v2, as in the semantic map, plus shared rare names such as painters, sites and collectors), full text
-0.2 (the best OCR passage for the object) and image 0.3 (below); a part that cannot be measured is left out. Descriptions
-shared by more than 25 objects count only with an accession match. Where both sides have a picture,
-`analysis/related_images.py` adds image evidence: a perceptual hash finds the same photograph and CLIP image
-embeddings measure likeness, which also finds candidates the texts miss. The Internet Archive's copies of the Met's
-own records (identifiers ending in the Met object ID) are linked as the same object. Candidates are not confirmed links.
+`analysis/field_survey.py` reads the published snapshot and gives every API field a facet, a kind, its coverage,
+distinct values and specificity, and a role for semantic mapping (core, supporting, structured, exact, link, image,
+sparse, excluded), with the documentation topology: which fields are filled together, documentation depth and the
+commonest profiles, by classification and by accession decade ([findings](docs/notes/FIELD_SURVEY.md)).
+
+`analysis/vector_space.py` builds the proposed faceted space (what, subject, material, culture, period, maker, time),
+tests it against one sentence per object and across two models (all-MiniLM-L6-v2, bge-small-en-v1.5) by hiding a
+field and asking the 10 nearest neighbours to recover it, measures what each facet adds, and maps the department with
+UMAP ([design](docs/notes/VECTOR_SPACE.md)). Both run in the **Vector space** Action
+([`vector-space.yml`](.github/workflows/vector-space.yml)) after each harvest; `make survey` and `make vectors` run
+them locally.
 
 ## Running it locally
 
@@ -110,7 +113,10 @@ diagnostics/     the diagnostics server and page, and the browser version's back
   index.html           the diagnostics page, served by server.py
   static_backend.js    browser port of server.py, the model, staging and the AAT lookup
   build_static.py      builds docs/diagnostics.html from index.html + static_backend.js
-analysis/        scripts behind the front page and the semantic analysis, and the API harvest script
+analysis/        scripts behind the front page and the semantic analysis, the API harvest and snapshot, the field
+                 survey (field_survey.py) and the vector space (vector_space.py)
+docs/notes/      project notes (field survey findings, vector-space design, sessions)
+PROJECT_CONTEXT.md, CLAUDE.md, Makefile, pyproject.toml   as in paa_graph_kb
 index.html       the website's front page (built by analysis/build_site.py)
 docs/            the GitHub Pages site (objects.json is the semantic analysis's object list;
                  vendor/ holds N3.js for reading Turtle in the browser)

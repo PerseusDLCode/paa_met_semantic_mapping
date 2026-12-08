@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fields: Met Greek and Roman Art</title>
+<meta name="description" content="Coverage, documentation topology and candidate fields for semantic mapping in the Met's Greek and Roman Art API records.">
+<style>
+/* VOICE: a short, plain index to three working tools.
+   IDEA: the shoulder band of a red-figure vase: a black field, a terracotta meander, three figures standing in it.
+   PICTURE: the three tools as panels in the band, each saying what question it answers.
+   COLOUR and TYPE: black glaze, terracotta, ochre; Marcellus headings, Plex body, as on the tool pages.
+   LAYOUT: black band with title and the three panels; below it, how the pieces fit and how to run them locally. */
+:root{color-scheme:dark;
+--bg:light-dark(#fbf8f1,#262626);--panel:light-dark(#ffffff,#2f2f2f);--ink:light-dark(#3b3b3b,#ecebe8);--mute:light-dark(#655d55,#b8b2aa);--head:light-dark(#675647,#e3bd90);
+--line:light-dark(#e6dfd0,#454340);--clay:light-dark(#1f6b5b,#4fc1a6);--ochre:light-dark(#ac7845,#e0b072);--right:light-dark(#35261e,#ecebe8);
+--soft:light-dark(#f3eee3,#363533);--none:light-dark(#e6e0d4,#4b4946);
+--glaze:var(--bg);--glazeInk:var(--ink);--bone:var(--ink);--terra:var(--clay);
+--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--sans);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:24px}
+p{margin:0;max-width:68ch}a{color:var(--clay)}code{font-family:var(--mono);font-size:.88em}
+.band{background:var(--glaze);color:var(--ink);padding:clamp(30px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:auto;display:flex;flex-direction:column;gap:22px}
+.band p{color:var(--mute)}.lede{font-size:18px}
+.meander{height:14px;background:repeating-linear-gradient(90deg,var(--terra) 0 2px,transparent 2px 14px),linear-gradient(var(--terra),var(--terra)) bottom/100% 2px no-repeat,linear-gradient(var(--terra),var(--terra)) top/100% 2px no-repeat;opacity:.8}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.tool{display:flex;flex-direction:column;gap:12px;padding:22px 22px 20px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.tool:hover,.tool:focus-visible{border-color:var(--terra);transform:translateY(-2px)}.tool:focus-visible{outline:2px solid var(--terra);outline-offset:3px}
+.tool .q{color:var(--clay);font-size:15px}.tool p{color:var(--mute);font-size:15px}.tool .go{margin-top:auto;color:var(--terra);font-weight:600}
+.tool .tag{align-self:flex-start;font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}
+main{max-width:1180px;margin:auto;padding:clamp(28px,4vw,52px) max(5vw,16px) 64px;display:flex;flex-direction:column;gap:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.cols section{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+pre{margin:4px 0 0;background:var(--soft);padding:12px 14px;border-radius:6px;overflow-x:auto;font:13.5px/1.5 var(--mono)}
+.note{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}.tool:hover{transform:none}}
+
+/* ---- minimal layer: shared by every page of the site ---- */
+body{font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+h1,h2{font-family:var(--serif)!important;color:var(--head);font-weight:400;letter-spacing:-.01em;line-height:1.15}
+h3{font-family:var(--sans)!important;font-weight:600;letter-spacing:0;line-height:1.3;font-size:15.5px}
+h1{font-size:clamp(30px,3.6vw,42px)}h2{font-size:clamp(22px,2.4vw,28px)}
+.kicker{color:var(--clay)!important;text-transform:uppercase;letter-spacing:.08em;font-size:12px!important;font-weight:600}
+code,.mono,pre,kbd{font-family:var(--mono)}
+a{color:var(--clay);text-underline-offset:2px;text-decoration-thickness:1px}
+.meander{display:none!important}
+header.hero,header.band,header.frieze{background:var(--bg)!important;color:var(--ink);border-bottom:1px solid var(--line)}
+header.hero p,header.band p,header.frieze p,header.frieze .note{color:var(--ink)}
+.lede{font-size:17.5px!important;line-height:1.6}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.sitebar{border-bottom:1px solid var(--line);background:var(--bg);font-family:var(--sans)}
+.sitebar .sb-in{max-width:1240px;margin:auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;padding:12px max(5vw,16px)}
+.sitebar .sb-brand{color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:17px;margin-right:auto}
+.sitebar .sb-brand::before{content:"";display:inline-block;width:10px;height:10px;background:var(--clay);margin-right:9px;vertical-align:1px}
+.sitebar .sb-brand span{color:var(--mute);font-weight:400}
+.sitebar nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.sitebar nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:4px 0;border-bottom:1px solid transparent}
+.sitebar nav a:hover{color:var(--ink)}.sitebar nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+header.sitebar{display:block!important;padding:0!important;position:static!important;gap:0!important;border-bottom:1px solid var(--line)!important}
+.sitebar nav{position:static!important;border:0!important;background:none!important;z-index:auto!important}
+.sitebar nav a{min-height:0!important;padding:4px 0!important;font-weight:400!important;border-bottom:1px solid transparent!important}
+.sitebar nav a[aria-current=page]{border-bottom:2px solid var(--clay)!important;color:var(--ink)!important}
+nav .scroll a{border-bottom-width:2px}nav .scroll a[aria-current]{border-color:var(--clay)}
+.figs b,.st b{color:var(--ink)!important;font-family:var(--serif)!important;font-weight:400!important}.st.warn b{color:var(--clay)!important}
+.tool .q{color:var(--ink)!important;font-weight:500}
+.tool h3{font-family:var(--serif)!important;font-weight:400;font-size:21px}
+button,.btn,input,select,.card,.fig,.tool,.pipe,.figs,.diag,.todo,.stackbar,.banner,pre{border-radius:2px!important}
+.btn.p,.frieze button:not(.ghost):not(:disabled){background:var(--clay)!important;color:#10201c!important}
+.frieze input,.frieze select{background:var(--panel)!important;border:1px solid var(--line)}
+@media(max-width:600px){.sitebar .sb-in{gap:6px 16px}.sitebar nav{gap:4px 14px}}
+
+/* survey and vector pages */
+.band{padding-left:0!important;padding-right:0!important}.band .wrap{max-width:1240px;box-sizing:border-box;padding:0 max(5vw,16px)}.fmain{box-sizing:border-box}.rfigs{max-width:none}
+.rfigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:8px}
+.rfigs div{background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:2px}.rfigs b{font:400 30px/1.1 var(--serif);color:var(--head)}.rfigs span{font-size:13.5px;color:var(--mute)}
+.fmain{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 40px;display:flex;flex-direction:column;gap:44px}
+.fmain section{display:flex;flex-direction:column;gap:14px}.fmain section>p{max-width:860px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}.fcols p{font-size:15px;max-width:none}
+.fcands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.fcand,.fcard{border:1px solid var(--line);background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fcand h3,.fcard h3{font:600 15.5px var(--sans)!important;color:var(--ink)!important;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.frow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(60px,1fr) auto;gap:4px 12px;align-items:center;font-size:14px}.frow>.note{grid-column:1/-1;margin-top:-2px;font-size:12.5px}
+.fbar{display:inline-block;height:7px;background:var(--none);min-width:60px;width:100%;max-width:220px;vertical-align:middle}.fbar i{display:block;height:100%;background:var(--clay)}.fbar.top i{background:var(--ochre)}
+.fnote{border-left:3px solid var(--ochre);background:var(--soft);padding:12px 16px;font-size:15px;max-width:860px}
+.ftab{width:100%;border-collapse:collapse;font-size:14px}.ftab th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line)}.ftab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.ftab .r{text-align:right}.ftab td .fbar{width:90px}
+.ftab td.note{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cov{display:flex;flex-direction:column;gap:14px}#cov .fcard{overflow-x:auto}
+.frole{font-size:12px;padding:2px 8px;background:var(--soft);white-space:nowrap}.frole.core{background:var(--clay);color:#10201c}.frole.supporting{background:var(--ochre);color:#2a1d0c}.frole.structured,.frole.exact,.frole.link,.frole.image{border:1px solid var(--line)}.frole.exclude,.frole.sparse{color:var(--mute)}
+.fgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:14px}
+.fheat{overflow-x:auto}.fheat table{border-collapse:collapse;font-size:11.5px}.fheat th{font-weight:500;text-align:right;padding:2px 6px;white-space:nowrap;color:var(--ink)}.fheat th.fv{height:110px;vertical-align:bottom;padding:0}.fheat th.fv span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 0}
+.fheat td{width:26px;height:24px;text-align:center;color:var(--ink);font-family:var(--mono);font-size:10.5px;border:1px solid var(--bg)}
+.fhist{display:flex;align-items:flex-end;gap:4px;height:150px;padding-bottom:18px}.fhist div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}.fhist i{display:block;width:100%;background:var(--clay)}.fhist span{position:absolute;bottom:-18px;font-size:11.5px;color:var(--mute)}
+.fprof{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}.fprof code{font-size:11.5px;background:var(--soft);padding:1px 5px;margin:0 2px 2px 0;display:inline-block}
+.vtab{max-width:980px}.vab{grid-template-columns:minmax(220px,1fr) minmax(80px,1.4fr) auto}
+.vmapwrap{position:relative;height:min(76vh,720px);border:1px solid var(--line)}#vmap{width:100%;height:100%;display:block;background:#1b1b1b;cursor:grab}
+.vtip{position:absolute;max-width:240px;background:var(--ink);color:var(--bg);padding:7px 10px;font-size:13px;display:flex;flex-direction:column;gap:2px;pointer-events:none}.vtip span{opacity:.8;font-size:12px}
+.vleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.vleg i{display:inline-block;width:9px;height:9px;margin-right:6px}
+.rfoot{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}.rfoot p{max-width:none}
+html{scroll-padding-top:56px}
+nav.secnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)!important}
+nav.secnav .in{max-width:1240px;margin:auto;display:flex;gap:4px 24px;padding:0 max(5vw,16px)!important;overflow-x:auto;flex-wrap:nowrap}
+nav.secnav a.l{flex:none;color:var(--mute)!important;font-size:14px!important;padding:11px 0 9px!important;border-bottom:2px solid transparent!important;text-decoration:none}
+nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:auto}
+</style>
+</head>
+<body id="top">
+<header class="sitebar"><div class="sb-in"><a class="sb-brand" href="../index.html">Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site"><a href="../index.html">Overview</a><a href="fields.html" aria-current="page">Fields</a><a href="semantic-analysis.html">Semantic analysis</a><a href="vector-space.html">Vector space</a><a href="diagnostics.html">Diagnostics</a><a href="live.html">Live audit</a><a href="index.html">All tools</a></nav></div></header>
+<header class="band"><div class="wrap">
+ <h1>Which fields describe the objects</h1>
+ <p class="lede">A survey of every field the Met Collection API returns for the department: how much of the department each one covers, which fields are documented together, and which descriptive fields are candidates for semantic mapping and for the department's vector space.</p>
+ <div class="rfigs" id="figs"></div>
+</div></header>
+<nav class="top secnav" aria-label="On this page"><div class="in"><a class="l" href="#candidates">Candidate fields</a><a class="l" href="#coverage">Coverage by facet</a><a class="l" href="#topology">Documentation topology</a><a class="l" href="#gaps">What the API does not carry</a><a class="l totop" href="#top">↑ Top</a></div></nav>
+<main class="fmain">
+ <section id="candidates"><p class="kicker">Part 1</p><h2>Candidate fields for semantic mapping</h2>
+  <p>Each field gets one role. <b>Core</b> fields describe the object and are filled almost everywhere, so they go into every object vector. <b>Supporting</b> fields describe it too but are sparse: they are embedded when present and never count against objects without them. Dates and sizes are <b>structured</b> (encoded as numbers), identifiers serve <b>exact</b> matching, authority URLs are <b>links</b> in the graph, and images are embedded on their own.</p>
+  <div class="fcands" id="cands"></div>
+  <div class="fnote" id="titles"></div>
+ </section>
+ <section id="coverage"><p class="kicker">Part 2</p><h2>Coverage by facet</h2>
+  <p>All fields of the API, grouped by what they say about the object. Coverage is the share of the department's records with a value; "own value" is the share of filled records whose value no other object shares, a rough measure of how specific the field is.</p>
+  <div id="cov"></div>
+ </section>
+ <section id="topology"><p class="kicker">Part 3</p><h2>Documentation topology</h2>
+  <p>How documentation is distributed across the descriptive fields: which are filled together, how deep each record is, and how depth varies by classification and by when the object came to the museum.</p>
+  <div class="fgrid2">
+   <div class="fcard"><h3>Filled together</h3><p class="note">Share of objects with the column field among those with the row field. Dark cells: whenever the row is documented, so is the column.</p><div class="fheat" id="heat"></div></div>
+   <div class="fcard"><h3>Documentation depth</h3><p class="note">Number of descriptive fields filled per object.</p><div id="depth"></div>
+    <h3 style="margin-top:18px">Most common documentation profiles</h3><div id="profiles"></div></div>
+  </div>
+  <div class="fgrid2">
+   <div class="fcard"><h3>Depth by classification</h3><div id="bycls"></div></div>
+   <div class="fcard"><h3>Depth by accession decade</h3><p class="note">Mean number of descriptive fields for objects acquired in each decade.</p><div id="bydec"></div></div>
+  </div>
+ </section>
+ <section id="gaps"><p class="kicker">Part 4</p><h2>What the API does not carry</h2>
+  <div class="fcols">
+   <p><b>Findspot and geography.</b> The ten geography fields (city, region, excavation, locus and the rest) are empty for every object of the department in the API, although many objects have a known findspot (Cyprus for the Cesnola collection, for example).</p>
+   <p><b>Provenance and exhibition history.</b> The object pages on metmuseum.org show provenance, exhibition history and references, but the API returns none of them. The <a href="https://github.com/giuliataurino/met-dept13-related-records">related-records repository</a> proposes how to add them and where to find them.</p>
+   <p><b>Inscriptions, iconography and attribution history.</b> Subject tags cover a quarter of the objects; inscriptions, iconographic descriptions and the history of attributions (with Beazley Archive numbers for vases) are not in the API.</p>
+  </div>
+ </section>
+</main>
+<footer class="rfoot"><p>Computed by <code>analysis/field_survey.py</code> from the published API snapshot (<code>docs/data/dept13</code>) into <code>docs/data/fields/survey.json</code>. <span id="when"></span></p></footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US'),pc=v=>(100*v).toFixed(v<.01&&v>0?1:0)+'%';
+const ROLE={core:['Core','in every object vector'],supporting:['Supporting','embedded when present'],structured:['Structured','numbers beside the vector'],exact:['Exact','identifiers for exact matching'],link:['Link','authority links in the graph'],image:['Image','embedded separately'],sparse:['Sparse','descriptive, almost never filled'],exclude:['Excluded','administrative or display']};
+fetch('data/fields/survey.json',{cache:'no-cache'}).then(r=>r.json()).then(S=>{
+ const F=S.fields,by=k=>F.filter(f=>f.recommendation===k);
+ $('when').textContent=`${fmt(S.records)} records, harvested ${S.harvested}.`;
+ $('figs').innerHTML=[[fmt(S.records),'records surveyed'],[F.length,'API fields'],[F.filter(f=>f.coverage>=.5).length,'filled for at least half the objects'],[by('core').length,'core descriptive fields'],[by('supporting').length,'supporting fields'],[F.filter(f=>f.coverage===0).length,'never filled']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+ $('cands').innerHTML=['core','supporting','structured','exact','link','image'].map(k=>`<div class="fcand"><h3>${ROLE[k][0]} <span class="note">${ROLE[k][1]}</span></h3>${by(k).map(f=>`<div class="frow"><code>${f.field}</code><span class="fbar"><i style="width:${Math.max(1,100*f.coverage)}%"></i></span><span class="mono">${pc(f.coverage)}</span><span class="note">${esc(f.why.split(':')[0])}</span></div>`).join('')}</div>`).join('');
+ const t=S.titles;$('titles').innerHTML=`<b>Titles.</b> ${pc(t.generated_share)} of titles (${fmt(t.generated)} of ${fmt(t.with_title)}) only repeat the medium and object name, such as "Terracotta fragment of a kylix". The vector space therefore uses the title's own words, what is left after removing medium and object name, as part of the subject facet.`;
+ const facets=[...new Set(F.map(f=>f.facet))];
+ $('cov').innerHTML=facets.map(fc=>`<div class="fcard"><h3>${esc(fc)}</h3><table class="ftab"><thead><tr><th>Field</th><th>Coverage</th><th class="r">Distinct</th><th class="r">Own value</th><th class="r">Words</th><th>Role</th><th>Examples</th></tr></thead><tbody>${F.filter(f=>f.facet===fc).map(f=>`<tr><td><code>${f.field}</code></td><td><span class="fbar"><i style="width:${Math.max(f.coverage?1:0,100*f.coverage)}%"></i></span> <span class="mono">${pc(f.coverage)}</span></td><td class="r mono">${fmt(f.distinct)}</td><td class="r mono">${f.filled?pc(f.unique_share):'—'}</td><td class="r mono">${f.filled?f.mean_words:'—'}</td><td><span class="frole ${f.recommendation}" title="${esc(f.why)}">${ROLE[f.recommendation][0]}</span></td><td class="note">${f.examples.slice(0,2).map(esc).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`).join('');
+ const T=S.topology,D=T.fields;
+ $('heat').innerHTML=`<table><thead><tr><th></th>${D.map(f=>`<th class="fv"><span>${f}</span></th>`).join('')}</tr></thead><tbody>${D.map((a,i)=>`<tr><th>${a} <span class="note">${fmt(T.count[i])}</span></th>${D.map((b,j)=>{const v=T.conditional[i][j];return `<td style="background:color-mix(in srgb,var(--clay) ${Math.round(v*100)}%,var(--panel))" title="${b} given ${a}: ${pc(v)}">${v>=.995?'':Math.round(v*100)}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+ const H=T.depth_histogram,mx=Math.max(...H);
+ $('depth').innerHTML=`<div class="fhist">${H.map((v,k)=>`<div title="${k} fields: ${fmt(v)} objects"><i style="height:${Math.max(v?2:0,100*v/mx)}%"></i><span>${k}</span></div>`).join('')}</div>`;
+ $('profiles').innerHTML=`<p class="note">${fmt(T.distinct_profiles)} distinct profiles.</p>`+T.profiles.slice(0,8).map(p=>`<div class="fprof"><span class="mono">${fmt(p.objects)}</span><span>${p.fields.map(f=>`<code>${f}</code>`).join(' ')}</span></div>`).join('');
+ const bars=(rows,max)=>rows.map(([k,n,m])=>`<div class="frow"><span>${esc(k)} <span class="note">${fmt(n)}</span></span><span class="fbar"><i style="width:${100*m/max}%"></i></span><span class="mono">${m}</span></div>`).join('');
+ $('bycls').innerHTML=bars(T.by_classification,D.length);$('bydec').innerHTML=bars(T.by_accession_decade,D.length);
+}).catch(e=>{$('cands').innerHTML='<p class="note">The survey has not been computed yet.</p>'});
+</script>
+
+</body>
+</html>
