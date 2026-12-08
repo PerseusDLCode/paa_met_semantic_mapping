@@ -1,0 +1,93 @@
+{
+ "objects": 22979,
+ "harvested": "2026-12-05",
+ "weights": {
+  "what": 0.22,
+  "subject": 0.2,
+  "material": 0.14,
+  "culture": 0.14,
+  "period": 0.1,
+  "maker": 0.08,
+  "time": 0.12
+ },
+ "models": [
+  "sentence-transformers/all-MiniLM-L6-v2",
+  "BAAI/bge-small-en-v1.5"
+ ],
+ "queries_per_test": 3000,
+ "results": [
+  {
+   "space": "one sentence per object (MiniLM)",
+   "classification": 0.964,
+   "culture": 0.821,
+   "period": 0.463,
+   "maker": 0.039
+  },
+  {
+   "space": "faceted (all-MiniLM-L6-v2)",
+   "classification": 0.946,
+   "culture": 0.854,
+   "period": 0.631,
+   "maker": 0.065
+  },
+  {
+   "space": "faceted (bge-small-en-v1.5)",
+   "classification": 0.941,
+   "culture": 0.861,
+   "period": 0.664,
+   "maker": 0.069
+  }
+ ],
+ "ablation": [
+  {
+   "facet": "what",
+   "weight": 0.22,
+   "neighbours_changed": 0.333,
+   "objects_with_facet": 22979
+  },
+  {
+   "facet": "subject",
+   "weight": 0.2,
+   "neighbours_changed": 0.247,
+   "objects_with_facet": 15365
+  },
+  {
+   "facet": "material",
+   "weight": 0.14,
+   "neighbours_changed": 0.095,
+   "objects_with_facet": 22976
+  },
+  {
+   "facet": "culture",
+   "weight": 0.14,
+   "neighbours_changed": 0.114,
+   "objects_with_facet": 21790
+  },
+  {
+   "facet": "period",
+   "weight": 0.1,
+   "neighbours_changed": 0.329,
+   "objects_with_facet": 20284
+  },
+  {
+   "facet": "maker",
+   "weight": 0.08,
+   "neighbours_changed": 0.346,
+   "objects_with_facet": 1566
+  },
+  {
+   "facet": "time",
+   "weight": 0.12,
+   "neighbours_changed": 0.171,
+   "objects_with_facet": 22979
+  }
+ ],
+ "facet_coverage": {
+  "what": 1.0,
+  "subject": 0.669,
+  "material": 1.0,
+  "culture": 0.948,
+  "period": 0.883,
+  "maker": 0.068
+ }
+}
