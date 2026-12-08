@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "Diagnostics, field survey, semantic analysis and a vector space for the Met's Greek and Roman Art department (dept. 13), companion to paa_graph_kb"
 requires-python = ">=3.11"
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "GPL-3.0-or-later"}
 dependencies = ["requests>=2.31", "pydantic>=2", "rdflib>=7"]
 
 [project.optional-dependencies]
