@@ -19,23 +19,23 @@
   {
    "space": "one sentence per object (MiniLM)",
    "classification": 0.964,
-   "culture": 0.822,
-   "period": 0.46,
-   "maker": 0.04
+   "culture": 0.821,
+   "period": 0.463,
+   "maker": 0.039
   },
   {
    "space": "faceted (all-MiniLM-L6-v2)",
-   "classification": 0.944,
-   "culture": 0.859,
-   "period": 0.639,
-   "maker": 0.073
+   "classification": 0.946,
+   "culture": 0.854,
+   "period": 0.631,
+   "maker": 0.065
   },
   {
    "space": "faceted (bge-small-en-v1.5)",
    "classification": 0.941,
-   "culture": 0.86,
-   "period": 0.679,
-   "maker": 0.066
+   "culture": 0.861,
+   "period": 0.664,
+   "maker": 0.069
   }
  ],
  "ablation": [
@@ -48,7 +48,7 @@
   {
    "facet": "subject",
    "weight": 0.2,
-   "neighbours_changed": 0.249,
+   "neighbours_changed": 0.247,
    "objects_with_facet": 15365
   },
   {
@@ -60,25 +60,25 @@
   {
    "facet": "culture",
    "weight": 0.14,
-   "neighbours_changed": 0.111,
+   "neighbours_changed": 0.114,
    "objects_with_facet": 21790
   },
   {
    "facet": "period",
    "weight": 0.1,
-   "neighbours_changed": 0.318,
+   "neighbours_changed": 0.329,
    "objects_with_facet": 20284
   },
   {
    "facet": "maker",
    "weight": 0.08,
-   "neighbours_changed": 0.336,
+   "neighbours_changed": 0.346,
    "objects_with_facet": 1566
   },
   {
    "facet": "time",
    "weight": 0.12,
-   "neighbours_changed": 0.181,
+   "neighbours_changed": 0.171,
    "objects_with_facet": 22979
   }
  ],
