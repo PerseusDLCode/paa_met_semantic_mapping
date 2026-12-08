@@ -28,3 +28,15 @@ bge-small-en-v1.5. Ablation: share of the 10 nearest neighbours that change when
 ## Next steps
 CLIP image facet; AAT concepts with their broader terms in place of free text; a domain model fine-tuned on pairs
 the department already confirms (same maker, joined fragments, same lot).
+
+## Results (2026-12-08, 22,979 objects, 3,000 query objects per test)
+| Space | Classification | Culture | Period | Same maker in top 10 |
+|---|---|---|---|---|
+| One sentence per object (MiniLM) | 96.4% | 82.1% | 46.3% | 3.9% |
+| Faceted, all-MiniLM-L6-v2 | 94.6% | 85.4% | 63.1% | 6.5% |
+| Faceted, bge-small-en-v1.5 | 94.1% | 86.1% | 66.4% | 6.9% |
+
+The classification test is harder for the faceted spaces (the whole "what" facet, object name included, is removed).
+Facet ablation (share of the 10 nearest neighbours that change when the facet is removed): maker 35%, what 33%,
+period 33%, subject 25%, time 17%, culture 11%, material 10%. **Recommendation**: the faceted space with
+bge-small-en-v1.5; keep the maker as an exact facet (content cannot recover it); next, the image facet.
